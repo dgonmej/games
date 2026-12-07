@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const IDS = ['erasmusplus', 'gastrobar', 'profesiones', 'bestfilm', 'blockbreaker', 'marvelapi', 'diegufy', 'cinemadg'];
 /** Las versiones nuevas de los proyectos hechos */
-const GAMES = ['/blockbreaker/jugar/', '/en/blockbreaker/play/'];
+const GAMES = ['/blockbreaker/jugar/', '/en/blockbreaker/play/', '/profesiones/jugar/', '/en/profesiones/play/'];
 const PAGES = [...['', 'en/'].flatMap((lang) => [`/${lang}`, ...IDS.map((id) => `/${lang}${id}/`)]), ...GAMES];
 const FILES = ['/robots.txt', '/sitemap.xml', '/og.png', '/en/og.png', '/404.html', '/favicon.ico', '/site.webmanifest'];
 const WIDTHS = [320, 375, 768, 1280];

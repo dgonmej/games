@@ -13,8 +13,11 @@ import erasmusplus from '../assets/originals/erasmusplus.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
 import marvelapi from '../assets/originals/marvelapi.jpg';
 import profesiones from '../assets/originals/profesiones.jpg';
+import profesionesPlay from '../assets/originals/profesiones-play.jpg';
 import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
 import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
+import profesionesEn from '../assets/remakes/profesiones-en.jpg';
+import profesionesEs from '../assets/remakes/profesiones-es.jpg';
 import { homePath, type Alternates, type Lang } from './i18n.ts';
 
 interface Text {
@@ -98,20 +101,23 @@ export const projects: Project[] = [
     date: '2018-01',
     tech: ['jQuery', 'jQuery UI'],
     image: profesiones,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'profesiones/jugar/', en: 'en/profesiones/play/' },
+    compare: { before: profesionesPlay, after: { es: profesionesEs, en: profesionesEn }, year: '2026' },
+    game: true,
     es: {
       name: 'Profesiones',
       summary: 'Minijuego de llevar cada material a quien lo usa: carpintero, cocinero, pescador o programador.',
       was: 'Un juego de arrastrar y soltar. Dieciséis materiales mezclados y cuatro profesiones: el martillo, al carpintero; la sartén, al cocinero.',
-      keeps: ['Las cuatro profesiones, con cuatro materiales cada una', 'Los niveles de dificultad'],
-      changes: ['Se juega con el dedo, con el ratón y con el teclado', 'También sin arrastrar: tocas el material y luego la profesión', 'Cabe en el móvil'],
+      keeps: ['Las cuatro profesiones, con cuatro materiales cada una', 'Tres niveles de dificultad'],
+      changes: ['Se juega con el dedo, con el ratón y con el teclado', 'También sin arrastrar: tocas el material y luego la profesión', 'Cuenta el tiempo: antes todo el mundo acababa con los mismos puntos', 'Los dibujos, hechos de cero y con el mismo estilo', 'Cabe en el móvil'],
     },
     en: {
       name: 'Professions',
       summary: 'A mini-game about taking each tool to its owner: carpenter, cook, fisherman or programmer.',
       was: 'A drag-and-drop game. Sixteen shuffled tools and four professions: the hammer goes to the carpenter, the frying pan to the cook.',
-      keeps: ['The four professions, with four tools each', 'The difficulty levels'],
-      changes: ['Playable by touch, mouse and keyboard', 'Dragging is optional: tap the tool, then the profession', 'It fits on a phone'],
+      keeps: ['The four professions, with four tools each', 'Three difficulty levels'],
+      changes: ['Playable by touch, mouse and keyboard', 'Dragging is optional: tap the tool, then the profession', 'The clock counts: before, everyone ended up with the same points', 'The drawings, made from scratch in a single style', 'It fits on a phone'],
     },
   },
   {
