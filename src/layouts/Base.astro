@@ -15,9 +15,11 @@ interface Props {
   lang: Lang;
   /** La página en cada idioma (sin la barra inicial) */
   alternates: Alternates;
+  /** El aviso de privacidad; los juegos van sin él, para que no tape los controles */
+  notice?: boolean;
 }
 
-const { title, description, lang, alternates } = Astro.props;
+const { title, description, lang, alternates, notice = true } = Astro.props;
 const t = ui[lang];
 const canonical = new URL(alternates[lang], site.url).href;
 const isHome = alternates[lang] === homePath[lang];
@@ -91,7 +93,7 @@ const jsonLd = {
   <body>
     <slot />
     <!-- Aviso de privacidad: sale una vez y enlaza a la página legal de dgonmej.com -->
-    <dgonmej-ui-cookie-notice href={`${legalUrl[lang]}#cookies`}></dgonmej-ui-cookie-notice>
+    {notice && <dgonmej-ui-cookie-notice href={`${legalUrl[lang]}#cookies`}></dgonmej-ui-cookie-notice>}
     <script>
       import 'dgonmej-ui';
     </script>

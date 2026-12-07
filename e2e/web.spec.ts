@@ -5,7 +5,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const IDS = ['erasmusplus', 'gastrobar', 'profesiones', 'bestfilm', 'blockbreaker', 'marvelapi', 'diegufy', 'cinemadg'];
-const PAGES = ['', 'en/'].flatMap((lang) => [`/${lang}`, ...IDS.map((id) => `/${lang}${id}/`)]);
+/** Las versiones nuevas de los proyectos hechos */
+const GAMES = ['/blockbreaker/jugar/', '/en/blockbreaker/play/'];
+const PAGES = [...['', 'en/'].flatMap((lang) => [`/${lang}`, ...IDS.map((id) => `/${lang}${id}/`)]), ...GAMES];
 const FILES = ['/robots.txt', '/sitemap.xml', '/og.png', '/en/og.png', '/404.html', '/favicon.ico', '/site.webmanifest'];
 const WIDTHS = [320, 375, 768, 1280];
 const SCHEMES = ['light', 'dark'] as const;
@@ -52,6 +54,15 @@ test('la portada enlaza con los ocho proyectos y cada ficha, con su original', a
   await cards.first().click();
   await expect(page).toHaveURL(/\/erasmusplus\/$/);
   await expect(page.getByRole('link', { name: 'Abrir el original' })).toHaveAttribute('href', 'https://dgonmej.github.io/ErasmusPlus/');
+});
+
+test('la ficha de un proyecto rehecho enseña las dos versiones', async ({ page }) => {
+  await page.goto('/blockbreaker/');
+  const compare = page.getByRole('region', { name: 'Antes y ahora' });
+  await expect(compare.getByRole('img', { name: /BlockBreaker en 20(18|26)/ })).toHaveCount(2);
+  await expect(compare.getByRole('link', { name: 'Jugar a la de 2018' })).toHaveAttribute('href', 'https://dgonmej.github.io/BlockBreaker/');
+  await compare.getByRole('link', { name: 'Jugar a la de 2026' }).click();
+  await expect(page).toHaveURL(/\/blockbreaker\/jugar\/$/);
 });
 
 test('cada página enlaza con su versión en el otro idioma', async ({ page, request }) => {

@@ -1,16 +1,20 @@
 /*
  * Los ocho proyectos, del más antiguo al más reciente. La fecha es la de la última subida al repo original.
- * Al rehacer uno: `status: 'done'` y `path` con la ruta de la versión nueva; su pieza de la portada se rellena sola.
+ * Al rehacer uno: `status: 'done'`, `path` con la ruta de la versión nueva y `compare` con las capturas de «Antes y ahora»;
+ * su pieza de la portada se rellena sola.
  */
 import type { ImageMetadata } from 'astro';
 import bestfilm from '../assets/originals/bestfilm.jpg';
 import blockbreaker from '../assets/originals/blockbreaker.jpg';
+import blockbreakerPlay from '../assets/originals/blockbreaker-play.jpg';
 import cinemadg from '../assets/originals/cinemadg.jpg';
 import diegufy from '../assets/originals/diegufy.jpg';
 import erasmusplus from '../assets/originals/erasmusplus.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
 import marvelapi from '../assets/originals/marvelapi.jpg';
 import profesiones from '../assets/originals/profesiones.jpg';
+import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
+import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
 import { homePath, type Alternates, type Lang } from './i18n.ts';
 
 interface Text {
@@ -33,6 +37,10 @@ export interface Project {
   status: 'pending' | 'done';
   /** Ruta de la versión nueva en cada idioma, cuando exista */
   path?: Alternates;
+  /** Las dos versiones en el mismo momento, con capturas de 1280 × 800, y el año de la nueva */
+  compare?: { before: ImageMetadata; after: Record<Lang, ImageMetadata>; year: string };
+  /** Se juega (si no, se abre) */
+  game?: boolean;
   /** El original está publicado, pero ya no funciona */
   broken?: boolean;
   es: Text;
@@ -134,20 +142,23 @@ export const projects: Project[] = [
     date: '2018-02',
     tech: ['jQuery', 'jQuery UI', 'Bootstrap'],
     image: blockbreaker,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'blockbreaker/jugar/', en: 'en/blockbreaker/play/' },
+    compare: { before: blockbreakerPlay, after: { es: blockbreakerEs, en: blockbreakerEn }, year: '2026' },
+    game: true,
     es: {
       name: 'BlockBreaker',
       summary: 'Encaja figuras en el tablero y completa líneas antes de que se acabe el tiempo.',
       was: 'Un juego de encajar figuras contra el reloj. Las líneas valían en horizontal y en vertical, y cuanto más pequeño era el tablero, menos tiempo tenías.',
-      keeps: ['Tres niveles: 10×10 en tres minutos, 8×8 en dos y 6×6 en uno', 'Los sonidos', 'Las puntuaciones, guardadas en el navegador'],
-      changes: ['Se juega con el dedo, con el ratón y con el teclado', 'Fuera el registro de mentira: basta un nombre para la puntuación'],
+      keeps: ['Tres niveles: 10×10 en tres minutos, 8×8 en dos y 6×6 en uno', 'Las figuras, de tres en tres', 'Las puntuaciones, guardadas en el navegador'],
+      changes: ['Se juega con el dedo, con el ratón y con el teclado', 'De siete figuras a 28: las de antes en todas sus posiciones y cuatro formas nuevas', 'Si ninguna figura cabe, se cambian: antes te quedabas mirando el reloj', 'Las figuras ya no pueden quedar medio fuera del tablero', 'Una fila y una columna a la vez cuentan las dos', 'Sonidos nuevos, hechos por el navegador', 'Fuera el registro de mentira: basta un nombre para la puntuación'],
     },
     en: {
       name: 'BlockBreaker',
       summary: 'Fit shapes on the board and complete lines before time runs out.',
       was: 'A game about fitting shapes against the clock. Lines counted both across and down, and the smaller the board, the less time you had.',
-      keeps: ['Three levels: 10×10 in three minutes, 8×8 in two and 6×6 in one', 'The sounds', 'The scores, saved in the browser'],
-      changes: ['Playable by touch, mouse and keyboard', 'No more pretend sign-up: a name is enough for the score'],
+      keeps: ['Three levels: 10×10 in three minutes, 8×8 in two and 6×6 in one', 'The shapes, three at a time', 'The scores, saved in the browser'],
+      changes: ['Playable by touch, mouse and keyboard', 'From seven shapes to 28: the old ones in every position, plus four new forms', 'If no shape fits, they’re swapped: before, you were left watching the clock', 'Shapes can no longer hang off the board', 'A row and a column at once both count', 'New sounds, made by the browser', 'No more pretend sign-up: a name is enough for the score'],
     },
   },
   {

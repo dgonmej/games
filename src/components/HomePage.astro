@@ -41,7 +41,7 @@ const base = import.meta.env.BASE_URL;
             projects.map((p, i) => (
               <li class="project">
                 <div class="shot">
-                  <Image src={p.image} alt="" widths={[480, 800, 1100]} sizes="(min-width: 720px) 500px, 100vw" loading={i < 2 ? 'eager' : 'lazy'} />
+                  <Image src={p.compare?.after[lang] ?? p.image} alt="" widths={[480, 800, 1100]} sizes="(min-width: 720px) 500px, 100vw" loading={i < 2 ? 'eager' : 'lazy'} />
                 </div>
                 <div class="title">
                   <h3>
