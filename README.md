@@ -18,7 +18,8 @@ npm run test:e2e   # compila y prueba todas las páginas en 4 anchos, claro y os
 - `src/lib/board.ts`: el tablero de la portada. Cada proyecto es una pieza: con contorno si está por rehacer y rellena si está hecho.
 - `src/games/`: los juegos. Cada uno en su carpeta, con las reglas aparte de la pantalla, y su página en `src/components/` sobre `GamePage.astro` (niveles, marcador y pausa); `drag.ts` (arrastrar con dedo o ratón) y `sounds.ts` (sonidos hechos con Web Audio) son comunes.
 - `src/games/cinemadg/`: DG Cines. No es un juego, así que tiene página propia (`CinemaPage.astro`); el plano de la sala está en `theatre.json` y el generador de QR, en `qr.ts`.
-- `src/lib/films.ts` y `src/assets/films/`: las diez películas y sus carteles.
+- `src/games/bestfilm/`: Best Film, también con página propia (`BestFilmPage.astro`). Los gráficos, en `charts.ts`.
+- `src/lib/films.ts` y `src/assets/films/`: las diez películas y sus carteles, que comparten los dos.
 - `src/assets/originals/`: capturas de los originales (siguen publicados en dgonmej.github.io).
 - `src/lib/og.ts`: la imagen al compartir, generada al compilar con la plantilla de la familia (`og-card.mjs`, copia de og-generator).
 - Los iconos y la página 404 de `public/` los genera og-generator (`node icons.mjs games` y `node error-pages.mjs games`).

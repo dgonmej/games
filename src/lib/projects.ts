@@ -5,6 +5,7 @@
  */
 import type { ImageMetadata } from 'astro';
 import bestfilm from '../assets/originals/bestfilm.jpg';
+import bestfilmPlay from '../assets/originals/bestfilm-play.jpg';
 import blockbreaker from '../assets/originals/blockbreaker.jpg';
 import blockbreakerPlay from '../assets/originals/blockbreaker-play.jpg';
 import cinemadg from '../assets/originals/cinemadg.jpg';
@@ -15,6 +16,8 @@ import gastrobar from '../assets/originals/gastrobar.jpg';
 import marvelapi from '../assets/originals/marvelapi.jpg';
 import profesiones from '../assets/originals/profesiones.jpg';
 import profesionesPlay from '../assets/originals/profesiones-play.jpg';
+import bestfilmEn from '../assets/remakes/bestfilm-en.jpg';
+import bestfilmEs from '../assets/remakes/bestfilm-es.jpg';
 import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
 import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
 import cinemadgEn from '../assets/remakes/cinemadg-en.jpg';
@@ -129,20 +132,22 @@ export const projects: Project[] = [
     date: '2018-01',
     tech: ['jQuery', 'JSON', 'Google Charts'],
     image: bestfilm,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'bestfilm/votar/', en: 'en/bestfilm/vote/' },
+    compare: { before: bestfilmPlay, after: { es: bestfilmEs, en: bestfilmEn }, year: '2026' },
     es: {
       name: 'Best Film',
       summary: 'Votación a la mejor de diez películas, con los resultados en gráficos.',
       was: 'Un prototipo de votación: diez películas leídas de un JSON, un formulario para votar y los resultados en barras, tarta y dónut.',
-      keeps: ['Las diez películas', 'Los tres gráficos de resultados'],
-      changes: ['Gráficos propios en SVG, sin Google Charts', 'Los resultados, también en una tabla', 'Se vota sin dar datos personales'],
+      keeps: ['Las diez películas', 'Los tres gráficos: barras, tarta y dónut', 'Los votos, guardados en el navegador'],
+      changes: ['Gráficos propios en SVG, sin Google Charts', 'La tarta y el dónut están hechos con los carteles', 'Los resultados, también en una tabla', 'Se vota con un botón: antes pedía nombre, correo y hasta el cumpleaños', 'Se puede quitar un voto o empezar de cero', 'Sin votos lo dice: antes los resultados salían en blanco'],
     },
     en: {
       name: 'Best Film',
       summary: 'Vote for the best of ten films and see the results in charts.',
       was: 'A voting prototype: ten films read from a JSON file, a form to vote, and the results as bars, a pie and a doughnut.',
-      keeps: ['The ten films', 'The three result charts'],
-      changes: ['Its own SVG charts, without Google Charts', 'The results in a table too', 'Voting without giving personal data'],
+      keeps: ['The ten films', 'The three charts: bars, pie and doughnut', 'The votes, saved in the browser'],
+      changes: ['Its own SVG charts, without Google Charts', 'The pie and the doughnut are made of the posters', 'The results in a table too', 'One button to vote: before, it asked for your name, email and even your birthday', 'You can remove a vote or start over', 'With no votes it says so: before, the results were blank'],
     },
   },
   {
