@@ -21,6 +21,8 @@ npm run test:e2e   # compila y prueba todas las páginas en 4 anchos, claro y os
 - `src/games/voting/`: lo común de las votaciones (votos, gráficos y resultados), con `VoteResults.astro` y `voting.css`.
 - `src/games/bestfilm/` y `src/games/marvelapi/`: Best Film y Marvel API, también con página propia (`BestFilmPage.astro` y `MarvelPage.astro`).
 - `src/games/gastrobar/`: GastroBar, con página propia (`GastroBarPage.astro`). La carta está en `menu.ts` y el arrastre para ordenar, en `sortable.ts`.
+- `src/games/diegufy/`: DieguFy, con página propia (`DieguFyPage.astro`). La lista está en `list.ts` y los archivos (canciones, vídeos, subtítulos y niveles del ecualizador), en `public/diegufy/`.
+- `scripts/levels.mjs`: saca de cada canción los niveles del ecualizador. Se ejecuta a mano, al cambiar una.
 - `scripts/heroes.mjs`: trae los personajes de Marvel API y sus fotos de superhero-api y los deja en el repo (`heroes.json` y `public/heroes/`). Se ejecuta a mano: ni la compilación ni la web dependen de esa fuente.
 - `src/lib/films.ts` y `src/assets/films/`: las diez películas y sus carteles, que comparten los dos.
 - `src/assets/originals/`: capturas de los originales (siguen publicados en dgonmej.github.io).
@@ -46,4 +48,4 @@ nginx está en `deploy/`.
 
 ## Licencia
 
-El código es MIT. Los carteles de las películas, y las marcas y mapas de las capturas, son de sus dueños.
+El código es MIT. Los carteles de las películas, la música y los vídeos de DieguFy, y las marcas y mapas de las capturas, son de sus dueños.

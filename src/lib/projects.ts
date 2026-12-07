@@ -11,6 +11,7 @@ import blockbreakerPlay from '../assets/originals/blockbreaker-play.jpg';
 import cinemadg from '../assets/originals/cinemadg.jpg';
 import cinemadgPlay from '../assets/originals/cinemadg-play.jpg';
 import diegufy from '../assets/originals/diegufy.jpg';
+import diegufyPlay from '../assets/originals/diegufy-play.jpg';
 import erasmusplus from '../assets/originals/erasmusplus.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
 import gastrobarPlay from '../assets/originals/gastrobar-play.jpg';
@@ -24,6 +25,8 @@ import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
 import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
 import cinemadgEn from '../assets/remakes/cinemadg-en.jpg';
 import cinemadgEs from '../assets/remakes/cinemadg-es.jpg';
+import diegufyEn from '../assets/remakes/diegufy-en.jpg';
+import diegufyEs from '../assets/remakes/diegufy-es.jpg';
 import gastrobarEn from '../assets/remakes/gastrobar-en.jpg';
 import gastrobarEs from '../assets/remakes/gastrobar-es.jpg';
 import marvelapiEn from '../assets/remakes/marvelapi-en.jpg';
@@ -214,20 +217,22 @@ export const projects: Project[] = [
     date: '2018-02',
     tech: ['jQuery', 'SVG', 'Audio y vídeo HTML5'],
     image: diegufy,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'diegufy/escuchar/', en: 'en/diegufy/play/' },
+    compare: { before: diegufyPlay, after: { es: diegufyEs, en: diegufyEn }, year: '2026' },
     es: {
       name: 'DieguFy',
       summary: 'Reproductor de música y vídeo con lista de reproducción y ecualizador animado.',
-      was: 'Un reproductor para el navegador, con un nombre que no necesita explicación. Mezclaba canciones y vídeos en la misma lista, con subtítulos y un ecualizador que se movía.',
-      keeps: ['La lista con música y vídeo', 'Saltos de diez segundos, volumen y subtítulos', 'El ecualizador'],
-      changes: ['Usa el reproductor de dgonmej-ui donde encaja', 'Fuera el inicio de sesión de mentira', 'Archivos más ligeros'],
+      was: 'Un reproductor para el navegador, con un nombre que no necesita explicación. Mezclaba canciones y vídeos en la misma lista, con un botón de subtítulos que no hacía nada y un ecualizador que se movía.',
+      keeps: ['La misma lista, con canciones y vídeos', 'Anterior, siguiente, saltos de diez segundos y volumen', 'Al acabar uno empieza el siguiente', 'El ecualizador'],
+      changes: ['El ecualizador sigue a la música: antes se movía por su cuenta', 'Los subtítulos funcionan y cuentan lo que se ve', 'La barra sirve para ir a cualquier punto', 'El vídeo de prueba vuelve a verse: en el original ya no carga', 'Pantalla completa, y controles en la pantalla de bloqueo', 'Fuera el inicio de sesión de mentira'],
     },
     en: {
       name: 'DieguFy',
       summary: 'A music and video player with a playlist and an animated equaliser.',
-      was: 'A browser player whose name needs no explanation. It mixed songs and videos in one playlist, with subtitles and a moving equaliser.',
-      keeps: ['The playlist with music and video', 'Ten-second jumps, volume and subtitles', 'The equaliser'],
-      changes: ['Uses the dgonmej-ui player where it fits', 'No more pretend login', 'Lighter files'],
+      was: 'A browser player whose name needs no explanation. It mixed songs and videos in one playlist, with a subtitles button that did nothing and a moving equaliser.',
+      keeps: ['The same playlist, with songs and videos', 'Previous, next, ten-second jumps and volume', 'When one ends, the next begins', 'The equaliser'],
+      changes: ['The equaliser follows the music: before, it moved on its own', 'Subtitles work, and describe what’s on screen', 'You can use the bar to go to any point', 'The test video plays again: in the original it no longer loads', 'Full screen, and lock screen controls', 'No more pretend login'],
     },
   },
   {

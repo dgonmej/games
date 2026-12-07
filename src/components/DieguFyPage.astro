@@ -1,0 +1,478 @@
+---
+/* DieguFy: el reproductor y su lista. La lógica, en games/diegufy. */
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import { BANDS, clock, LIST, titleOf } from '../games/diegufy/list.ts';
+import { playerText } from '../games/diegufy/text.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = playerText[lang];
+const project = projects.find((p) => p.id === 'diegufy')!;
+const alternates = project.path!;
+const first = LIST[0];
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id="diegufy" data-type="audio" data-files={`${import.meta.env.BASE_URL}diegufy/`}>
+      <a class="back" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.project}</a>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+
+      <div class="deck" data-theme="dark">
+        <section class="player" aria-label={t.player}>
+          <div class="screen">
+            <video data-media playsinline preload="none"></video>
+            <div class="bars" data-bars aria-hidden="true">{Array.from({ length: BANDS }, () => <i />)}</div>
+          </div>
+
+          <div class="now">
+            <h2 data-title>{titleOf(first, lang)}</h2>
+            <p data-kind>{first.type === 'audio' && first.artist}</p>
+          </div>
+          <p class="error" data-error role="alert"></p>
+
+          <div class="timeline">
+            <input type="range" data-seek min="0" max={first.duration} step="1" value="0" aria-label={t.position} autocomplete="off" disabled />
+            <span data-time>0:00</span>
+            <span data-duration>{clock(first.duration)}</span>
+          </div>
+
+          <div class="controls">
+            <div class="transport">
+              <dgonmej-ui-button data-previous variant="ghost" icon label={t.previous} disabled><Icon name="skip-back" /></dgonmej-ui-button>
+              <dgonmej-ui-button data-back variant="ghost" icon label={t.back} disabled><span class="ten"><Icon name="rotate-ccw" size={28} /><b>10</b></span></dgonmej-ui-button>
+              <dgonmej-ui-button data-play variant="primary" size="lg" icon label={t.play} disabled><dgonmej-ui-icon name="play"></dgonmej-ui-icon></dgonmej-ui-button>
+              <dgonmej-ui-button data-forward variant="ghost" icon label={t.forward} disabled><span class="ten"><Icon name="rotate-cw" size={28} /><b>10</b></span></dgonmej-ui-button>
+              <dgonmej-ui-button data-next variant="ghost" icon label={t.next} disabled><Icon name="skip-forward" /></dgonmej-ui-button>
+            </div>
+            <div class="extras">
+              <dgonmej-ui-button data-mute variant="ghost" icon label={t.mute} disabled><dgonmej-ui-icon name="speaker"></dgonmej-ui-icon></dgonmej-ui-button>
+              <span class="volume" data-volume-box><input type="range" data-volume min="0" max="10" step="1" value="10" aria-label={t.volume} autocomplete="off" disabled /></span>
+              <dgonmej-ui-button data-subtitles variant="ghost" icon label={t.subtitlesOn} disabled><Icon name="captions" /></dgonmej-ui-button>
+              <dgonmej-ui-button data-fullscreen variant="ghost" icon label={t.fullscreen} disabled><Icon name="maximize" /></dgonmej-ui-button>
+            </div>
+          </div>
+        </section>
+
+        <section class="list" aria-labelledby="diegufy-list">
+          <h2 id="diegufy-list">{t.list}</h2>
+          <ol>
+            {
+              LIST.map((item) => (
+                <li style={item.type === 'audio' ? `--song: ${item.color}` : undefined}>
+                  <button type="button" data-item={item.id} disabled>
+                    <span class="mark">
+                      <Icon name={item.type === 'audio' ? 'music' : 'film'} />
+                      <span class="mini" aria-hidden="true"><i /><i /><i /></span>
+                    </span>
+                    <span class="what">
+                      <strong>{titleOf(item, lang)}</strong>
+                      <small>{item.type === 'audio' ? item.artist : t.video}</small>
+                    </span>
+                    <span class="length">{clock(item.duration)}</span>
+                  </button>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+      </div>
+      <p class="credits">{t.credits}</p>
+
+      <p class="sr-only" data-live aria-live="polite"></p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<script>
+  import { mountDieguFy } from '../games/diegufy/app.ts';
+  mountDieguFy(document.getElementById('diegufy')!);
+</script>
+
+<style is:global>
+  #diegufy {
+    --song: #8fb8ff;
+    padding-block: var(--ui-space-4);
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      margin-bottom: var(--ui-space-2);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 7vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .lead {
+      max-width: 56ch;
+      margin: var(--ui-space-3) 0 var(--ui-space-6);
+      color: var(--ui-color-text-muted);
+      text-wrap: pretty;
+    }
+
+    .deck {
+      display: grid;
+      gap: var(--ui-space-6);
+      padding: 12px 12px var(--ui-space-5);
+      border-radius: 24px;
+      color: var(--ui-color-text);
+      background: var(--site-ink);
+    }
+
+    .player,
+    .list {
+      min-width: 0;
+    }
+
+    /* ---------- La pantalla: el vídeo o, con una canción, el ecualizador en su color ---------- */
+    .screen {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      background: #000;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .bars {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(3px, 1%, 8px);
+      padding: 12% 7% 0;
+      background: radial-gradient(90% 90% at 50% 100%, color-mix(in srgb, var(--song) 30%, transparent), transparent 75%), #121d20;
+      pointer-events: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    .bars i {
+      flex: 1;
+      height: 100%;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(var(--song), color-mix(in srgb, var(--song) 45%, #121d20));
+      transform: scaleY(max(0.04, var(--level, 0.04)));
+      transform-origin: bottom;
+      transition: transform 90ms linear;
+    }
+
+    &[data-type='video'] .bars {
+      opacity: 0;
+    }
+
+    .now {
+      padding: var(--ui-space-4) var(--ui-space-2) 0;
+    }
+
+    .now h2,
+    .list h2 {
+      margin: 0;
+      font-size: var(--ui-font-size-title3);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .now p {
+      margin: 2px 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    .error {
+      margin: var(--ui-space-2) var(--ui-space-2) 0;
+      color: var(--ui-color-primary-text);
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    /* Vacío no ocupa, pero sigue ahí: si no, los lectores de pantalla pueden no anunciarlo */
+    .error:empty {
+      margin-top: 0;
+    }
+
+    /* ---------- Controles ---------- */
+    .timeline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      padding: var(--ui-space-1) var(--ui-space-2) 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-caption);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type='range'] {
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      appearance: none;
+      background: linear-gradient(var(--ui-color-text), var(--ui-color-text)) no-repeat 0 50% / var(--done, 0%) 4px, linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.22)) no-repeat 0 50% / 100% 4px;
+      cursor: pointer;
+    }
+
+    input[type='range']::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      appearance: none;
+      border: 0;
+      border-radius: 50%;
+      background: var(--ui-color-text);
+    }
+
+    input[type='range']::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--ui-color-text);
+    }
+
+    .controls,
+    .transport,
+    .extras {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls {
+      flex-wrap: wrap;
+      gap: var(--ui-space-2) var(--ui-space-4);
+      margin-top: var(--ui-space-2);
+    }
+
+    .transport {
+      gap: var(--ui-space-2);
+    }
+
+    .ten {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .ten b {
+      position: absolute;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .volume {
+      display: grid;
+      width: 96px;
+      margin-right: var(--ui-space-2);
+    }
+
+    .extras .on {
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.16);
+    }
+
+    /* ---------- La lista ---------- */
+    .list h2 {
+      padding: 0 var(--ui-space-2) var(--ui-space-2);
+    }
+
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ol button {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-3);
+      width: 100%;
+      min-height: 56px;
+      padding: var(--ui-space-2);
+      border: 0;
+      border-radius: 12px;
+      color: inherit;
+      background: none;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ol button:focus-visible {
+      outline-offset: -2px;
+    }
+
+    @media (hover: hover) {
+      ol button:hover {
+        background: rgb(255 255 255 / 0.06);
+      }
+    }
+
+    ol button[aria-current] {
+      background: rgb(255 255 255 / 0.11);
+    }
+
+    .mark {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      color: var(--song, var(--ui-color-text));
+      background: rgb(255 255 255 / 0.08);
+    }
+
+    li:not([style]) .mark {
+      color: var(--ui-color-text);
+    }
+
+    .mark > * {
+      grid-area: 1 / 1;
+    }
+
+    .what {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.3;
+    }
+
+    .what strong,
+    .what small {
+      display: block;
+    }
+
+    .what strong {
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+    }
+
+    .what small,
+    .length {
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .length {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Las tres barras del original, en lo que está sonando */
+    .mini {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+    }
+
+    .mini i {
+      flex: 1;
+      height: 100%;
+      background: currentColor;
+      transform: scaleY(0.4);
+      transform-origin: bottom;
+    }
+
+    &[data-playing] [aria-current] .mini {
+      opacity: 1;
+    }
+
+    &[data-playing] [aria-current] .icon {
+      opacity: 0;
+    }
+
+    &[data-playing] [aria-current] .mini i {
+      animation: diegufy-bar 0.9s ease-in-out infinite alternate;
+    }
+
+    .mini i:nth-child(2) {
+      transform: scaleY(0.9);
+      animation-delay: -0.5s !important;
+    }
+
+    .mini i:nth-child(3) {
+      transform: scaleY(0.6);
+      animation-delay: -1.2s !important;
+    }
+
+    .credits {
+      margin: var(--ui-space-4) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    @media (min-width: 860px) {
+      .deck {
+        grid-template-columns: 1.7fr 1fr;
+        padding: 16px;
+      }
+
+      .list h2 {
+        padding-top: var(--ui-space-2);
+      }
+
+      .controls {
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bars,
+      .bars i {
+        transition: none;
+      }
+
+      .bars i {
+        transform: scaleY(0.3);
+      }
+
+      &[data-playing] [aria-current] .mini i {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes diegufy-bar {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+</style>
