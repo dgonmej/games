@@ -1,0 +1,227 @@
+---
+/* Marvel API: los personajes para votar, por grupos y páginas, y los resultados. La lógica y los datos, en games/marvelapi. */
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import VoteResults from './VoteResults.astro';
+import { PER_PAGE, card, search } from '../games/marvelapi/heroes.ts';
+import { heroText } from '../games/marvelapi/text.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+import '../styles/voting.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = heroText[lang];
+const project = projects.find((p) => p.id === 'marvelapi')!;
+const alternates = project.path!;
+const marvel = search('marvel', '');
+const first = marvel.slice(0, PER_PAGE).map((h, i) => card(h, lang, t.see(h.name), i, false)).join('');
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id="marvelapi" class="voting">
+      <a class="back" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.project}</a>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+
+      <div class="choose">
+        <h2 data-heading tabindex="-1">{t.heroes}</h2>
+        <a href="#results" data-go-results hidden>{t.seeResults}</a>
+      </div>
+      <div class="filters">
+        <dgonmej-ui-segmented-control data-group label={t.group} variant="accent"></dgonmej-ui-segmented-control>
+        <dgonmej-ui-text-field data-search type="search" label={t.search} placeholder={t.searchHint.marvel} autocomplete="off" clearable></dgonmej-ui-text-field>
+      </div>
+      <p class="found" data-found aria-live="polite">{t.found(marvel.length)}</p>
+
+      <ul class="choices" data-cards set:html={first} />
+      <div class="nobody" data-nobody hidden>
+        <p data-nobody-text></p>
+        <dgonmej-ui-button data-look-in variant="secondary"></dgonmej-ui-button>
+      </div>
+      <nav class="pager" data-pager aria-label={t.pages}>
+        <dgonmej-ui-button data-prev variant="secondary" disabled>{t.prev}</dgonmej-ui-button>
+        <span data-page>{t.page(1, Math.ceil(marvel.length / PER_PAGE))}</span>
+        <dgonmej-ui-button data-next variant="secondary">{t.next}</dgonmej-ui-button>
+      </nav>
+
+      <dgonmej-ui-dialog data-dialog light-dismiss>
+        <div class="choice">
+          <img data-photo alt="" width="320" height="427" />
+          <dl class="about">
+            <div data-fact-real><dt>{t.real}</dt><dd></dd></div>
+            <div data-fact-from><dt>{t.from}</dt><dd></dd></div>
+            <div data-fact-first><dt>{t.first}</dt><dd></dd></div>
+            <div data-fact-side><dt>{t.side}</dt><dd></dd></div>
+          </dl>
+        </div>
+        <dl class="stats">
+          {t.stats.map((name) => <div data-stat><dt>{name}</dt><dd></dd></div>)}
+        </dl>
+        <dgonmej-ui-button slot="actions" variant="secondary" block data-close>{t.close}</dgonmej-ui-button>
+        <dgonmej-ui-button slot="actions" variant="primary" block data-close="vote">{t.vote}</dgonmej-ui-button>
+      </dgonmej-ui-dialog>
+
+      <VoteResults t={t} />
+      <p class="source">{t.source} <a href="https://github.com/akabab/superhero-api" target="_blank" rel="noopener">superhero-api</a>. {t.rights}</p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<script>
+  import { mountMarvel } from '../games/marvelapi/app.ts';
+  mountMarvel(document.getElementById('marvelapi')!);
+</script>
+
+<style is:global>
+  #marvelapi {
+    [data-heading] {
+      scroll-margin-top: var(--ui-space-4);
+    }
+
+    .filters {
+      display: grid;
+      gap: var(--ui-space-4);
+      margin-top: var(--ui-space-3);
+    }
+
+    @media (min-width: 600px) {
+      .filters {
+        grid-template-columns: 1fr 1fr;
+        align-items: end;
+      }
+    }
+
+    .filters dgonmej-ui-segmented-control {
+      display: block;
+      min-height: 44px;
+    }
+
+    .found {
+      margin: var(--ui-space-4) 0 var(--ui-space-3);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .choices img {
+      height: auto;
+      aspect-ratio: 3 / 4;
+      background: var(--ui-color-surface-pressed);
+    }
+
+    .choices button > span {
+      display: grid;
+      gap: 2px;
+    }
+
+    .choices strong {
+      overflow-wrap: anywhere;
+    }
+
+    .choices small {
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .nobody {
+      padding-block: var(--ui-space-8);
+      text-align: center;
+    }
+
+    .nobody p {
+      margin: 0 0 var(--ui-space-4);
+      overflow-wrap: anywhere;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-2);
+      margin-top: var(--ui-space-6);
+      font-size: var(--ui-font-size-subhead);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 419px) {
+      .pager {
+        flex-wrap: wrap;
+      }
+
+      .pager span {
+        order: -1;
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    .choice img {
+      width: 100%;
+      height: auto;
+    }
+
+    .about,
+    .stats {
+      display: grid;
+      gap: var(--ui-space-2);
+      margin: 0;
+    }
+
+    .about dt,
+    .stats dt {
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .about dd,
+    .stats dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .stats {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--ui-space-3) var(--ui-space-4);
+      margin-top: var(--ui-space-4);
+    }
+
+    .stats div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .stats dd {
+      font-size: var(--ui-font-size-footnote);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats div::after {
+      width: 100%;
+      height: 6px;
+      margin-top: 4px;
+      border-radius: 3px;
+      background: linear-gradient(var(--ui-color-primary-text) 0 0) no-repeat 0 0 / calc(var(--value, 0) * 100%) 100%, rgb(128 128 128 / 0.22);
+      content: '';
+    }
+
+    .source {
+      max-width: 70ch;
+      margin: var(--ui-space-5) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+/* Los resultados de una votación: gráfico, tabla y borrar votos. La lógica, en games/voting/page.ts. */
+import type { VotingText } from '../games/voting/text.ts';
+
+interface Props {
+  t: VotingText;
+}
+
+const { t } = Astro.props;
+---
+
+<!-- El recuento va sobre tinta, como los juegos: los carteles resaltan igual en claro y en oscuro -->
+<section class="results" id="results" data-results data-theme="dark" aria-labelledby="results-heading">
+  <h2 id="results-heading" data-results-heading tabindex="-1">{t.results}</h2>
+  <p class="empty" data-empty>{t.empty}</p>
+  <p class="headline" data-headline></p>
+  <div class="tally" data-tally hidden>
+    <div class="chart">
+      <dgonmej-ui-segmented-control data-chart label={t.chart} variant="accent"></dgonmej-ui-segmented-control>
+      <svg data-svg role="img" aria-label={t.chartLabel}></svg>
+      <p class="readout" data-readout aria-hidden="true"></p>
+    </div>
+    <div>
+      <table>
+        <thead>
+          <tr><th scope="col">{t.item}</th><th scope="col">{t.votes}</th><th scope="col">{t.share}</th></tr>
+        </thead>
+        <tbody data-rows></tbody>
+      </table>
+      <div class="actions">
+        <dgonmej-ui-button data-undo variant="secondary">{t.undo}</dgonmej-ui-button>
+        <dgonmej-ui-button data-reset variant="ghost">{t.reset}</dgonmej-ui-button>
+      </div>
+    </div>
+  </div>
+  <p class="privacy">{t.privacy}</p>
+</section>
+
+<dgonmej-ui-dialog data-reset-dialog size="small" heading={t.resetTitle} description={t.resetInfo}>
+  <dgonmej-ui-button slot="actions" variant="secondary" block data-close>{t.resetNo}</dgonmej-ui-button>
+  <dgonmej-ui-button slot="actions" variant="danger" block data-close="reset">{t.resetYes}</dgonmej-ui-button>
+</dgonmej-ui-dialog>
+
+<p class="sr-only" data-live aria-live="polite"></p>
