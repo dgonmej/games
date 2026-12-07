@@ -44,7 +44,8 @@ const alternates = project.path!;
             <p data-level-info></p>
           </div>
 
-          <dgonmej-ui-button data-start variant="primary" size="lg" block>
+          <!-- Desactivado hasta que el juego está listo (game.ts): antes, la pulsación se perdería -->
+          <dgonmej-ui-button data-start variant="primary" size="lg" block disabled>
             <dgonmej-ui-icon name="play"></dgonmej-ui-icon>
             <span data-start-label>{t.start}</span>
           </dgonmej-ui-button>

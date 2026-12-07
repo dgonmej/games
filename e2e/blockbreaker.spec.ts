@@ -24,6 +24,22 @@ async function cell(page: Page, x: number, y: number) {
   return { x: box.x + (x + 0.5) * step, y: box.y + (y + 0.5) * step, step };
 }
 
+test('no se puede empezar hasta que el juego está listo', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/BlockBreakerPage.*\.js/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/blockbreaker/jugar/', { waitUntil: 'commit' });
+  const button = page.getByRole('button', { name: 'Empezar' });
+  await expect(button).toBeDisabled();
+  release();
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.locator('[data-board]')).toBeVisible();
+});
+
 test('una partida con el teclado', async ({ page }) => {
   await start(page);
   for (const [key, column] of [['1', 0], ['2', 2], ['3', 4]] as const) {

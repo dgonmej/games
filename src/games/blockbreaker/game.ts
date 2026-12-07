@@ -493,4 +493,5 @@ export function mountBlockBreaker(root: HTMLElement) {
 
   paintSound();
   paintScores();
+  $('start').removeAttribute('disabled');
 }
