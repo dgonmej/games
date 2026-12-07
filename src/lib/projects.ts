@@ -8,6 +8,7 @@ import bestfilm from '../assets/originals/bestfilm.jpg';
 import blockbreaker from '../assets/originals/blockbreaker.jpg';
 import blockbreakerPlay from '../assets/originals/blockbreaker-play.jpg';
 import cinemadg from '../assets/originals/cinemadg.jpg';
+import cinemadgPlay from '../assets/originals/cinemadg-play.jpg';
 import diegufy from '../assets/originals/diegufy.jpg';
 import erasmusplus from '../assets/originals/erasmusplus.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
@@ -16,6 +17,8 @@ import profesiones from '../assets/originals/profesiones.jpg';
 import profesionesPlay from '../assets/originals/profesiones-play.jpg';
 import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
 import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
+import cinemadgEn from '../assets/remakes/cinemadg-en.jpg';
+import cinemadgEs from '../assets/remakes/cinemadg-es.jpg';
 import profesionesEn from '../assets/remakes/profesiones-en.jpg';
 import profesionesEs from '../assets/remakes/profesiones-es.jpg';
 import { homePath, type Alternates, type Lang } from './i18n.ts';
@@ -218,20 +221,22 @@ export const projects: Project[] = [
     date: '2018-03',
     tech: ['jQuery', 'SVG', 'JSON'],
     image: cinemadg,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'cinemadg/cartelera/', en: 'en/cinemadg/listings/' },
+    compare: { before: cinemadgPlay, after: { es: cinemadgEs, en: cinemadgEn }, year: '2026' },
     es: {
       name: 'DG Cines',
       summary: 'Compra simulada de entradas de cine, eligiendo butaca en el plano de la sala.',
       was: 'La simulación de una compra completa: cartelera, sesión, butaca y entrada con su código QR. La sala se dibujaba en SVG a partir de un JSON.',
-      keeps: ['Cartelera, sesiones y sala en SVG', 'Las butacas ocupadas, guardadas en el navegador'],
-      changes: ['Las butacas se eligen también con teclado y lector de pantalla', 'El QR se genera de verdad', 'Queda claro que es una simulación y no pide datos de pago'],
+      keeps: ['Las diez películas, con sus sesiones', 'La sala en SVG, dibujada a partir de un JSON', 'Las butacas que compras siguen ocupadas al volver'],
+      changes: ['Las butacas se eligen también con teclado y lector de pantalla', 'El QR se genera de verdad: al escanearlo, la entrada se abre en el móvil', 'Ya hay gente en la sala: antes siempre estaba vacía', 'Queda claro que es una simulación, y no pide nombre ni correo', 'Fuera las esperas de mentira de tres segundos', 'Cabe en el móvil'],
     },
     en: {
       name: 'DG Cines',
       summary: 'A simulated cinema ticket purchase, choosing your seat on the theatre plan.',
       was: 'A full purchase, simulated: listings, showtime, seat and a ticket with its QR code. The theatre was drawn in SVG from a JSON file.',
-      keeps: ['Listings, showtimes and the SVG theatre', 'Taken seats, saved in the browser'],
-      changes: ['Seats can also be chosen by keyboard and screen reader', 'The QR code is really generated', 'It’s clear that it’s a simulation, and it asks for no payment details'],
+      keeps: ['The ten films, with their showtimes', 'The SVG theatre, drawn from a JSON file', 'The seats you buy are still taken when you come back'],
+      changes: ['Seats can also be chosen by keyboard and screen reader', 'The QR code is really generated: scan it and the ticket opens on your phone', 'There are people in the theatre: before, it was always empty', 'It’s clear that it’s a simulation, and it asks for no name or email', 'No more pretend three-second waits', 'It fits on a phone'],
     },
   },
 ];
