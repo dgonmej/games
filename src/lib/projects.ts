@@ -13,6 +13,7 @@ import cinemadgPlay from '../assets/originals/cinemadg-play.jpg';
 import diegufy from '../assets/originals/diegufy.jpg';
 import erasmusplus from '../assets/originals/erasmusplus.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
+import gastrobarPlay from '../assets/originals/gastrobar-play.jpg';
 import marvelapi from '../assets/originals/marvelapi.jpg';
 import marvelapiPlay from '../assets/originals/marvelapi-play.jpg';
 import profesiones from '../assets/originals/profesiones.jpg';
@@ -23,6 +24,8 @@ import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
 import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
 import cinemadgEn from '../assets/remakes/cinemadg-en.jpg';
 import cinemadgEs from '../assets/remakes/cinemadg-es.jpg';
+import gastrobarEn from '../assets/remakes/gastrobar-en.jpg';
+import gastrobarEs from '../assets/remakes/gastrobar-es.jpg';
 import marvelapiEn from '../assets/remakes/marvelapi-en.jpg';
 import marvelapiEs from '../assets/remakes/marvelapi-es.jpg';
 import profesionesEn from '../assets/remakes/profesiones-en.jpg';
@@ -88,20 +91,22 @@ export const projects: Project[] = [
     date: '2018-01',
     tech: ['JavaScript', 'localStorage'],
     image: gastrobar,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'gastrobar/carta/', en: 'en/gastrobar/menu/' },
+    compare: { before: gastrobarPlay, after: { es: gastrobarEs, en: gastrobarEn }, year: '2026' },
     es: {
       name: 'GastroBar',
       summary: 'La carta de un restaurante: añadir, tachar, ordenar y borrar platos por categoría.',
       was: 'Un gestor para la carta de un restaurante. Cada plato era entrante, primero, segundo o postre, con su color, y todo se guardaba en el navegador.',
       keeps: ['Las cuatro categorías y la selección por categoría', 'Añadir, renombrar, tachar, ordenar y borrar', 'La carta sigue ahí al volver'],
-      changes: ['Botones con nombre, no solo iconos', 'Deshacer al borrar', 'Una carta de ejemplo para empezar', 'Cabe en el móvil'],
+      changes: ['La carta va en una pizarra, siempre ordenada por categorías', 'Dentro de cada una, los platos se colocan arrastrando o desde su menú', 'Botones con nombre, no solo iconos', 'Lo tachado sigue tachado al volver: antes se olvidaba', 'Deshacer al borrar', 'Una carta de ejemplo para empezar', 'Cabe en el móvil'],
     },
     en: {
       name: 'GastroBar',
       summary: 'A restaurant menu: add, cross out, sort and delete dishes by category.',
       was: 'A manager for a restaurant menu. Each dish was a starter, first course, second course or dessert, with its own colour, and everything was saved in the browser.',
       keeps: ['The four categories and selecting by category', 'Adding, renaming, crossing out, sorting and deleting', 'The menu is still there when you come back'],
-      changes: ['Buttons with names, not just icons', 'Undo after deleting', 'A sample menu to start with', 'It fits on a phone'],
+      changes: ['The menu is on a blackboard, always sorted by category', 'Within each one, you arrange the dishes by dragging or from their menu', 'Buttons with names, not just icons', 'What you cross out stays crossed out: before, it was forgotten', 'Undo after deleting', 'A sample menu to start with', 'It fits on a phone'],
     },
   },
   {

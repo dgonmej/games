@@ -1,0 +1,425 @@
+---
+/* GastroBar: la carta en una pizarra. La lógica, en games/gastrobar. */
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import { COURSES, MAX_NAME, sample } from '../games/gastrobar/menu.ts';
+import { menuText } from '../games/gastrobar/text.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = menuText[lang];
+const project = projects.find((p) => p.id === 'gastrobar')!;
+const alternates = project.path!;
+const dishes = sample(lang);
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id="gastrobar">
+      <a class="back" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.project}</a>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+
+      <div class="board" data-board data-theme="dark">
+        <div class="head">
+          <h2 data-board-heading tabindex="-1">{t.board}</h2>
+          <dgonmej-ui-button data-select-all variant="secondary" size="small">{t.selectAll}</dgonmej-ui-button>
+        </div>
+        <div class="empty" data-empty hidden>
+          <p>{t.empty}</p>
+          <dgonmej-ui-button data-sample variant="primary">{t.useSample}</dgonmej-ui-button>
+        </div>
+        <div class="courses">
+          {
+            COURSES.map((course) => (
+              <section class={course} aria-labelledby={`course-${course}`}>
+                <div class="course">
+                  <h3 id={`course-${course}`}>{t.courses[course]}</h3>
+                  <button type="button" data-select={course} hidden />
+                </div>
+                {/* La carta de ejemplo, para que la página no llegue vacía; al cargar se cambia por la guardada */}
+                <ul data-list={course} aria-labelledby={`course-${course}`}>
+                  {dishes.filter((d) => d.course === course).map((d) => <li class:list={['still', { off: d.off }]}><span class="name"><span>{d.name}</span></span></li>)}
+                </ul>
+                <form class="add" data-add={course}>
+                  <input type="text" name="dish" aria-label={t.add[course]} placeholder={t.add[course]} maxlength={MAX_NAME} autocomplete="off" enterkeyhint="done" disabled />
+                  <button type="submit" aria-label={t.add[course]} disabled>{t.addButton}</button>
+                </form>
+              </section>
+            ))
+          }
+        </div>
+        <p class="privacy">{t.privacy}</p>
+      </div>
+
+      <div class="bar" data-bar role="region" aria-label={t.bar} hidden>
+        <span data-status></span>
+        <div class="tools" data-selection>
+          <dgonmej-ui-button data-strike variant="secondary" size="small">{t.strike}</dgonmej-ui-button>
+          <dgonmej-ui-button data-restore variant="secondary" size="small">{t.restore}</dgonmej-ui-button>
+          <dgonmej-ui-button data-remove variant="danger" size="small">{t.remove}</dgonmej-ui-button>
+        </div>
+        <dgonmej-ui-button data-undo variant="primary" size="small">{t.undo}</dgonmej-ui-button>
+      </div>
+
+      <template data-row>
+        <li>
+          <span class="grip" data-grip aria-hidden="true"></span>
+          <label>
+            <input type="checkbox" />
+            <span class="name"><span data-text></span><span class="sr-only" data-off> ({t.off})</span></span>
+          </label>
+          <dgonmej-ui-menu placement="bottom-end">
+            <dgonmej-ui-button slot="trigger" variant="ghost" icon><dgonmej-ui-icon name="ellipsis"></dgonmej-ui-icon></dgonmej-ui-button>
+          </dgonmej-ui-menu>
+        </li>
+      </template>
+
+      <dgonmej-ui-dialog data-dialog size="small" heading={t.editTitle} light-dismiss>
+        <div class="fields">
+          <dgonmej-ui-text-field data-name label={t.name} autocomplete="off"></dgonmej-ui-text-field>
+          <dgonmej-ui-select data-course label={t.course}></dgonmej-ui-select>
+        </div>
+        <dgonmej-ui-button slot="actions" variant="secondary" block data-close>{t.cancel}</dgonmej-ui-button>
+        <dgonmej-ui-button slot="actions" variant="primary" block data-save>{t.save}</dgonmej-ui-button>
+      </dgonmej-ui-dialog>
+
+      <p class="sr-only" data-live aria-live="polite"></p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<script>
+  import { mountGastroBar } from '../games/gastrobar/app.ts';
+  mountGastroBar(document.getElementById('gastrobar')!);
+</script>
+
+<style is:global>
+  /* La barra ocupa el mismo sitio que el botón de volver arriba */
+  body:has(#gastrobar .bar:not([hidden])) .to-top {
+    display: none;
+  }
+
+  #gastrobar {
+    padding-block: var(--ui-space-4);
+
+    [hidden],
+    dgonmej-ui-dialog:not(:defined) {
+      display: none !important;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      margin-bottom: var(--ui-space-2);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 7vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .lead {
+      max-width: 56ch;
+      margin: var(--ui-space-3) 0 var(--ui-space-6);
+      color: var(--ui-color-text-muted);
+      text-wrap: pretty;
+    }
+
+    /* ---------- La pizarra: la tinta de los juegos, con una tiza por categoría ---------- */
+    .board {
+      /* Los menús, casi opacos: debajo hay texto */
+      --ui-material-bg-translucent: rgb(29 42 45 / 0.96);
+      padding: var(--ui-space-5) var(--ui-space-4);
+      border-radius: 24px;
+      color: var(--ui-color-text);
+      background: var(--site-ink);
+    }
+
+    .starter {
+      --chalk: #f5a3a3;
+    }
+
+    .first {
+      --chalk: #a3bdf7;
+    }
+
+    .second {
+      --chalk: #97d8a5;
+    }
+
+    .dessert {
+      --chalk: #ebe08a;
+    }
+
+    .head,
+    .course {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-3);
+      min-height: 44px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--ui-font-size-title2);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+
+    .empty {
+      padding-block: var(--ui-space-4) var(--ui-space-2);
+    }
+
+    .empty p {
+      max-width: 48ch;
+      margin: 0 0 var(--ui-space-4);
+      text-wrap: pretty;
+    }
+
+    .courses {
+      display: grid;
+      gap: var(--ui-space-6);
+      margin-top: var(--ui-space-3);
+    }
+
+    .courses section {
+      min-width: 0;
+    }
+
+    .course {
+      border-bottom: 2px solid var(--chalk);
+    }
+
+    h3 {
+      margin: 0;
+      color: var(--chalk);
+      font-size: var(--ui-font-size-title3);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .course button,
+    .add button {
+      min-height: 44px;
+      padding: 0 var(--ui-space-2);
+      border: 0;
+      color: var(--ui-color-text-muted);
+      background: none;
+      font: inherit;
+      font-size: var(--ui-font-size-footnote);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .courses ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .courses li {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    }
+
+    .courses li.still {
+      padding-left: 64px;
+    }
+
+    .courses li.selected {
+      background: rgb(255 255 255 / 0.07);
+    }
+
+    .courses li.dragging {
+      position: relative;
+      z-index: 1;
+      border-radius: var(--ui-radius-md);
+      background: #1d2a2d;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+    }
+
+    .grip {
+      flex: none;
+      align-self: stretch;
+      width: 28px;
+      background: radial-gradient(circle, rgb(255 255 255 / 0.45) 1.5px, transparent 2px) 0 0 / 6px 6px content-box;
+      padding: 15px 8px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .dragging .grip {
+      cursor: grabbing;
+    }
+
+    label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: var(--ui-space-3);
+      min-width: 0;
+      min-height: 48px;
+      padding-block: var(--ui-space-2);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    label input {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      margin: 0 2px;
+      accent-color: var(--chalk);
+    }
+
+    .name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+      transition: color var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    /* El tachado se traza de izquierda a derecha, como con la tiza */
+    .name > span:first-child {
+      background: linear-gradient(var(--chalk) 0 0) no-repeat 0 58% / 0 2px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      transition: background-size var(--ui-duration-slow, 400ms) var(--ui-ease-standard);
+    }
+
+    .off .name {
+      color: var(--ui-color-text-muted);
+    }
+
+    .off .name > span:first-child {
+      background-size: 100% 2px;
+    }
+
+    .add {
+      display: flex;
+      align-items: center;
+    }
+
+    .add input {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 var(--ui-space-2);
+      border: 0;
+      border-radius: var(--ui-radius-sm);
+      color: inherit;
+      background: none;
+      font: inherit;
+    }
+
+    .add input::placeholder {
+      color: var(--ui-color-text-muted);
+      opacity: 1;
+    }
+
+    .add input:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .add button {
+      color: var(--chalk);
+    }
+
+    .add input:placeholder-shown + button {
+      visibility: hidden;
+    }
+
+    .privacy {
+      margin: var(--ui-space-5) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    @media (min-width: 760px) {
+      .board {
+        padding: var(--ui-space-8);
+      }
+
+      .courses {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--ui-space-8) calc(var(--ui-space-8) * 1.5);
+      }
+    }
+
+    /* ---------- Los seleccionados, o deshacer ---------- */
+    .bar {
+      position: sticky;
+      bottom: calc(var(--ui-space-4) + env(safe-area-inset-bottom));
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-2) var(--ui-space-4);
+      width: fit-content;
+      max-width: 100%;
+      margin: var(--ui-space-4) auto 0;
+      padding: var(--ui-space-3) var(--ui-space-4);
+      border: 1px solid var(--ui-color-border);
+      border-radius: 20px;
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-lg);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-2);
+    }
+
+    @media (max-width: 359px) {
+      .bar {
+        padding-inline: var(--ui-space-2);
+      }
+
+      .tools {
+        gap: var(--ui-space-1);
+      }
+    }
+
+    .fields {
+      display: grid;
+      gap: var(--ui-space-4);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .name,
+      .name > span:first-child {
+        transition: none;
+      }
+    }
+  }
+</style>
