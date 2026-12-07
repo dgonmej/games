@@ -1,0 +1,428 @@
+---
+/* Best Film: las diez películas para votar y los resultados. La lógica, en games/bestfilm; las películas, en lib/films.ts. */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import { voteText } from '../games/bestfilm/text.ts';
+import { posterOf } from '../lib/film-posters.ts';
+import { films } from '../lib/films.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = voteText[lang];
+const project = projects.find((p) => p.id === 'bestfilm')!;
+const alternates = project.path!;
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id="bestfilm">
+      <a class="back" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.project}</a>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+
+      <div class="choose">
+        <h2>{t.films}</h2>
+        <a href="#results" data-go-results hidden>{t.seeResults}</a>
+      </div>
+      <ul class="films">
+        {
+          films.map((film, i) => (
+            <li>
+              <button type="button" data-card={film.id} aria-label={t.see(film[lang].title)} aria-haspopup="dialog" disabled>
+                <Image src={posterOf(film.id)} alt="" widths={[200, 400, 600]} sizes="(min-width: 1040px) 190px, (min-width: 600px) 30vw, 45vw" loading={i < 5 ? 'eager' : 'lazy'} />
+                <strong>{film[lang].title}</strong>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- El recuento va sobre tinta, como los juegos: los carteles resaltan igual en claro y en oscuro -->
+      <section class="results" id="results" data-results data-theme="dark" aria-labelledby="results-heading">
+        <h2 id="results-heading" data-results-heading tabindex="-1">{t.results}</h2>
+        <p class="empty" data-empty>{t.empty}</p>
+        <p class="headline" data-headline></p>
+        <div class="tally" data-tally hidden>
+          <div class="chart">
+            <dgonmej-ui-segmented-control data-chart label={t.chart} variant="accent"></dgonmej-ui-segmented-control>
+            <svg data-svg role="img" aria-label={t.chartLabel}></svg>
+            <p class="readout" data-readout aria-hidden="true"></p>
+          </div>
+          <div>
+            <table>
+              <thead>
+                <tr><th scope="col">{t.film}</th><th scope="col">{t.votes}</th><th scope="col">{t.share}</th></tr>
+              </thead>
+              <tbody data-rows></tbody>
+            </table>
+            <div class="actions">
+              <dgonmej-ui-button data-undo variant="secondary">{t.undo}</dgonmej-ui-button>
+              <dgonmej-ui-button data-reset variant="ghost">{t.reset}</dgonmej-ui-button>
+            </div>
+          </div>
+        </div>
+        <p class="privacy">{t.privacy}</p>
+      </section>
+
+      <dgonmej-ui-dialog data-dialog light-dismiss>
+        {
+          films.map((film) => (
+            <div class="film" data-film={film.id} hidden>
+              <Image src={posterOf(film.id)} alt="" widths={[200, 400]} sizes="112px" />
+              <div>
+                <p class="facts">{film[lang].genre}<br />{film.year}, {t.minutes(film.minutes)}</p>
+                <p>{film[lang].plot}</p>
+                <a href={`https://www.youtube.com/watch?v=${film.trailer}`} target="_blank" rel="noopener">{t.trailer}</a>
+              </div>
+            </div>
+          ))
+        }
+        <dgonmej-ui-button slot="actions" variant="secondary" block data-close>{t.close}</dgonmej-ui-button>
+        <dgonmej-ui-button slot="actions" variant="primary" block data-close="vote">{t.vote}</dgonmej-ui-button>
+      </dgonmej-ui-dialog>
+
+      <dgonmej-ui-dialog data-reset-dialog size="small" heading={t.resetTitle} description={t.resetInfo}>
+        <dgonmej-ui-button slot="actions" variant="secondary" block data-close>{t.resetNo}</dgonmej-ui-button>
+        <dgonmej-ui-button slot="actions" variant="danger" block data-close="reset">{t.resetYes}</dgonmej-ui-button>
+      </dgonmej-ui-dialog>
+
+      <p class="sr-only" data-live aria-live="polite"></p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<script>
+  import { mountBestFilm } from '../games/bestfilm/app.ts';
+  mountBestFilm(document.getElementById('bestfilm')!);
+</script>
+
+<style is:global>
+  #bestfilm {
+    padding-block: var(--ui-space-4);
+
+    [hidden],
+    dgonmej-ui-dialog:not(:defined) {
+      display: none !important;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      margin-bottom: var(--ui-space-2);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 7vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--ui-font-size-title2);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+
+    .lead {
+      max-width: 56ch;
+      margin: var(--ui-space-3) 0 var(--ui-space-6);
+      color: var(--ui-color-text-muted);
+      text-wrap: pretty;
+    }
+
+    /* ---------- Las películas ---------- */
+    .choose {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-4);
+      min-height: 44px;
+    }
+
+    .choose a {
+      padding-block: var(--ui-space-3);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+    }
+
+    .films {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--ui-space-5) var(--ui-space-4);
+      margin: var(--ui-space-2) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    @media (min-width: 600px) {
+      .films {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .films button {
+      display: grid;
+      gap: var(--ui-space-2);
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: var(--ui-radius-lg);
+      color: inherit;
+      background: none;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .films img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: var(--ui-radius-lg);
+      box-shadow: var(--ui-shadow-md);
+      transition: transform var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    .films button:active img {
+      transform: scale(0.97);
+    }
+
+    .films strong {
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    @media (hover: hover) {
+      .films button:hover strong {
+        color: var(--ui-color-primary-text);
+      }
+    }
+
+    /* ---------- La película elegida ---------- */
+    .film {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      align-items: start;
+      gap: var(--ui-space-4);
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    .film img {
+      border-radius: var(--ui-radius-md);
+    }
+
+    .film p {
+      margin: 0 0 var(--ui-space-3);
+    }
+
+    .facts {
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    /* ---------- Los resultados ---------- */
+    .results {
+      margin-top: calc(var(--ui-space-8) * 1.5);
+      padding: var(--ui-space-5) var(--ui-space-4);
+      scroll-margin-top: var(--ui-space-4);
+      border-radius: 24px;
+      color: var(--ui-color-text);
+      background: var(--site-ink);
+    }
+
+    .empty,
+    .headline {
+      margin: var(--ui-space-2) 0 0;
+      text-wrap: pretty;
+    }
+
+    .headline:empty {
+      display: none;
+    }
+
+    .tally {
+      display: grid;
+      gap: var(--ui-space-6);
+      margin-top: var(--ui-space-5);
+    }
+
+    .chart {
+      display: grid;
+      justify-items: center;
+      gap: var(--ui-space-4);
+      min-width: 0;
+    }
+
+    .chart dgonmej-ui-segmented-control {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .chart svg {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      overflow: visible;
+    }
+
+    .chart text {
+      fill: var(--ui-color-text);
+      font-size: 15px;
+      font-weight: 700;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .chart .total {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+    }
+
+    .chart .unit {
+      fill: var(--ui-color-text-muted);
+      font-weight: 600;
+    }
+
+    .chart .label {
+      pointer-events: none;
+    }
+
+    .chart .label rect {
+      fill: var(--site-ink);
+      fill-opacity: 0.86;
+    }
+
+    .chart .bar {
+      fill: var(--ui-color-primary-text);
+    }
+
+    .chart .axis {
+      fill: none;
+      stroke: rgb(255 255 255 / 0.18);
+    }
+
+    .chart .hit {
+      fill: transparent;
+      stroke: none;
+    }
+
+    /* La separación entre trozos es del color del fondo */
+    .chart .edge {
+      fill: transparent;
+      stroke: var(--site-ink);
+      stroke-linejoin: round;
+    }
+
+    .chart [data-mark] {
+      transition: opacity var(--ui-duration-fast) ease-out;
+    }
+
+    .chart svg.pointing [data-mark]:not(.on) {
+      opacity: 0.35;
+    }
+
+    .readout {
+      min-height: 1.45em;
+      margin: 0;
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .results table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    .results th,
+    .results td {
+      padding: 9px var(--ui-space-2);
+      border-bottom: 1px solid rgb(255 255 255 / 0.1);
+      font-weight: 400;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results th:first-child {
+      text-align: left;
+    }
+
+    .results tbody th {
+      font-weight: 600;
+    }
+
+    .results thead th,
+    .results .none > * {
+      color: var(--ui-color-text-muted);
+    }
+
+    .results thead th {
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .results tr.on > * {
+      background: rgb(255 255 255 / 0.08);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-2);
+      margin-top: var(--ui-space-4);
+    }
+
+    .privacy {
+      margin: var(--ui-space-5) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    @media (min-width: 860px) {
+      .results {
+        padding: var(--ui-space-8);
+      }
+
+      .tally {
+        grid-template-columns: 1fr 1fr;
+        gap: calc(var(--ui-space-8) * 1.5);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .films img,
+      .chart [data-mark] {
+        transition: none;
+      }
+
+      .films button:active img {
+        transform: none;
+      }
+    }
+  }
+</style>
