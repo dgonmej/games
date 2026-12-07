@@ -1,0 +1,114 @@
+/*
+ * Estilos de games.dgonmej.com. Los componentes vienen de dgonmej-ui; aquí se personalizan sus tokens y se maqueta la página.
+ * Color de la familia dgonmej: Coral (manual de marca en Code/brand) y Sora como fuente.
+ * Todos los pares de color cumplen WCAG AA: el acento sobre el fondo y el texto de los botones.
+ */
+
+:root {
+  --ui-font-family: 'Sora', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ui-font-family-display: 'Sora', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ui-color-primary: #be123c;
+  --ui-color-primary-hover: #9f1239;
+  --ui-color-primary-text: #be123c;
+  --ui-color-primary-tint: rgb(190 18 60 / 0.1);
+  --ui-color-primary-glow: rgb(190 18 60 / 0.35);
+  --ui-color-focus: #be123c;
+  --ui-color-primary-contrast: #ffffff;
+  --ui-gradient-primary: linear-gradient(180deg, #d11a45 0%, #be123c 100%);
+  --ui-gradient-ambient:
+    radial-gradient(60% 50% at 8% 0%, rgb(244 63 94 / 0.12), transparent 70%),
+    radial-gradient(50% 45% at 100% 8%, rgb(239 68 68 / 0.1), transparent 70%);
+  --site-max: 1040px;
+}
+
+[data-theme='dark'] {
+  --ui-color-primary: #fda4af;
+  --ui-color-primary-hover: #fecdd3;
+  --ui-color-primary-text: #fda4af;
+  --ui-color-primary-tint: rgb(253 164 175 / 0.16);
+  --ui-color-primary-glow: rgb(253 164 175 / 0.3);
+  --ui-color-focus: #fda4af;
+  --ui-color-primary-contrast: #0b1416;
+  --ui-gradient-primary: linear-gradient(180deg, #fecdd3 0%, #fda4af 100%);
+  --ui-gradient-ambient:
+    radial-gradient(60% 50% at 8% 0%, rgb(244 63 94 / 0.2), transparent 70%),
+    radial-gradient(50% 45% at 100% 8%, rgb(239 68 68 / 0.14), transparent 70%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ui-color-primary: #fda4af;
+    --ui-color-primary-hover: #fecdd3;
+    --ui-color-primary-text: #fda4af;
+    --ui-color-primary-tint: rgb(253 164 175 / 0.16);
+    --ui-color-primary-glow: rgb(253 164 175 / 0.3);
+    --ui-color-focus: #fda4af;
+    --ui-color-primary-contrast: #0b1416;
+    --ui-gradient-primary: linear-gradient(180deg, #fecdd3 0%, #fda4af 100%);
+    --ui-gradient-ambient:
+      radial-gradient(60% 50% at 8% 0%, rgb(244 63 94 / 0.2), transparent 70%),
+      radial-gradient(50% 45% at 100% 8%, rgb(239 68 68 / 0.14), transparent 70%);
+  }
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size-body);
+  line-height: var(--ui-line-height-body);
+  color: var(--ui-color-text);
+  background: var(--ui-gradient-ambient), var(--ui-color-background);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--ui-color-primary-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 3px;
+}
+
+dgonmej-ui-button:not(:defined),
+dgonmej-ui-theme-toggle:not(:defined) {
+  visibility: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Columna centrada */
+.page {
+  width: 100%;
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: 0 max(var(--ui-space-4), env(safe-area-inset-right)) calc(var(--ui-space-8) + env(safe-area-inset-bottom))
+    max(var(--ui-space-4), env(safe-area-inset-left));
+}

@@ -1,0 +1,34 @@
+---
+/* La pieza de un proyecto: rellena si ya está rehecho y solo con el contorno si está por rehacer. */
+import { STEP, piece, pieceColor } from '../lib/board.ts';
+import { projects } from '../lib/projects.ts';
+
+interface Props {
+  index: number;
+  /** Lado de cada casilla, en px */
+  size?: number;
+}
+
+const { index, size = 10 } = Astro.props;
+const { path, width, height } = piece(index);
+---
+
+<svg class:list={['piece', projects[index].status]} style={`--piece: ${pieceColor(index)}`} width={(width / STEP) * size} height={(height / STEP) * size} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+  <path d={path} />
+</svg>
+
+<style>
+  .piece {
+    flex: none;
+  }
+
+  path {
+    fill: var(--piece);
+    stroke: var(--ui-color-primary-text);
+    stroke-width: 2.4;
+  }
+
+  .pending path {
+    fill: none;
+  }
+</style>

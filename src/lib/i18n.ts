@@ -1,0 +1,82 @@
+/*
+ * La web en español (en la raíz) y en inglés (en /en/). Aquí están los textos fijos; los de cada proyecto,
+ * en los dos idiomas, en projects.ts.
+ */
+export type Lang = 'es' | 'en';
+
+/** Rutas de una misma página en cada idioma (sin la barra inicial) */
+export type Alternates = Record<Lang, string>;
+
+export const site = { url: 'https://games.dgonmej.com/', lang: 'es' as Lang, author: 'Diego González' };
+
+export const languageNames: Record<Lang, string> = { es: 'Español', en: 'English' };
+export const ogLocales: Record<Lang, string> = { es: 'es_ES', en: 'en_GB' };
+
+export const homePath: Alternates = { es: '', en: 'en/' };
+/** La página legal es la común de dgonmej.com */
+export const legalUrl: Record<Lang, string> = { es: 'https://dgonmej.com/legal/', en: 'https://dgonmej.com/en/legal/' };
+
+export const ui = {
+  es: {
+    home: 'inicio',
+    title: 'Juegos y prototipos de 2018, rehechos',
+    description: 'Ocho juegos y prototipos web que Diego González hizo entre 2017 y 2018, y cómo los va rehaciendo uno a uno sin jQuery ni Bootstrap.',
+    heading: 'Ocho proyectos de cuando empezaba, otra vez desde cero',
+    lead: 'Los hice entre diciembre de 2017 y marzo de 2018, casi todos con jQuery y mucha sombra en los textos. Ahora los rehago uno a uno. Los originales siguen en línea, para que se note la diferencia.',
+    progress: (done: number, total: number) => (done === 0 ? 'Cada pieza es un proyecto y se rellena al rehacerlo.' : `Cada pieza es un proyecto: ${done} de ${total} rehechos.`),
+    projects: 'Los proyectos',
+    allProjects: 'Todos los proyectos',
+    status: { pending: 'Por rehacer', done: 'Rehecho' },
+    play: 'Abrir la versión nueva',
+    original: 'Abrir el original',
+    originalBroken: 'Ver el original averiado',
+    code: 'Código del original',
+    madeThen: 'Con qué se hizo',
+    was: 'Qué era',
+    keeps: 'Qué se queda',
+    changes: 'Qué cambia',
+    imageAlt: (name: string) => `Captura de la versión original de ${name}`,
+    caption: (date: string) => `Así era en ${date}.`,
+    next: 'Siguiente',
+    previous: 'Anterior',
+    pager: 'Otros proyectos',
+    madeWith: 'Hecho con',
+    love: 'amor',
+    by: 'por',
+    legal: 'Legal y privacidad',
+    toTop: 'Volver arriba',
+    ogTitle: 'Ocho proyectos, otra vez',
+    ogSub: 'Juegos y prototipos de 2018, rehechos uno a uno',
+  },
+  en: {
+    home: 'home',
+    title: 'Games and prototypes from 2018, rebuilt',
+    description: 'Eight web games and prototypes that Diego González made between 2017 and 2018, being rebuilt one by one without jQuery or Bootstrap.',
+    heading: 'Eight projects from when I was starting out, from scratch again',
+    lead: 'I made them between December 2017 and March 2018, most of them with jQuery and a lot of text shadow. Now I’m rebuilding them one by one. The originals are still online, so you can see the difference.',
+    progress: (done: number, total: number) => (done === 0 ? 'Each piece is a project, filled in once it’s rebuilt.' : `Each piece is a project: ${done} of ${total} rebuilt.`),
+    projects: 'The projects',
+    allProjects: 'All projects',
+    status: { pending: 'To be rebuilt', done: 'Rebuilt' },
+    play: 'Open the new version',
+    original: 'Open the original',
+    originalBroken: 'See the broken original',
+    code: 'Original code',
+    madeThen: 'What it was made with',
+    was: 'What it was',
+    keeps: 'What stays',
+    changes: 'What changes',
+    imageAlt: (name: string) => `Screenshot of the original version of ${name}`,
+    caption: (date: string) => `What it looked like in ${date}. The original is in Spanish.`,
+    next: 'Next',
+    previous: 'Previous',
+    pager: 'Other projects',
+    madeWith: 'Made with',
+    love: 'love',
+    by: 'by',
+    legal: 'Legal and privacy',
+    toTop: 'Back to top',
+    ogTitle: 'Eight projects, once again',
+    ogSub: 'Games and prototypes from 2018, rebuilt one by one',
+  },
+} satisfies Record<Lang, unknown>;

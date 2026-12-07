@@ -1,0 +1,235 @@
+/*
+ * Los ocho proyectos, del más antiguo al más reciente. La fecha es la de la última subida al repo original.
+ * Al rehacer uno: `status: 'done'` y `path` con la ruta de la versión nueva; su pieza de la portada se rellena sola.
+ */
+import type { ImageMetadata } from 'astro';
+import bestfilm from '../assets/originals/bestfilm.jpg';
+import blockbreaker from '../assets/originals/blockbreaker.jpg';
+import cinemadg from '../assets/originals/cinemadg.jpg';
+import diegufy from '../assets/originals/diegufy.jpg';
+import erasmusplus from '../assets/originals/erasmusplus.jpg';
+import gastrobar from '../assets/originals/gastrobar.jpg';
+import marvelapi from '../assets/originals/marvelapi.jpg';
+import profesiones from '../assets/originals/profesiones.jpg';
+import { homePath, type Alternates, type Lang } from './i18n.ts';
+
+interface Text {
+  name: string;
+  /** Una frase, para la portada y los buscadores */
+  summary: string;
+  was: string;
+  keeps: string[];
+  changes: string[];
+}
+
+export interface Project {
+  id: string;
+  /** Repo original en github.com/dgonmej; también es su ruta en dgonmej.github.io */
+  repo: string;
+  /** Año y mes: AAAA-MM */
+  date: string;
+  tech: string[];
+  image: ImageMetadata;
+  status: 'pending' | 'done';
+  /** Ruta de la versión nueva en cada idioma, cuando exista */
+  path?: Alternates;
+  /** El original está publicado, pero ya no funciona */
+  broken?: boolean;
+  es: Text;
+  en: Text;
+}
+
+export const projects: Project[] = [
+  {
+    id: 'erasmusplus',
+    repo: 'ErasmusPlus',
+    date: '2017-12',
+    tech: ['JavaScript', 'Bootstrap', 'Google Maps'],
+    image: erasmusplus,
+    status: 'pending',
+    es: {
+      name: 'Erasmus+',
+      summary: 'Mapa de las estancias Erasmus de un instituto, con filtros por ciclo y país.',
+      was: 'Una web para buscar en qué ciudades de Europa habían estado el alumnado y el profesorado de Erasmus. Elegías el tipo de movilidad, el ciclo y el país, y el mapa ponía las marcas.',
+      keeps: ['Los datos: movilidad, ciclo, país y ciudad', 'Los filtros encadenados'],
+      changes: ['Un mapa de Europa propio en SVG, sin Google Maps', 'Las ciudades, también en una lista'],
+    },
+    en: {
+      name: 'Erasmus+',
+      summary: 'A map of a school’s Erasmus stays, with filters by course and country.',
+      was: 'A website to find which European cities the school’s Erasmus students and teachers had been to. You chose the type of mobility, the course and the country, and the map placed the markers.',
+      keeps: ['The data: mobility, course, country and city', 'The chained filters'],
+      changes: ['Its own SVG map of Europe, without Google Maps', 'The cities in a list too'],
+    },
+  },
+  {
+    id: 'gastrobar',
+    repo: 'GastroBar',
+    date: '2018-01',
+    tech: ['JavaScript', 'localStorage'],
+    image: gastrobar,
+    status: 'pending',
+    es: {
+      name: 'GastroBar',
+      summary: 'La carta de un restaurante: añadir, tachar, ordenar y borrar platos por categoría.',
+      was: 'Un gestor para la carta de un restaurante. Cada plato era entrante, primero, segundo o postre, con su color, y todo se guardaba en el navegador.',
+      keeps: ['Las cuatro categorías y la selección por categoría', 'Añadir, renombrar, tachar, ordenar y borrar', 'La carta sigue ahí al volver'],
+      changes: ['Botones con nombre, no solo iconos', 'Deshacer al borrar', 'Una carta de ejemplo para empezar', 'Cabe en el móvil'],
+    },
+    en: {
+      name: 'GastroBar',
+      summary: 'A restaurant menu: add, cross out, sort and delete dishes by category.',
+      was: 'A manager for a restaurant menu. Each dish was a starter, first course, second course or dessert, with its own colour, and everything was saved in the browser.',
+      keeps: ['The four categories and selecting by category', 'Adding, renaming, crossing out, sorting and deleting', 'The menu is still there when you come back'],
+      changes: ['Buttons with names, not just icons', 'Undo after deleting', 'A sample menu to start with', 'It fits on a phone'],
+    },
+  },
+  {
+    id: 'profesiones',
+    repo: 'Drag-Drop',
+    date: '2018-01',
+    tech: ['jQuery', 'jQuery UI'],
+    image: profesiones,
+    status: 'pending',
+    es: {
+      name: 'Profesiones',
+      summary: 'Minijuego de llevar cada material a quien lo usa: carpintero, cocinero, pescador o programador.',
+      was: 'Un juego de arrastrar y soltar. Dieciséis materiales mezclados y cuatro profesiones: el martillo, al carpintero; la sartén, al cocinero.',
+      keeps: ['Las cuatro profesiones, con cuatro materiales cada una', 'Los niveles de dificultad'],
+      changes: ['Se juega con el dedo, con el ratón y con el teclado', 'También sin arrastrar: tocas el material y luego la profesión', 'Cabe en el móvil'],
+    },
+    en: {
+      name: 'Professions',
+      summary: 'A mini-game about taking each tool to its owner: carpenter, cook, fisherman or programmer.',
+      was: 'A drag-and-drop game. Sixteen shuffled tools and four professions: the hammer goes to the carpenter, the frying pan to the cook.',
+      keeps: ['The four professions, with four tools each', 'The difficulty levels'],
+      changes: ['Playable by touch, mouse and keyboard', 'Dragging is optional: tap the tool, then the profession', 'It fits on a phone'],
+    },
+  },
+  {
+    id: 'bestfilm',
+    repo: 'BestFilm',
+    date: '2018-01',
+    tech: ['jQuery', 'JSON', 'Google Charts'],
+    image: bestfilm,
+    status: 'pending',
+    es: {
+      name: 'Best Film',
+      summary: 'Votación a la mejor de diez películas, con los resultados en gráficos.',
+      was: 'Un prototipo de votación: diez películas leídas de un JSON, un formulario para votar y los resultados en barras, tarta y dónut.',
+      keeps: ['Las diez películas', 'Los tres gráficos de resultados'],
+      changes: ['Gráficos propios en SVG, sin Google Charts', 'Los resultados, también en una tabla', 'Se vota sin dar datos personales'],
+    },
+    en: {
+      name: 'Best Film',
+      summary: 'Vote for the best of ten films and see the results in charts.',
+      was: 'A voting prototype: ten films read from a JSON file, a form to vote, and the results as bars, a pie and a doughnut.',
+      keeps: ['The ten films', 'The three result charts'],
+      changes: ['Its own SVG charts, without Google Charts', 'The results in a table too', 'Voting without giving personal data'],
+    },
+  },
+  {
+    id: 'blockbreaker',
+    repo: 'BlockBreaker',
+    date: '2018-02',
+    tech: ['jQuery', 'jQuery UI', 'Bootstrap'],
+    image: blockbreaker,
+    status: 'pending',
+    es: {
+      name: 'BlockBreaker',
+      summary: 'Encaja figuras en el tablero y completa líneas antes de que se acabe el tiempo.',
+      was: 'Un juego de encajar figuras contra el reloj. Las líneas valían en horizontal y en vertical, y cuanto más pequeño era el tablero, menos tiempo tenías.',
+      keeps: ['Tres niveles: 10×10 en tres minutos, 8×8 en dos y 6×6 en uno', 'Los sonidos', 'Las puntuaciones, guardadas en el navegador'],
+      changes: ['Se juega con el dedo, con el ratón y con el teclado', 'Fuera el registro de mentira: basta un nombre para la puntuación'],
+    },
+    en: {
+      name: 'BlockBreaker',
+      summary: 'Fit shapes on the board and complete lines before time runs out.',
+      was: 'A game about fitting shapes against the clock. Lines counted both across and down, and the smaller the board, the less time you had.',
+      keeps: ['Three levels: 10×10 in three minutes, 8×8 in two and 6×6 in one', 'The sounds', 'The scores, saved in the browser'],
+      changes: ['Playable by touch, mouse and keyboard', 'No more pretend sign-up: a name is enough for the score'],
+    },
+  },
+  {
+    id: 'marvelapi',
+    repo: 'MarvelApi',
+    date: '2018-02',
+    tech: ['jQuery', 'Marvel API', 'Google Charts'],
+    image: marvelapi,
+    status: 'pending',
+    broken: true,
+    es: {
+      name: 'Marvel API',
+      summary: 'Votación al cómic o personaje favorito. El original ya no carga: la API de Marvel no responde.',
+      was: 'La idea de Best Film, pero con datos en directo: cómics y personajes pedidos a la API de Marvel. Hoy esa API devuelve un error y solo se ve la pantalla de disculpas, que al menos quedó bonita.',
+      keeps: ['Cambiar entre cómics y personajes', 'El voto y los resultados en gráficos'],
+      changes: ['Los datos vienen de otra fuente', 'Si esa fuente falla, la web sigue en pie'],
+    },
+    en: {
+      name: 'Marvel API',
+      summary: 'Vote for your favourite comic or character. The original no longer loads: the Marvel API isn’t responding.',
+      was: 'The Best Film idea, but with live data: comics and characters requested from the Marvel API. Today that API returns an error and all you see is the apology screen, which at least turned out nice.',
+      keeps: ['Switching between comics and characters', 'Voting and the result charts'],
+      changes: ['The data comes from another source', 'If that source fails, the site stays up'],
+    },
+  },
+  {
+    id: 'diegufy',
+    repo: 'DieguFy',
+    date: '2018-02',
+    tech: ['jQuery', 'SVG', 'Audio y vídeo HTML5'],
+    image: diegufy,
+    status: 'pending',
+    es: {
+      name: 'DieguFy',
+      summary: 'Reproductor de música y vídeo con lista de reproducción y ecualizador animado.',
+      was: 'Un reproductor para el navegador, con un nombre que no necesita explicación. Mezclaba canciones y vídeos en la misma lista, con subtítulos y un ecualizador que se movía.',
+      keeps: ['La lista con música y vídeo', 'Saltos de diez segundos, volumen y subtítulos', 'El ecualizador'],
+      changes: ['Usa el reproductor de dgonmej-ui donde encaja', 'Fuera el inicio de sesión de mentira', 'Archivos más ligeros'],
+    },
+    en: {
+      name: 'DieguFy',
+      summary: 'A music and video player with a playlist and an animated equaliser.',
+      was: 'A browser player whose name needs no explanation. It mixed songs and videos in one playlist, with subtitles and a moving equaliser.',
+      keeps: ['The playlist with music and video', 'Ten-second jumps, volume and subtitles', 'The equaliser'],
+      changes: ['Uses the dgonmej-ui player where it fits', 'No more pretend login', 'Lighter files'],
+    },
+  },
+  {
+    id: 'cinemadg',
+    repo: 'CinemaDG',
+    date: '2018-03',
+    tech: ['jQuery', 'SVG', 'JSON'],
+    image: cinemadg,
+    status: 'pending',
+    es: {
+      name: 'DG Cines',
+      summary: 'Compra simulada de entradas de cine, eligiendo butaca en el plano de la sala.',
+      was: 'La simulación de una compra completa: cartelera, sesión, butaca y entrada con su código QR. La sala se dibujaba en SVG a partir de un JSON.',
+      keeps: ['Cartelera, sesiones y sala en SVG', 'Las butacas ocupadas, guardadas en el navegador'],
+      changes: ['Las butacas se eligen también con teclado y lector de pantalla', 'El QR se genera de verdad', 'Queda claro que es una simulación y no pide datos de pago'],
+    },
+    en: {
+      name: 'DG Cines',
+      summary: 'A simulated cinema ticket purchase, choosing your seat on the theatre plan.',
+      was: 'A full purchase, simulated: listings, showtime, seat and a ticket with its QR code. The theatre was drawn in SVG from a JSON file.',
+      keeps: ['Listings, showtimes and the SVG theatre', 'Taken seats, saved in the browser'],
+      changes: ['Seats can also be chosen by keyboard and screen reader', 'The QR code is really generated', 'It’s clear that it’s a simulation, and it asks for no payment details'],
+    },
+  },
+];
+
+export const doneCount = projects.filter((p) => p.status === 'done').length;
+
+/** La ficha de un proyecto en cada idioma */
+export const projectPaths = (p: Project): Alternates => ({ es: `${homePath.es}${p.id}/`, en: `${homePath.en}${p.id}/` });
+
+export const originalUrl = (p: Project) => `https://dgonmej.github.io/${p.repo}/`;
+export const codeUrl = (p: Project) => `https://github.com/dgonmej/${p.repo}`;
+
+/** «febrero de 2018» o «February 2018» */
+export const formatDate = (p: Project, lang: Lang) =>
+  new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${p.date}-01T00:00:00Z`));
+
+/** Las tecnologías, con las que tienen nombre traducible en su idioma */
+export const techIn = (p: Project, lang: Lang) => p.tech.map((t) => (lang === 'en' && t === 'Audio y vídeo HTML5' ? 'HTML5 audio and video' : t));

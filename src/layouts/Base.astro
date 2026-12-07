@@ -1,0 +1,99 @@
+---
+import 'dgonmej-ui/tokens.css';
+// Sora, la fuente de la familia dgonmej (servida desde la propia web)
+import '@fontsource/sora/400.css';
+import '@fontsource/sora/600.css';
+import '@fontsource/sora/700.css';
+import '@fontsource/sora/800.css';
+import '../styles/global.css';
+import { homePath, legalUrl, ogLocales, site, ui, type Alternates, type Lang } from '../lib/i18n.ts';
+import { OG_HEIGHT, OG_WIDTH } from '../lib/og.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  /** La página en cada idioma (sin la barra inicial) */
+  alternates: Alternates;
+}
+
+const { title, description, lang, alternates } = Astro.props;
+const t = ui[lang];
+const canonical = new URL(alternates[lang], site.url).href;
+const isHome = alternates[lang] === homePath[lang];
+const base = import.meta.env.BASE_URL;
+const versions = (Object.keys(alternates) as Lang[]).map((l) => ({ lang: l, href: new URL(alternates[l], site.url).href }));
+
+const imageUrl = new URL(`${homePath[lang]}og.png`, site.url).href;
+const imageAlt = `${t.ogTitle}. ${t.ogSub}. ${new URL(site.url).host}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Games | dgonmej',
+  url: canonical,
+  inLanguage: lang,
+  description,
+  author: { '@type': 'Person', name: site.author, url: 'https://dgonmej.com/' },
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author} />
+    <link rel="canonical" href={canonical} />
+    {versions.map((v) => <link rel="alternate" hreflang={v.lang} href={v.href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(alternates[site.lang], site.url).href} />
+
+    <!-- Tarjeta al compartir el enlace -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Games | dgonmej" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {versions.filter((v) => v.lang !== lang).map((v) => <meta property="og:locale:alternate" content={ogLocales[v.lang]} />)}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(OG_WIDTH)} />
+    <meta property="og:image:height" content={String(OG_HEIGHT)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@dgonmej" />
+    <meta name="twitter:creator" content="@dgonmej" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32x32.png`} />
+    <link rel="icon" type="image/png" sizes="16x16" href={`${base}favicon-16x16.png`} />
+    <link rel="icon" type="image/png" sizes="192x192" href={`${base}android-chrome-192x192.png`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${base}apple-touch-icon.png`} />
+    <link rel="manifest" href={`${base}site.webmanifest`} />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+
+    <!-- Tema guardado aplicado antes de pintar, sin destello -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('dgonmej-ui-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+    <!-- Aviso de privacidad: sale una vez y enlaza a la página legal de dgonmej.com -->
+    <dgonmej-ui-cookie-notice href={`${legalUrl[lang]}#cookies`}></dgonmej-ui-cookie-notice>
+    <script>
+      import 'dgonmej-ui';
+    </script>
+  </body>
+</html>

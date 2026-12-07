@@ -1,0 +1,47 @@
+---
+/*
+ * El tablero de la portada: ocho piezas, una por proyecto. Las rehechas van rellenas y las pendientes, en vidrio
+ * con su contorno. Caen una a una al cargar (solo con CSS); con movimiento reducido ya están en su sitio.
+ */
+import { COLS, ROWS, STEP, boardPiece, pieceColor } from '../lib/board.ts';
+import { projects } from '../lib/projects.ts';
+---
+
+<svg class="board" viewBox={`0 0 ${COLS * STEP} ${ROWS * STEP}`} aria-hidden="true">
+  {
+    projects.map((p, i) => <path class:list={['piece', p.status]} style={`--piece: ${pieceColor(i)}; --i: ${i}`} d={boardPiece(i)} />)
+  }
+</svg>
+
+<style>
+  .board {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .piece {
+    fill: var(--piece);
+    stroke: var(--piece);
+    stroke-width: 1;
+  }
+
+  .pending {
+    fill-opacity: 0.22;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .piece {
+      animation: drop 400ms var(--ui-ease-standard) backwards;
+      animation-delay: calc(var(--i) * 70ms + 100ms);
+    }
+  }
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+  }
+</style>

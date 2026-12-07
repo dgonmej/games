@@ -1,0 +1,50 @@
+# Comprueba que el proyecto compila (y pasa tipos y tests donde los hay) en cada pull request y en cada
+# push a main. Se trabaja con una rama por tarea y un PR a main, que se fusiona con esta comprobación en verde.
+name: Comprobar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: comprobar-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run check
+      - run: npm run build
+      # El navegador se guarda en caché por versión de Playwright. La descarga a veces se queda colgada
+      # (sobre todo la de FFmpeg, DG-62): cada intento tiene un tiempo límite y se reintenta solo.
+      - name: Versión de Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Caché del navegador
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Navegador para los tests (WebKit, el de Safari)
+        timeout-minutes: 14
+        run: |
+          # apt-get corre como root y «timeout» no puede pararlo: si se queda vivo, bloquea el siguiente intento
+          free_apt() { sudo pkill -x apt-get || true; for _ in {1..20}; do sudo pgrep -x 'apt-get|dpkg' >/dev/null || break; sleep 1; done; sudo dpkg --configure -a || true; }
+          retry() { for i in 1 2 3; do timeout --kill-after=10 "$1" "${@:2}" && return 0; echo "::warning::Intento $i de «${*:2}» fallido o colgado; se reintenta"; free_apt; sleep 5; done; return 1; }
+          retry 180 npx playwright install-deps webkit
+          retry 120 npx playwright install webkit
+      - name: Tests de la web (todas las páginas en 4 anchos, claro y oscuro)
+        run: npm run test:e2e

@@ -1,0 +1,149 @@
+---
+/*
+ * Pie de la página, el mismo que whoami, links y ui: versión, autoría y año, más el botón de volver
+ * arriba que aparece al bajar por la página.
+ */
+import Icon from './Icon.astro';
+import pkg from '../../package.json';
+import { legalUrl, site, ui, type Lang } from '../lib/i18n.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <span class="version">v{pkg.version}</span>
+  <p class="made-with">
+    {t.madeWith}
+    <span class="heart" role="img" aria-label={t.love}><Icon name="heart" size={16} /></span>
+    {t.by} <strong>{site.author}</strong>
+  </p>
+  <p class="copy">© {year}<a href={legalUrl[lang]}>{t.legal}</a></p>
+</footer>
+
+<!-- Volver arriba: aparece al bajar por la página -->
+<div class="to-top" id="to-top" hidden>
+  <dgonmej-ui-button variant="glass" icon label={t.toTop}>
+    <Icon name="arrow-up" />
+  </dgonmej-ui-button>
+</div>
+
+<script>
+  const toTop = document.getElementById('to-top')!;
+  toTop.hidden = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  toTop.firstElementChild!.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }));
+  const update = () => toTop.classList.toggle('visible', window.scrollY > window.innerHeight * 0.6);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+</script>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2) var(--ui-space-6);
+    margin-top: var(--ui-space-8);
+    /* Margen inferior: el botón de volver arriba (44px) no tapa el texto al final de la página */
+    padding-block: var(--ui-space-6) calc(44px + var(--ui-space-8) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ui-color-separator);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+  }
+
+  .site-footer p {
+    margin: 0;
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-4);
+  }
+
+  .copy a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-underline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .copy a:hover {
+      color: var(--ui-color-primary-text);
+    }
+  }
+
+  .made-with {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--ui-color-text);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .made-with strong {
+    color: var(--ui-color-primary-text);
+  }
+
+  /* Corazón relleno con el acento */
+  .heart {
+    display: inline-flex;
+    color: var(--ui-color-primary-text);
+  }
+
+  .heart :global(.icon) {
+    fill: currentColor;
+  }
+
+  .version {
+    padding: 2px 10px;
+    border-radius: var(--ui-radius-control);
+    color: var(--ui-color-primary-text);
+    background: var(--ui-color-primary-tint);
+    font-size: var(--ui-font-size-caption);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 559px) {
+    .site-footer {
+      flex-direction: column;
+    }
+  }
+
+  .to-top {
+    position: fixed;
+    z-index: 20;
+    right: calc(var(--ui-space-4) + env(safe-area-inset-right));
+    bottom: calc(var(--ui-space-4) + env(safe-area-inset-bottom));
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity var(--ui-duration-base) var(--ui-ease-standard),
+      transform var(--ui-duration-base) var(--ui-ease-standard);
+  }
+
+  .to-top:global(.visible) {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .to-top {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,284 @@
+---
+/* Ficha de un proyecto: qué era, qué se queda y qué cambia, con la captura y los enlaces al original. */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import Piece from './Piece.astro';
+import { homePath, site, ui, type Lang } from '../lib/i18n.ts';
+import { codeUrl, formatDate, originalUrl, projectPaths, projects, techIn } from '../lib/projects.ts';
+
+interface Props {
+  /** Posición en la lista de proyectos: es también su pieza */
+  index: number;
+  lang: Lang;
+}
+
+const { index, lang } = Astro.props;
+const p = projects[index];
+const text = p[lang];
+const t = ui[lang];
+const alternates = projectPaths(p);
+const date = formatDate(p, lang);
+const previous = projects[index - 1];
+const next = projects[index + 1];
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title={`${text.name} | Games | ${site.author}`} description={text.summary} lang={lang} alternates={alternates}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main class="project">
+      <a class="back" href={`${base}${homePath[lang]}#projects`}>
+        <Icon name="arrow-left" size={16} />{t.allProjects}
+      </a>
+
+      <header class="intro">
+        <p class="status">
+          <Piece index={index} size={12} />
+          {t.status[p.status]}
+        </p>
+        <h1>{text.name}</h1>
+        <p class="lead">{text.summary}</p>
+        <div class="actions">
+          {p.path && <dgonmej-ui-button variant="primary" href={`${base}${p.path[lang]}`}>{t.play}</dgonmej-ui-button>}
+          <dgonmej-ui-button variant={p.path || p.broken ? 'secondary' : 'primary'} href={originalUrl(p)}>
+            {p.broken ? t.originalBroken : t.original}
+            <Icon name="external-link" size={16} />
+          </dgonmej-ui-button>
+          <dgonmej-ui-button variant="secondary" href={codeUrl(p)}>
+            <Icon name="code" size={18} />
+            {t.code}
+          </dgonmej-ui-button>
+        </div>
+      </header>
+
+      <figure>
+        <Image src={p.image} alt={t.imageAlt(text.name)} widths={[720, 1100, 1600]} sizes="(min-width: 800px) 720px, 100vw" loading="eager" />
+        <figcaption>{t.caption(date)}</figcaption>
+      </figure>
+
+      <section>
+        <h2>{t.was}</h2>
+        <p>{text.was}</p>
+        <h3>{t.madeThen}</h3>
+        <ul class="tech">
+          {techIn(p, lang).map((name) => <li>{name}</li>)}
+        </ul>
+      </section>
+
+      <div class="plan">
+        <section>
+          <h2>{t.keeps}</h2>
+          <ul>
+            {text.keeps.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+        <section>
+          <h2>{t.changes}</h2>
+          <ul>
+            {text.changes.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <nav class="pager" aria-label={t.pager}>
+        {
+          previous && (
+            <a href={`${base}${projectPaths(previous)[lang]}`} rel="prev">
+              <span>{t.previous}</span>
+              {previous[lang].name}
+            </a>
+          )
+        }
+        {
+          next && (
+            <a class="next" href={`${base}${projectPaths(next)[lang]}`} rel="next">
+              <span>{t.next}</span>
+              {next[lang].name}
+            </a>
+          )
+        }
+      </nav>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<style>
+  .project {
+    max-width: 720px;
+    margin: 0 auto;
+    padding-block: var(--ui-space-6) 0;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--ui-duration-fast) ease-out;
+  }
+
+  .intro {
+    padding-block: var(--ui-space-4) var(--ui-space-6);
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    margin: 0 0 var(--ui-space-3);
+    color: var(--ui-color-primary-text);
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+  }
+
+  h1 {
+    margin: 0 0 var(--ui-space-3);
+    font-family: var(--ui-font-family-display);
+    font-size: clamp(2.25rem, 7vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .lead {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-title3);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    margin-top: var(--ui-space-5);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  figure :global(img) {
+    width: 100%;
+    border: 1px solid var(--ui-color-separator);
+    border-radius: var(--ui-radius-lg);
+  }
+
+  figcaption {
+    margin-top: var(--ui-space-3);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+  }
+
+  section {
+    margin-top: var(--ui-space-8);
+  }
+
+  h2 {
+    margin: 0 0 var(--ui-space-3);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-title2);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  h3 {
+    margin: var(--ui-space-5) 0 var(--ui-space-2);
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+  }
+
+  section p {
+    margin: 0;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tech li {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ui-color-fill);
+    font-size: var(--ui-font-size-caption);
+    font-weight: 600;
+  }
+
+  .plan {
+    display: grid;
+    gap: 0 var(--ui-space-8);
+  }
+
+  @media (min-width: 640px) {
+    .plan {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .plan ul {
+    margin: 0;
+    padding-left: 1.2em;
+    line-height: 1.5;
+  }
+
+  .plan li + li {
+    margin-top: var(--ui-space-2);
+  }
+
+  .plan li::marker {
+    color: var(--ui-color-primary-text);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+    margin-top: calc(var(--ui-space-8) * 1.5);
+  }
+
+  .pager a {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    color: var(--ui-color-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .pager .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .pager span {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+    font-weight: 400;
+  }
+
+  @media (hover: hover) {
+    .back:hover,
+    .pager a:hover {
+      color: var(--ui-color-primary-text);
+    }
+  }
+</style>
