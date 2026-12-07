@@ -1,0 +1,497 @@
+---
+/* Erasmus+: los filtros, el mapa y la lista de ciudades. La lógica, en games/erasmusplus. */
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import europe from '../games/erasmusplus/europe.json';
+import { FRAME } from '../games/erasmusplus/projection.ts';
+import { cities, countries, courses, HOME, KINDS } from '../games/erasmusplus/stays.ts';
+import { erasmusText } from '../games/erasmusplus/text.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = erasmusText[lang];
+const project = projects.find((p) => p.id === 'erasmusplus')!;
+const alternates = project.path!;
+const groups = Object.entries(countries)
+  .map(([id, name]) => ({ id, name: name[lang], cities: cities.filter((c) => c.country === id).sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang)) }))
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
+/** El norte de África, de fondo: sin fronteras y más apagado */
+const BACKGROUND = ['MAR', 'SAH', 'DZA', 'TUN', 'LBY', 'MRT', 'MLI', 'NER', 'EGY', 'TCD'];
+const home = { x: (HOME.x / FRAME.width) * 100, y: (HOME.y / FRAME.height) * 100 };
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id="erasmusplus">
+      <a class="back-link" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.project}</a>
+      <h1>{t.title}</h1>
+      <p class="lead">{t.lead}</p>
+
+      <div class="filters" role="group" aria-label={t.filters}>
+        <dgonmej-ui-select data-filter="kind" label={t.kind} disabled></dgonmej-ui-select>
+        <dgonmej-ui-select data-filter="course" label={t.course} disabled></dgonmej-ui-select>
+        <dgonmej-ui-select data-filter="country" label={t.country} disabled></dgonmej-ui-select>
+      </div>
+
+      <div class="columns">
+        <section class="map" data-theme="dark" aria-label={t.map}>
+          <svg viewBox={`0 0 ${FRAME.width} ${FRAME.height}`} aria-hidden="true">
+            <g class="world" data-world>
+              {Object.entries(europe).map(([id, d]) => <path d={d} data-country={id} class:list={[{ far: BACKGROUND.includes(id), visited: id in countries }]} />)}
+              <g class="routes" data-routes></g>
+            </g>
+          </svg>
+          <span class="home" style={`left: ${home.x}%; top: ${home.y}%`}><span class="dot"></span><span class="name">{t.home}</span></span>
+          <button type="button" class="out" data-back><Icon name="arrow-left" size={16} />{t.back}</button>
+          <div data-markers></div>
+        </section>
+
+        <section class="list" aria-labelledby="erasmus-list">
+          <div class="head">
+            <h2 id="erasmus-list" data-list-title tabindex="-1">{t.list}</h2>
+            <button type="button" data-clear hidden>{t.clear}</button>
+          </div>
+          <p class="found" data-found role="status">{t.found(cities.length, groups.length)}</p>
+          {
+            groups.map((group) => (
+              <div class="group" data-group={group.id}>
+                <h3>{group.name}</h3>
+                {group.cities.map((city) => (
+                  <details name="city" data-city={city.id}>
+                    <summary>
+                      <span>{city.name[lang]}</span>
+                      <small data-count>{t.stays(city.stays.length)}</small>
+                    </summary>
+                    <ul>
+                      {KINDS.flatMap((kind) => city.stays.filter((s) => s.kind === kind)).map((s) => (
+                        <li data-stay={`${s.kind} ${s.course}`}>
+                          {courses[s.course][lang]} <small>{t.kinds[s.kind]}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            ))
+          }
+        </section>
+      </div>
+
+      <p class="note">{t.note} <a href="https://cifpcesarmanrique.es/" target="_blank" rel="noopener">{t.school}</a>. {t.source}</p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<script>
+  import { mountErasmus } from '../games/erasmusplus/app.ts';
+  mountErasmus(document.getElementById('erasmusplus')!);
+</script>
+
+<style is:global>
+  #erasmusplus {
+    padding-block: var(--ui-space-4);
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      margin-bottom: var(--ui-space-2);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 7vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .lead {
+      max-width: 56ch;
+      margin: var(--ui-space-3) 0 var(--ui-space-6);
+      color: var(--ui-color-text-muted);
+      text-wrap: pretty;
+    }
+
+    .filters {
+      display: grid;
+      gap: var(--ui-space-3);
+      min-width: 0;
+      margin-bottom: var(--ui-space-5);
+    }
+
+    .filters dgonmej-ui-select {
+      min-width: 0;
+    }
+
+    .filters dgonmej-ui-select:not(:defined) {
+      display: block;
+      min-height: 72px;
+    }
+
+    .columns {
+      display: grid;
+      gap: var(--ui-space-6);
+    }
+
+    .columns > * {
+      min-width: 0;
+    }
+
+    /* ---------- El mapa ---------- */
+    .map {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3750 / 4750;
+      border-radius: 24px;
+      color: var(--ui-color-text);
+      background: var(--site-ink);
+    }
+
+    svg[viewBox^='0 0 3750'] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .world {
+      transform-origin: 0 0;
+      transition: transform 600ms var(--ui-ease-standard);
+    }
+
+    .world path {
+      fill: #223337;
+      stroke: var(--site-ink);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      transition: fill var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    .world .far {
+      fill: #162225;
+      stroke: #162225;
+    }
+
+    .world .visited {
+      fill: #4a3440;
+    }
+
+    /* Los viajes, siempre desde Tenerife */
+    .world .routes path {
+      fill: none;
+      stroke: #fda4af;
+      stroke-width: 1.25;
+      stroke-opacity: 0.45;
+      stroke-dasharray: 2 4;
+      stroke-linecap: round;
+    }
+
+    .world .routes .on {
+      stroke-width: 2.5;
+      stroke-opacity: 1;
+      stroke-dasharray: none;
+    }
+
+    .marker,
+    .home {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      margin: -18px 0 0 -18px;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: none;
+      font: inherit;
+      font-size: var(--ui-font-size-caption);
+      font-weight: 600;
+    }
+
+    .marker {
+      cursor: pointer;
+      outline: none;
+      animation: erasmus-in 300ms 200ms both;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dot {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: var(--site-ink);
+      background: #fda4af;
+      box-shadow: 0 0 0 2px var(--site-ink);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot:empty {
+      transform: scale(0.75);
+    }
+
+    .home .dot {
+      background: #fff;
+      transform: scale(0.5);
+    }
+
+    .name {
+      position: absolute;
+      top: 8px;
+      left: 32px;
+      padding: 0 5px;
+      border-radius: 6px;
+      line-height: 20px;
+      white-space: nowrap;
+    }
+
+    .home .name {
+      left: 23px;
+    }
+
+    [data-side='left'] .name {
+      right: 32px;
+      left: auto;
+    }
+
+    :is([data-side='below'], [data-side='above']) .name {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    [data-side='below'] .name {
+      top: 31px;
+    }
+
+    [data-side='above'] .name {
+      top: -15px;
+    }
+
+    /* Con toda Europa a la vista los nombres se pisarían: salen al pasar por encima o con el foco */
+    &:not([data-near]) .marker .name {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .marker:is(:hover, :focus-visible) {
+      z-index: 2;
+    }
+
+    &:not([data-near]) .marker:is(:hover, :focus-visible) .name,
+    .marker[aria-pressed='true'] .name {
+      color: var(--site-ink);
+      background: #fff;
+      opacity: 1;
+    }
+
+    .marker[aria-pressed='true'] .dot {
+      background: #fff;
+    }
+
+    .marker:focus-visible .dot {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    &[data-near] .home {
+      display: none;
+    }
+
+    .out {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 3;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 var(--ui-space-4);
+      border: 0;
+      border-radius: 999px;
+      color: var(--site-ink);
+      background: #fff;
+      font: inherit;
+      font-size: var(--ui-font-size-footnote);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    &[data-near] .out {
+      display: inline-flex;
+    }
+
+    /* ---------- La lista ---------- */
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--ui-font-size-title2);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+
+    .head button {
+      min-height: 44px;
+      padding: 0 var(--ui-space-2);
+      border: 0;
+      color: var(--ui-color-primary-text);
+      background: none;
+      font: inherit;
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .found {
+      margin: 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    h3 {
+      margin: var(--ui-space-5) 0 var(--ui-space-1);
+      color: var(--ui-color-primary-text);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 700;
+    }
+
+    details {
+      border-bottom: 1px solid var(--ui-color-separator);
+      scroll-margin-block: var(--ui-space-8);
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-3);
+      min-height: 48px;
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .list small {
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+      font-weight: 400;
+    }
+
+    summary small {
+      flex: none;
+    }
+
+    summary small::after {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin: 0 4px 3px 10px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    [open] summary small::after {
+      margin-bottom: -1px;
+      transform: rotate(225deg);
+    }
+
+    details ul {
+      margin: 0;
+      padding: 0 0 var(--ui-space-3);
+      list-style: none;
+      font-size: var(--ui-font-size-subhead);
+      line-height: 1.4;
+    }
+
+    details li {
+      padding-block: 6px;
+    }
+
+    li small {
+      display: block;
+    }
+
+    .note {
+      max-width: 72ch;
+      margin: var(--ui-space-6) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    @media (min-width: 760px) {
+      .filters {
+        grid-template-columns: 1fr 1.6fr 1fr;
+      }
+
+      .columns {
+        grid-template-columns: 1.25fr 1fr;
+        align-items: start;
+        gap: var(--ui-space-8);
+      }
+
+      .map {
+        position: sticky;
+        top: var(--ui-space-4);
+        max-height: calc(100dvh - var(--ui-space-8));
+        max-width: calc((100dvh - var(--ui-space-8)) * 3750 / 4750);
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .world,
+      .world path {
+        transition: none;
+      }
+
+      .marker {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes erasmus-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

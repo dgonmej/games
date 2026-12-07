@@ -13,6 +13,7 @@ import cinemadgPlay from '../assets/originals/cinemadg-play.jpg';
 import diegufy from '../assets/originals/diegufy.jpg';
 import diegufyPlay from '../assets/originals/diegufy-play.jpg';
 import erasmusplus from '../assets/originals/erasmusplus.jpg';
+import erasmusplusPlay from '../assets/originals/erasmusplus-play.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
 import gastrobarPlay from '../assets/originals/gastrobar-play.jpg';
 import marvelapi from '../assets/originals/marvelapi.jpg';
@@ -27,6 +28,8 @@ import cinemadgEn from '../assets/remakes/cinemadg-en.jpg';
 import cinemadgEs from '../assets/remakes/cinemadg-es.jpg';
 import diegufyEn from '../assets/remakes/diegufy-en.jpg';
 import diegufyEs from '../assets/remakes/diegufy-es.jpg';
+import erasmusplusEn from '../assets/remakes/erasmusplus-en.jpg';
+import erasmusplusEs from '../assets/remakes/erasmusplus-es.jpg';
 import gastrobarEn from '../assets/remakes/gastrobar-en.jpg';
 import gastrobarEs from '../assets/remakes/gastrobar-es.jpg';
 import marvelapiEn from '../assets/remakes/marvelapi-en.jpg';
@@ -72,20 +75,22 @@ export const projects: Project[] = [
     date: '2017-12',
     tech: ['JavaScript', 'Bootstrap', 'Google Maps'],
     image: erasmusplus,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'erasmusplus/mapa/', en: 'en/erasmusplus/map/' },
+    compare: { before: erasmusplusPlay, after: { es: erasmusplusEs, en: erasmusplusEn }, year: '2026' },
     es: {
       name: 'Erasmus+',
       summary: 'Mapa de las estancias Erasmus de un instituto, con filtros por ciclo y país.',
       was: 'Una web para buscar en qué ciudades de Europa habían estado el alumnado y el profesorado de Erasmus. Elegías el tipo de movilidad, el ciclo y el país, y el mapa ponía las marcas.',
       keeps: ['Los datos: movilidad, ciclo, país y ciudad', 'Los filtros encadenados'],
-      changes: ['Un mapa de Europa propio en SVG, sin Google Maps', 'Las ciudades, también en una lista'],
+      changes: ['Un mapa propio en SVG, sin Google Maps ni su clave', 'Los viajes salen de Tenerife, donde está el centro', 'Las ciudades, también en una lista', 'Todo se actualiza al elegir: sin botón de buscar', 'Los filtros se combinan: antes, buscar por ciclo o por país no tenía en cuenta quién viajaba', 'Corregidos los nombres mal escritos'],
     },
     en: {
       name: 'Erasmus+',
       summary: 'A map of a school’s Erasmus stays, with filters by course and country.',
       was: 'A website to find which European cities the school’s Erasmus students and teachers had been to. You chose the type of mobility, the course and the country, and the map placed the markers.',
       keeps: ['The data: mobility, course, country and city', 'The chained filters'],
-      changes: ['Its own SVG map of Europe, without Google Maps', 'The cities in a list too'],
+      changes: ['Its own SVG map, without Google Maps or its key', 'The journeys start in Tenerife, where the school is', 'The cities in a list too', 'Everything updates as you choose: no search button', 'Filters combine: before, searching by course or country ignored who was travelling', 'Misspelt names corrected'],
     },
   },
   {

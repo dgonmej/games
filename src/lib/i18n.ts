@@ -20,9 +20,9 @@ export const ui = {
   es: {
     home: 'inicio',
     title: 'Juegos y prototipos de 2018, rehechos',
-    description: 'Ocho juegos y prototipos web que Diego González hizo entre 2017 y 2018, y cómo los va rehaciendo uno a uno sin jQuery ni Bootstrap.',
+    description: 'Ocho juegos y prototipos web que Diego González hizo entre 2017 y 2018, rehechos uno a uno en 2026 sin jQuery ni Bootstrap.',
     heading: 'Ocho proyectos de cuando empezaba, otra vez desde cero',
-    lead: 'Los hice entre diciembre de 2017 y marzo de 2018, casi todos con jQuery y mucha sombra en los textos. Ahora los rehago uno a uno. Los originales siguen en línea, para que se note la diferencia.',
+    lead: 'Los hice entre diciembre de 2017 y marzo de 2018, casi todos con jQuery y mucha sombra en los textos. En 2026 los he rehecho uno a uno. Los originales siguen en línea, para que se note la diferencia.',
     progress: (done: number, total: number) => (done === 0 ? 'Cada pieza es un proyecto y se rellena al rehacerlo.' : `Cada pieza es un proyecto: ${done} de ${total} rehechos.`),
     projects: 'Los proyectos',
     allProjects: 'Todos los proyectos',
@@ -54,9 +54,9 @@ export const ui = {
   en: {
     home: 'home',
     title: 'Games and prototypes from 2018, rebuilt',
-    description: 'Eight web games and prototypes that Diego González made between 2017 and 2018, being rebuilt one by one without jQuery or Bootstrap.',
+    description: 'Eight web games and prototypes that Diego González made between 2017 and 2018, rebuilt one by one in 2026 without jQuery or Bootstrap.',
     heading: 'Eight projects from when I was starting out, from scratch again',
-    lead: 'I made them between December 2017 and March 2018, most of them with jQuery and a lot of text shadow. Now I’m rebuilding them one by one. The originals are still online, so you can see the difference.',
+    lead: 'I made them between December 2017 and March 2018, most of them with jQuery and a lot of text shadow. In 2026 I rebuilt them one by one. The originals are still online, so you can see the difference.',
     progress: (done: number, total: number) => (done === 0 ? 'Each piece is a project, filled in once it’s rebuilt.' : `Each piece is a project: ${done} of ${total} rebuilt.`),
     projects: 'The projects',
     allProjects: 'All projects',
