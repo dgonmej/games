@@ -1,0 +1,321 @@
+/* Lo común de las páginas para votar (Best Film y Marvel API): la rejilla, el diálogo y los resultados (components/VoteResults.astro) */
+.voting {
+  padding-block: var(--ui-space-4);
+
+  [hidden],
+  dgonmej-ui-dialog:not(:defined) {
+    display: none !important;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-bottom: var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 7vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--ui-font-size-title2);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    outline: none;
+  }
+
+  .lead {
+    max-width: 56ch;
+    margin: var(--ui-space-3) 0 var(--ui-space-6);
+    color: var(--ui-color-text-muted);
+    text-wrap: pretty;
+  }
+
+  /* ---------- Lo que se vota ---------- */
+  .choose {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-4);
+    min-height: 44px;
+  }
+
+  .choose a {
+    padding-block: var(--ui-space-3);
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--ui-space-5) var(--ui-space-4);
+    margin: var(--ui-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 600px) {
+    .choices {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .choices button {
+    display: grid;
+    gap: var(--ui-space-2);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-lg);
+    color: inherit;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .choices img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-md);
+    transition: transform var(--ui-duration-base) var(--ui-ease-standard);
+  }
+
+  .choices button:active img {
+    transform: scale(0.97);
+  }
+
+  .choices strong {
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  @media (hover: hover) {
+    .choices button:hover strong {
+      color: var(--ui-color-primary-text);
+    }
+  }
+
+  /* ---------- Lo elegido, en el diálogo ---------- */
+  .choice {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    align-items: start;
+    gap: var(--ui-space-4);
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .choice img {
+    border-radius: var(--ui-radius-md);
+  }
+
+  .choice p {
+    margin: 0 0 var(--ui-space-3);
+  }
+
+  .facts {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+  }
+
+  /* ---------- Los resultados ---------- */
+  .results {
+    margin-top: calc(var(--ui-space-8) * 1.5);
+    padding: var(--ui-space-5) var(--ui-space-4);
+    scroll-margin-top: var(--ui-space-4);
+    border-radius: 24px;
+    color: var(--ui-color-text);
+    background: var(--site-ink);
+  }
+
+  .empty,
+  .headline {
+    margin: var(--ui-space-2) 0 0;
+    text-wrap: pretty;
+  }
+
+  .headline:empty {
+    display: none;
+  }
+
+  .tally {
+    display: grid;
+    gap: var(--ui-space-6);
+    margin-top: var(--ui-space-5);
+  }
+
+  .chart {
+    display: grid;
+    justify-items: center;
+    gap: var(--ui-space-4);
+    min-width: 0;
+  }
+
+  .chart dgonmej-ui-segmented-control {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .chart svg {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    overflow: visible;
+  }
+
+  .chart text {
+    fill: var(--ui-color-text);
+    font-size: 15px;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .chart .total {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  .chart .unit {
+    fill: var(--ui-color-text-muted);
+    font-weight: 600;
+  }
+
+  .chart .label {
+    pointer-events: none;
+  }
+
+  .chart .label rect {
+    fill: var(--site-ink);
+    fill-opacity: 0.86;
+  }
+
+  .chart .bar {
+    fill: var(--ui-color-primary-text);
+  }
+
+  .chart .rest {
+    fill: rgb(255 255 255 / 0.22);
+  }
+
+  .chart .axis {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.18);
+  }
+
+  .chart .hit {
+    fill: transparent;
+    stroke: none;
+  }
+
+  /* La separación entre trozos es del color del fondo */
+  .chart .edge {
+    fill: transparent;
+    stroke: var(--site-ink);
+    stroke-linejoin: round;
+  }
+
+  .chart [data-mark] {
+    transition: opacity var(--ui-duration-fast) ease-out;
+  }
+
+  .chart svg.pointing [data-mark]:not(.on) {
+    opacity: 0.35;
+  }
+
+  .readout {
+    min-height: 1.45em;
+    margin: 0;
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .results table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--ui-font-size-subhead);
+  }
+
+  .results th,
+  .results td {
+    padding: 9px var(--ui-space-2);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    font-weight: 400;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .results th:first-child {
+    text-align: left;
+  }
+
+  .results tbody th {
+    font-weight: 600;
+  }
+
+  .results thead th,
+  .results .none > * {
+    color: var(--ui-color-text-muted);
+  }
+
+  .results thead th {
+    font-size: var(--ui-font-size-footnote);
+  }
+
+  .results tr.on > * {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    margin-top: var(--ui-space-4);
+  }
+
+  .privacy {
+    margin: var(--ui-space-5) 0 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+  }
+
+  @media (min-width: 860px) {
+    .results {
+      padding: var(--ui-space-8);
+    }
+
+    .tally {
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--ui-space-8) * 1.5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .choices img,
+    .chart [data-mark] {
+      transition: none;
+    }
+
+    .choices button:active img {
+      transform: none;
+    }
+  }
+}

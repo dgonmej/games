@@ -1,8 +1,10 @@
 /* Best Film: el recuento, los gráficos y la votación con teclado y en el móvil */
 import { expect, test, type Page } from '@playwright/test';
-import { SIZE, slicePath } from '../src/games/bestfilm/charts.ts';
-import { count } from '../src/games/bestfilm/votes.ts';
+import { SIZE, slicePath } from '../src/games/voting/charts.ts';
+import { films } from '../src/lib/films.ts';
+import { count } from '../src/games/voting/votes.ts';
 
+const ids = films.map((f) => f.id);
 const PAGE = '/bestfilm/votar/';
 const rows = (page: Page) => page.locator('[data-rows] tr');
 
@@ -13,11 +15,11 @@ async function vote(page: Page, film: string, button = 'Votar') {
 }
 
 test('el recuento ordena, reparte y empata', () => {
-  const results = count(['moana', 'coco', 'moana', 'coco', 'why-him']);
+  const results = count(['moana', 'coco', 'moana', 'coco', 'why-him'], ids);
   expect(results).toHaveLength(10);
   expect(results.slice(0, 4).map((r) => [r.id, r.votes, r.place])).toEqual([['coco', 2, 1], ['moana', 2, 1], ['why-him', 1, 3], ['guardians', 0, 4]]);
   expect(results.reduce((n, r) => n + r.share, 0)).toBeCloseTo(1);
-  expect(count([]).every((r) => r.share === 0)).toBe(true);
+  expect(count([], ids).every((r) => r.share === 0)).toBe(true);
 });
 
 test('los trozos de la tarta: media vuelta, más de media y la vuelta entera', () => {

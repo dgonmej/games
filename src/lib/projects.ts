@@ -14,6 +14,7 @@ import diegufy from '../assets/originals/diegufy.jpg';
 import erasmusplus from '../assets/originals/erasmusplus.jpg';
 import gastrobar from '../assets/originals/gastrobar.jpg';
 import marvelapi from '../assets/originals/marvelapi.jpg';
+import marvelapiPlay from '../assets/originals/marvelapi-play.jpg';
 import profesiones from '../assets/originals/profesiones.jpg';
 import profesionesPlay from '../assets/originals/profesiones-play.jpg';
 import bestfilmEn from '../assets/remakes/bestfilm-en.jpg';
@@ -22,6 +23,8 @@ import blockbreakerEn from '../assets/remakes/blockbreaker-en.jpg';
 import blockbreakerEs from '../assets/remakes/blockbreaker-es.jpg';
 import cinemadgEn from '../assets/remakes/cinemadg-en.jpg';
 import cinemadgEs from '../assets/remakes/cinemadg-es.jpg';
+import marvelapiEn from '../assets/remakes/marvelapi-en.jpg';
+import marvelapiEs from '../assets/remakes/marvelapi-es.jpg';
 import profesionesEn from '../assets/remakes/profesiones-en.jpg';
 import profesionesEs from '../assets/remakes/profesiones-es.jpg';
 import { homePath, type Alternates, type Lang } from './i18n.ts';
@@ -181,21 +184,23 @@ export const projects: Project[] = [
     date: '2018-02',
     tech: ['jQuery', 'Marvel API', 'Google Charts'],
     image: marvelapi,
-    status: 'pending',
+    status: 'done',
+    path: { es: 'marvelapi/votar/', en: 'en/marvelapi/vote/' },
+    compare: { before: marvelapiPlay, after: { es: marvelapiEs, en: marvelapiEn }, year: '2026' },
     broken: true,
     es: {
       name: 'Marvel API',
-      summary: 'Votación al cómic o personaje favorito. El original ya no carga: la API de Marvel no responde.',
+      summary: 'Votación al personaje favorito, de Marvel o de otros mundos. El original ya no carga: la API de Marvel no responde.',
       was: 'La idea de Best Film, pero con datos en directo: cómics y personajes pedidos a la API de Marvel. Hoy esa API devuelve un error y solo se ve la pantalla de disculpas, que al menos quedó bonita.',
-      keeps: ['Cambiar entre cómics y personajes', 'El voto y los resultados en gráficos'],
-      changes: ['Los datos vienen de otra fuente', 'Si esa fuente falla, la web sigue en pie'],
+      keeps: ['Los personajes de Marvel', 'El botón para cambiar de grupo', 'El voto y los resultados en gráficos'],
+      changes: ['Los datos vienen de otra fuente y están guardados en la web: si esa fuente falla, aquí no se nota', 'Otros héroes: DC, Star Wars, Dragon Ball y compañía. Los cómics, de momento, se quedan fuera', 'Un buscador y páginas de veinte: antes salían cien de golpe', 'Cada ficha dice quién es y cómo anda de poderes', 'Gráficos propios en SVG, hechos con las fotos', 'Se vota sin dar datos personales'],
     },
     en: {
       name: 'Marvel API',
-      summary: 'Vote for your favourite comic or character. The original no longer loads: the Marvel API isn’t responding.',
+      summary: 'Vote for your favourite character, from Marvel or other worlds. The original no longer loads: the Marvel API isn’t responding.',
       was: 'The Best Film idea, but with live data: comics and characters requested from the Marvel API. Today that API returns an error and all you see is the apology screen, which at least turned out nice.',
-      keeps: ['Switching between comics and characters', 'Voting and the result charts'],
-      changes: ['The data comes from another source', 'If that source fails, the site stays up'],
+      keeps: ['The Marvel characters', 'The switch between groups', 'Voting and the result charts'],
+      changes: ['The data comes from another source and is stored in the site: if that source fails, nobody notices', 'Other heroes: DC, Star Wars, Dragon Ball and company. Comics are out for now', 'A search box and pages of twenty: before, a hundred came at once', 'Each card says who they are and how their powers measure up', 'Its own SVG charts, made of the pictures', 'Voting without giving personal data'],
     },
   },
   {
