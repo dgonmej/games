@@ -19,6 +19,8 @@
     radial-gradient(60% 50% at 8% 0%, rgb(244 63 94 / 0.12), transparent 70%),
     radial-gradient(50% 45% at 100% 8%, rgb(239 68 68 / 0.1), transparent 70%);
   --site-max: 1040px;
+  /* La tinta de la marca: el fondo de los juegos, en claro y en oscuro */
+  --site-ink: #0b1416;
 }
 
 [data-theme='dark'] {

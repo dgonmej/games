@@ -16,11 +16,13 @@ npm run test:e2e   # compila y prueba todas las páginas en 4 anchos, claro y os
 - `src/lib/projects.ts`: los ocho proyectos, con sus textos en los dos idiomas. La portada, las fichas (`/blockbreaker/`) y el sitemap salen de ahí.
 - `src/lib/i18n.ts`: los textos fijos.
 - `src/lib/board.ts`: el tablero de la portada. Cada proyecto es una pieza: con contorno si está por rehacer y rellena si está hecho.
+- `src/games/`: los juegos. Cada uno en su carpeta, con las reglas aparte de la pantalla; `drag.ts` (arrastrar con dedo o ratón) y `sounds.ts` (sonidos hechos con Web Audio) son comunes.
 - `src/assets/originals/`: capturas de los originales (siguen publicados en dgonmej.github.io).
 - `src/lib/og.ts`: la imagen al compartir, generada al compilar con la plantilla de la familia (`og-card.mjs`, copia de og-generator).
 - Los iconos y la página 404 de `public/` los genera og-generator (`node icons.mjs games` y `node error-pages.mjs games`).
 
-Al rehacer un proyecto, pon en `projects.ts` `status: 'done'` y `path` con la ruta de la versión nueva. Si guarda algo en el
+Al rehacer un proyecto, pon en `projects.ts` `status: 'done'`, `path` con la ruta de la versión nueva y `compare` con las capturas de las dos
+versiones (la nueva, en `src/assets/remakes/`). Si guarda algo en el
 navegador, añádelo a la página legal de dgonmej.com (`portfolio/src/components/LegalPage.astro`).
 
 ## Al clonar el repositorio

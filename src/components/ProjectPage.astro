@@ -1,5 +1,5 @@
 ---
-/* Ficha de un proyecto: qué era, qué se queda y qué cambia, con la captura y los enlaces al original. */
+/* Ficha de un proyecto: qué era, qué se queda y qué cambia, con la captura y los enlaces al original. Si está rehecho, las dos versiones juntas. */
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
@@ -21,6 +21,9 @@ const text = p[lang];
 const t = ui[lang];
 const alternates = projectPaths(p);
 const date = formatDate(p, lang);
+const year = p.date.slice(0, 4);
+const open = p.game ? t.playYear : t.openYear;
+const compareSizes = '(min-width: 1100px) 510px, (min-width: 720px) 50vw, 100vw';
 const previous = projects[index - 1];
 const next = projects[index + 1];
 const base = import.meta.env.BASE_URL;
@@ -42,23 +45,57 @@ const base = import.meta.env.BASE_URL;
         </p>
         <h1>{text.name}</h1>
         <p class="lead">{text.summary}</p>
-        <div class="actions">
-          {p.path && <dgonmej-ui-button variant="primary" href={`${base}${p.path[lang]}`}>{t.play}</dgonmej-ui-button>}
-          <dgonmej-ui-button variant={p.path || p.broken ? 'secondary' : 'primary'} href={originalUrl(p)}>
-            {p.broken ? t.originalBroken : t.original}
-            <Icon name="external-link" size={16} />
-          </dgonmej-ui-button>
-          <dgonmej-ui-button variant="secondary" href={codeUrl(p)}>
-            <Icon name="code" size={18} />
-            {t.code}
-          </dgonmej-ui-button>
-        </div>
+        {
+          !p.compare && (
+            <div class="actions">
+              <dgonmej-ui-button variant={p.broken ? 'secondary' : 'primary'} href={originalUrl(p)}>
+                {p.broken ? t.originalBroken : t.original}
+                <Icon name="external-link" size={16} />
+              </dgonmej-ui-button>
+              <dgonmej-ui-button variant="secondary" href={codeUrl(p)}>
+                <Icon name="code" size={18} />
+                {t.code}
+              </dgonmej-ui-button>
+            </div>
+          )
+        }
       </header>
 
-      <figure>
-        <Image src={p.image} alt={t.imageAlt(text.name)} widths={[720, 1100, 1600]} sizes="(min-width: 800px) 720px, 100vw" loading="eager" />
-        <figcaption>{t.caption(date)}</figcaption>
-      </figure>
+      {
+        p.compare && p.path ? (
+          <section class="compare" aria-labelledby="compare">
+            <h2 id="compare">{t.compare}</h2>
+            <div class="versions">
+              <article>
+                <h3>{year}</h3>
+                <Image src={p.compare.before} alt={t.compareAlt(text.name, year)} widths={[480, 800, 1200]} sizes={compareSizes} loading="eager" />
+                <div class="actions">
+                  <dgonmej-ui-button variant="secondary" href={originalUrl(p)}>
+                    {p.broken ? t.originalBroken : open(year)}
+                    <Icon name="external-link" size={16} />
+                  </dgonmej-ui-button>
+                  <dgonmej-ui-button variant="ghost" href={codeUrl(p)}>
+                    <Icon name="code" size={18} />
+                    {t.code}
+                  </dgonmej-ui-button>
+                </div>
+              </article>
+              <article>
+                <h3>{p.compare.year}</h3>
+                <Image src={p.compare.after[lang]} alt={t.compareAlt(text.name, p.compare.year)} widths={[480, 800, 1200]} sizes={compareSizes} loading="eager" />
+                <div class="actions">
+                  <dgonmej-ui-button variant="primary" href={`${base}${p.path[lang]}`}>{open(p.compare.year)}</dgonmej-ui-button>
+                </div>
+              </article>
+            </div>
+          </section>
+        ) : (
+          <figure>
+            <Image src={p.image} alt={t.imageAlt(text.name)} widths={[720, 1100, 1600]} sizes="(min-width: 800px) 720px, 100vw" loading="eager" />
+            <figcaption>{t.caption(date)}</figcaption>
+          </figure>
+        )
+      }
 
       <section>
         <h2>{t.was}</h2>
@@ -169,7 +206,49 @@ const base = import.meta.env.BASE_URL;
     margin: 0;
   }
 
+  /* Las dos versiones, algo más anchas que el texto para que se vean bien */
+  .compare {
+    margin-top: 0;
+  }
+
+  .versions {
+    --wide: min(1008px, 100vw - 32px);
+    display: grid;
+    gap: var(--ui-space-8) var(--ui-space-5);
+  }
+
+  .versions h3 {
+    margin: 0 0 var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-title3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .versions .actions {
+    margin-top: var(--ui-space-3);
+  }
+
+  @media (min-width: 720px) {
+    .versions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 800px) {
+    .versions {
+      width: var(--wide);
+      margin-left: calc((720px - var(--wide)) / 2);
+    }
+
+    .compare h2 {
+      margin-left: calc((720px - min(1008px, 100vw - 32px)) / 2);
+    }
+  }
+
+  .versions :global(img),
   figure :global(img) {
+    display: block;
+    height: auto;
     width: 100%;
     border: 1px solid var(--ui-color-separator);
     border-radius: var(--ui-radius-lg);
