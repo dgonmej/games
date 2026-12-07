@@ -22,6 +22,8 @@ npm run test:e2e   # compila y prueba todas las páginas en 4 anchos, claro y os
 - `src/games/bestfilm/` y `src/games/marvelapi/`: Best Film y Marvel API, también con página propia (`BestFilmPage.astro` y `MarvelPage.astro`).
 - `src/games/gastrobar/`: GastroBar, con página propia (`GastroBarPage.astro`). La carta está en `menu.ts` y el arrastre para ordenar, en `sortable.ts`.
 - `src/games/diegufy/`: DieguFy, con página propia (`DieguFyPage.astro`). La lista está en `list.ts` y los archivos (canciones, vídeos, subtítulos y niveles del ecualizador), en `public/diegufy/`.
+- `src/games/erasmusplus/`: Erasmus+, con página propia (`ErasmusPage.astro`). Los datos están en `data.json` y el mapa, en `europe.json`.
+- `scripts/europe.mjs`: dibuja ese mapa a partir de los contornos de Natural Earth (dominio público). Se ejecuta a mano.
 - `scripts/levels.mjs`: saca de cada canción los niveles del ecualizador. Se ejecuta a mano, al cambiar una.
 - `scripts/heroes.mjs`: trae los personajes de Marvel API y sus fotos de superhero-api y los deja en el repo (`heroes.json` y `public/heroes/`). Se ejecuta a mano: ni la compilación ni la web dependen de esa fuente.
 - `src/lib/films.ts` y `src/assets/films/`: las diez películas y sus carteles, que comparten los dos.

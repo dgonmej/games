@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const IDS = ['erasmusplus', 'gastrobar', 'profesiones', 'bestfilm', 'blockbreaker', 'marvelapi', 'diegufy', 'cinemadg'];
 /** Las versiones nuevas de los proyectos hechos */
-const GAMES = ['/blockbreaker/jugar/', '/en/blockbreaker/play/', '/profesiones/jugar/', '/en/profesiones/play/', '/cinemadg/cartelera/', '/en/cinemadg/listings/', '/bestfilm/votar/', '/en/bestfilm/vote/', '/marvelapi/votar/', '/en/marvelapi/vote/', '/gastrobar/carta/', '/en/gastrobar/menu/', '/diegufy/escuchar/', '/en/diegufy/play/'];
+const GAMES = ['/blockbreaker/jugar/', '/en/blockbreaker/play/', '/profesiones/jugar/', '/en/profesiones/play/', '/cinemadg/cartelera/', '/en/cinemadg/listings/', '/bestfilm/votar/', '/en/bestfilm/vote/', '/marvelapi/votar/', '/en/marvelapi/vote/', '/gastrobar/carta/', '/en/gastrobar/menu/', '/diegufy/escuchar/', '/en/diegufy/play/', '/erasmusplus/mapa/', '/en/erasmusplus/map/'];
 const PAGES = [...['', 'en/'].flatMap((lang) => [`/${lang}`, ...IDS.map((id) => `/${lang}${id}/`)]), ...GAMES];
 const FILES = ['/robots.txt', '/sitemap.xml', '/og.png', '/en/og.png', '/404.html', '/favicon.ico', '/site.webmanifest'];
 const WIDTHS = [320, 375, 768, 1280];
@@ -53,7 +53,7 @@ test('la portada enlaza con los ocho proyectos y cada ficha, con su original', a
   expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(IDS.map((id) => `/${id}/`));
   await cards.first().click();
   await expect(page).toHaveURL(/\/erasmusplus\/$/);
-  await expect(page.getByRole('link', { name: 'Abrir el original' })).toHaveAttribute('href', 'https://dgonmej.github.io/ErasmusPlus/');
+  await expect(page.getByRole('link', { name: 'Abrir la de 2017' })).toHaveAttribute('href', 'https://dgonmej.github.io/ErasmusPlus/');
 });
 
 test('la ficha de un proyecto rehecho enseña las dos versiones', async ({ page }) => {
