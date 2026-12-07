@@ -1,0 +1,822 @@
+---
+/* DG Cines: cartelera, sala y entrada en una sola página. La lógica, en games/cinemadg; las películas, en lib/films.ts. */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import { cinemaText } from '../games/cinemadg/text.ts';
+import { COLS, rows } from '../games/cinemadg/theatre.ts';
+import { posterOf } from '../lib/film-posters.ts';
+import { films } from '../lib/films.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = cinemaText[lang];
+const project = projects.find((p) => p.id === 'cinemadg')!;
+const alternates = project.path!;
+
+/* El plano, en unidades del SVG: cada butaca ocupa una celda entera, para que se acierte con el dedo */
+const CELL = { width: 26, height: 33 };
+const CURVE = 14;
+/** Las filas se curvan alrededor de la pantalla */
+const curve = (col: number) => CURVE * (1 - ((col - (COLS - 1) / 2) / ((COLS - 1) / 2)) ** 2);
+const width = COLS * CELL.width;
+const height = rows.length * CELL.height + CURVE;
+const aisles = [2, COLS - 3];
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id="cinemadg" data-view="listings">
+      <section data-view="listings">
+        <a class="back" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.project}</a>
+        <h1>{t.title}</h1>
+        <p class="lead">{t.lead}</p>
+
+        <div class="saved" data-saved hidden>
+          <div class="saved-head">
+            <h2>{t.saved}</h2>
+            <dgonmej-ui-button data-clear variant="ghost">{t.clear}</dgonmej-ui-button>
+          </div>
+          <ul data-saved-list></ul>
+        </div>
+
+        <h2 data-listings-heading tabindex="-1">{t.listings}</h2>
+        <ul class="films">
+          {
+            films.map((film, i) => (
+              <li>
+                <a class="card" href={`#${film.id}`} data-card={film.id}>
+                  <Image src={posterOf(film.id)} alt="" widths={[200, 400, 600]} sizes="(min-width: 1040px) 190px, (min-width: 600px) 30vw, 45vw" loading={i < 5 ? 'eager' : 'lazy'} />
+                  <strong>{film[lang].title}</strong>
+                  <span class="times"><span class="sr-only">{t.showtimes}: </span>{film.showtimes.map((s) => <span>{s}</span>)}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="booking" data-view="film" hidden>
+        <a class="back" href="#"><Icon name="arrow-left" size={16} />{t.backToListings}</a>
+        {
+          films.map((film) => (
+            <div class="film" data-film={film.id} hidden>
+              <Image src={posterOf(film.id)} alt={t.poster(film[lang].title)} widths={[200, 400, 640]} sizes="(min-width: 860px) 260px, 96px" />
+              <div class="facts">
+                <h1 tabindex="-1">{film[lang].title}</h1>
+                <p>{film[lang].genre}</p>
+                <p>{film.year}, {t.minutes(film.minutes)}</p>
+              </div>
+              <div class="plot">
+                <p>{film[lang].plot}</p>
+                <a href={`https://www.youtube.com/watch?v=${film.trailer}`} target="_blank" rel="noopener">{t.trailer}<Icon name="external-link" size={14} /></a>
+              </div>
+            </div>
+          ))
+        }
+
+        <!-- La sala va siempre a oscuras, como los juegos -->
+        <div class="theatre" data-theme="dark">
+          <dgonmej-ui-segmented-control data-time label={t.showtime} variant="accent"></dgonmej-ui-segmented-control>
+
+          <div class="room">
+            <img class="glow" data-screen-image alt="" />
+            <div class="screen"><img data-screen-image alt="" /></div>
+            <span class="sr-only">{t.screen}</span>
+            <svg viewBox={`0 0 ${width} ${height}`} data-seats role="group" aria-label={t.theatre} aria-describedby="seat-keys">
+              {
+                rows.map((row, r) => (
+                  <g>
+                    {r < rows.length - 1 && aisles.map((col) => (
+                      <text x={(col + 0.5) * CELL.width} y={r * CELL.height + curve(col) + 21} aria-hidden="true">{r + 1}</text>
+                    ))}
+                    {row.map((seat) => (
+                      <g class="seat" data-seat={seat.id} data-state="free" role="checkbox" aria-checked="false" tabindex="-1" aria-label={t.seat(seat.row, seat.number)} transform={`translate(${seat.col * CELL.width} ${(r * CELL.height + curve(seat.col)).toFixed(2)})`}>
+                        <rect class="hit" width={CELL.width} height={CELL.height} />
+                        <g class="shape">
+                          <rect class="cushion" x="5" y="5" width="16" height="17" rx="5" />
+                          <path class="arms" d="M3.5 13v8a5 5 0 0 0 5 5h9a5 5 0 0 0 5-5v-8" />
+                          <path class="check" d="m9.5 13.5 2.6 2.6 4.6-5" />
+                        </g>
+                        <rect class="ring" x="1" y="1.5" width="24" height="28" rx="8" />
+                      </g>
+                    ))}
+                  </g>
+                ))
+              }
+            </svg>
+            <p class="keys" id="seat-keys">{t.keys}</p>
+          </div>
+
+          <ul class="legend">
+            {
+              (['free', 'taken', 'chosen', 'mine'] as const).map((state) => (
+                <li data-legend-mine={state === 'mine' ? '' : undefined} hidden={state === 'mine'}>
+                  <svg class="seat" data-state={state} viewBox="1 3 24 25" aria-hidden="true">
+                    <rect class="cushion" x="5" y="5" width="16" height="17" rx="5" />
+                    <path class="arms" d="M3.5 13v8a5 5 0 0 0 5 5h9a5 5 0 0 0 5-5v-8" />
+                    <path class="check" d="m9.5 13.5 2.6 2.6 4.6-5" />
+                  </svg>
+                  {t.legend[state]}
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="checkout">
+            <p class="summary" aria-live="polite"><span data-summary></span> <strong data-total></strong></p>
+            <dgonmej-ui-button data-buy variant="primary" size="large" block disabled>{t.buy(0)}</dgonmej-ui-button>
+            <p class="note">{t.simulation}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="done" data-view="ticket" hidden>
+        <a class="back" href="#"><Icon name="arrow-left" size={16} />{t.backToListings}</a>
+        <h1 data-ticket-heading tabindex="-1"></h1>
+        <p class="lead">{t.ticketLead}</p>
+
+        <article class="ticket" data-ticket>
+          <div class="stub">
+            {
+              films.map((film) => (
+                <div class="stub-film" data-film={film.id} hidden>
+                  <Image src={posterOf(film.id)} alt="" widths={[200, 400]} sizes="112px" />
+                  <h2>{film[lang].title}</h2>
+                </div>
+              ))
+            }
+            <p class="cinema">{t.cinema}</p>
+            <dl>
+              <div><dt>{t.showtime}</dt><dd data-ticket-time></dd></div>
+              <div><dt>{t.total}</dt><dd data-ticket-total></dd></div>
+              <div class="wide"><dt>{t.seats}</dt><dd><ul data-ticket-seats></ul></dd></div>
+            </dl>
+          </div>
+          <div class="code">
+            <svg data-qr role="img" aria-label={t.qr} shape-rendering="crispEdges"><path data-qr-path /></svg>
+            <p>{t.notValid}</p>
+          </div>
+        </article>
+      </section>
+
+      <p class="sr-only" data-live aria-live="polite"></p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
+
+<script>
+  import { mountCinema } from '../games/cinemadg/app.ts';
+  mountCinema(document.getElementById('cinemadg')!);
+</script>
+
+<style is:global>
+  /* En pantallas pequeñas taparía las butacas de la derecha */
+  body:has(#cinemadg[data-view='film']) .to-top {
+    display: none;
+  }
+
+  #cinemadg {
+    padding-block: var(--ui-space-4);
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      margin-bottom: var(--ui-space-2);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 7vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--ui-font-size-title2);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h1,
+    h2 {
+      outline: none;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .lead {
+      max-width: 56ch;
+      margin: var(--ui-space-3) 0 var(--ui-space-8);
+      color: var(--ui-color-text-muted);
+      text-wrap: pretty;
+    }
+
+    /* ---------- Cartelera ---------- */
+    .films {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--ui-space-6) var(--ui-space-4);
+      margin-top: var(--ui-space-4);
+    }
+
+    @media (min-width: 600px) {
+      .films {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .films {
+        grid-template-columns: repeat(5, 1fr);
+        gap: var(--ui-space-8) var(--ui-space-5);
+      }
+    }
+
+    .card {
+      display: grid;
+      gap: 2px;
+      border-radius: var(--ui-radius-lg);
+      color: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card img {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      margin-bottom: var(--ui-space-2);
+      border-radius: var(--ui-radius-lg);
+      box-shadow: var(--ui-shadow-md);
+      transition: transform var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    .card:active img {
+      transform: scale(0.97);
+    }
+
+    .card strong {
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    @media (hover: hover) {
+      .card:hover strong {
+        color: var(--ui-color-primary-text);
+      }
+    }
+
+    .times {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 10px;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saved {
+      margin-bottom: var(--ui-space-8);
+    }
+
+    .saved ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-2);
+      margin-top: var(--ui-space-2);
+    }
+
+    .saved a {
+      display: grid;
+      padding: 10px var(--ui-space-4);
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-sm);
+      font-size: var(--ui-font-size-subhead);
+      text-decoration: none;
+    }
+
+    .saved a span {
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saved-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ---------- Película ---------- */
+    .booking {
+      display: grid;
+      gap: var(--ui-space-5);
+    }
+
+    .booking .back {
+      justify-self: start;
+      margin-bottom: calc(var(--ui-space-3) * -1);
+    }
+
+    /* En el móvil la sala va antes que la sinopsis: es a lo que se viene */
+    .film {
+      display: contents;
+    }
+
+    .film > img {
+      grid-area: 2 / 1;
+      width: 96px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: var(--ui-radius-md);
+      box-shadow: var(--ui-shadow-md);
+    }
+
+    .facts {
+      grid-area: 2 / 1;
+      align-self: center;
+      padding-left: calc(96px + var(--ui-space-4));
+    }
+
+    .facts h1 {
+      margin-bottom: var(--ui-space-2);
+      font-size: clamp(1.5rem, 6.4vw, 2rem);
+      line-height: 1.1;
+    }
+
+    .facts p {
+      margin: 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    .theatre {
+      grid-area: 3 / 1;
+      min-width: 0;
+    }
+
+    .plot {
+      grid-area: 4 / 1;
+    }
+
+    .plot p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    .plot a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      font-size: var(--ui-font-size-subhead);
+      font-weight: 600;
+    }
+
+    @media (min-width: 860px) {
+      .booking {
+        grid-template: auto auto auto 1fr / 260px minmax(0, 1fr);
+        column-gap: calc(var(--ui-space-8) * 1.5);
+      }
+
+      .film > img {
+        grid-area: 2 / 1;
+        width: 100%;
+        border-radius: var(--ui-radius-lg);
+      }
+
+      .facts {
+        grid-area: 3 / 1;
+        padding: 0;
+      }
+
+      .plot {
+        grid-area: 4 / 1;
+        font-size: var(--ui-font-size-subhead);
+      }
+
+      .theatre {
+        grid-area: 1 / 2 / span 4 / auto;
+        align-self: start;
+        /* Lo que deja libre la pantalla, para que el botón de comprar quede a la vista */
+        --room: clamp(340px, (100dvh - 490px) * 1.6, 560px);
+      }
+    }
+
+    /* ---------- Sala ---------- */
+    .theatre {
+      position: relative;
+      display: grid;
+      gap: var(--ui-space-4);
+      padding: var(--ui-space-4);
+      overflow: hidden;
+      border-radius: 24px;
+      color: var(--ui-color-text);
+      background: var(--site-ink);
+    }
+
+    .theatre dgonmej-ui-segmented-control {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      justify-self: center;
+    }
+
+    /* En el móvil, de lado a lado: cuanto más grandes las butacas, mejor se aciertan */
+    @media (max-width: 479px) {
+      .theatre {
+        margin-inline: calc(var(--ui-space-4) * -1);
+      }
+    }
+
+    .room {
+      display: grid;
+      justify-items: center;
+      margin-inline: calc(var(--ui-space-3) * -1);
+    }
+
+    /* La pantalla pone la película, y su luz llega a las primeras filas */
+    .screen {
+      width: calc(min(100%, var(--room, 560px)) * 0.78);
+      aspect-ratio: 3.4;
+      overflow: hidden;
+      clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+    }
+
+    .screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 28%;
+    }
+
+    .glow {
+      position: absolute;
+      inset: 0 0 auto;
+      width: 100%;
+      height: 62%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: blur(44px) saturate(140%);
+      -webkit-mask-image: linear-gradient(#000 35%, transparent);
+      mask-image: linear-gradient(#000 35%, transparent);
+      pointer-events: none;
+    }
+
+    .room > svg {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: var(--room, 560px);
+      margin-top: var(--ui-space-3);
+      overflow: visible;
+    }
+
+    .room text {
+      fill: var(--ui-color-text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+
+    .seat {
+      --seat: #8b9597;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .room .seat {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hit {
+      fill: transparent;
+    }
+
+    .shape {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform var(--ui-duration-fast) ease-out;
+    }
+
+    .cushion {
+      fill: var(--seat);
+      transition: fill var(--ui-duration-fast) ease-out;
+    }
+
+    .arms,
+    .check,
+    .ring {
+      fill: none;
+      stroke: var(--seat);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .check,
+    .ring {
+      visibility: hidden;
+    }
+
+    .seat[data-state='taken'] {
+      --seat: #465052;
+      cursor: not-allowed;
+    }
+
+    .seat[data-state='taken'] .cushion {
+      fill: none;
+    }
+
+    .seat[data-state='mine'] .cushion {
+      fill-opacity: 0.25;
+    }
+
+    .seat[data-state='chosen'],
+    .seat[data-state='mine'] {
+      --seat: var(--ui-color-primary-text);
+    }
+
+    .seat[data-state='mine'] {
+      cursor: default;
+    }
+
+    .seat[data-state='chosen'] .check {
+      visibility: visible;
+      stroke: var(--site-ink);
+      stroke-width: 2.4;
+    }
+
+    .seat[data-state='mine'] .check {
+      visibility: visible;
+    }
+
+    .seat:focus-visible .ring {
+      visibility: visible;
+      stroke: #fff;
+    }
+
+    .seat[data-state='free']:active .shape,
+    .seat[data-state='chosen']:active .shape {
+      transform: scale(0.9);
+    }
+
+    @media (hover: hover) {
+      .room .seat[data-state='free']:hover {
+        --seat: #fff;
+      }
+    }
+
+    .keys {
+      display: none;
+      margin: var(--ui-space-2) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    /* La ayuda del teclado sale al llegar a las butacas con él */
+    .room:has(.seat:focus-visible) .keys {
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--ui-space-1) var(--ui-space-4);
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .legend li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .checkout {
+      width: 100%;
+      max-width: 420px;
+      justify-self: center;
+    }
+
+    .summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ui-space-4);
+      min-height: 3em;
+      margin: 0 0 var(--ui-space-3);
+      font-size: var(--ui-font-size-subhead);
+    }
+
+    .summary strong {
+      font-size: var(--ui-font-size-title2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .note {
+      margin: var(--ui-space-2) 0 0;
+      color: var(--ui-color-text-muted);
+      font-size: var(--ui-font-size-footnote);
+      text-align: center;
+    }
+
+    @media (min-width: 600px) {
+      .theatre {
+        padding: var(--ui-space-6);
+      }
+    }
+
+    /* ---------- Entrada ---------- */
+    .done .lead {
+      margin-bottom: var(--ui-space-6);
+    }
+
+    /* Papel en claro y en oscuro: así el QR siempre se lee. Las muescas son el corte entre las dos partes */
+    .ticket {
+      --notch: 11px;
+      display: grid;
+      max-width: 400px;
+      color: var(--site-ink);
+      filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.12)) drop-shadow(0 16px 24px rgb(0 0 0 / 0.14));
+    }
+
+    .stub,
+    .code {
+      padding: var(--ui-space-5);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .stub {
+      --a: 0 100%;
+      --b: 100% 100%;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .code {
+      --a: 0 0;
+      --b: 100% 0;
+      padding-top: 0;
+      border-radius: 0 0 20px 20px;
+      background: linear-gradient(90deg, rgb(11 20 22 / 0.28) 50%, transparent 0) 50% 0 / 10px 1.5px repeat-x content-box, #fff;
+    }
+
+    .stub,
+    .code {
+      -webkit-mask: radial-gradient(circle at var(--a), transparent var(--notch), #000 calc(var(--notch) + 0.5px)), radial-gradient(circle at var(--b), transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+      -webkit-mask-composite: source-in;
+      mask: radial-gradient(circle at var(--a), transparent var(--notch), #000 calc(var(--notch) + 0.5px)), radial-gradient(circle at var(--b), transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+      mask-composite: intersect;
+    }
+
+    /* Con sitio, la entrada va tumbada y se ve entera */
+    @media (min-width: 720px) {
+      .ticket {
+        max-width: 720px;
+        grid-template-columns: 1fr 300px;
+      }
+
+      .stub {
+        --a: 100% 0;
+        --b: 100% 100%;
+        padding: var(--ui-space-6);
+        border-radius: 20px 0 0 20px;
+      }
+
+      .code {
+        --a: 0 0;
+        --b: 0 100%;
+        padding: var(--ui-space-5) var(--ui-space-5) var(--ui-space-5) 0;
+        border-radius: 0 20px 20px 0;
+        background: linear-gradient(rgb(11 20 22 / 0.28) 50%, transparent 0) 0 50% / 1.5px 10px repeat-y content-box, #fff;
+      }
+
+      /* Centrado en su parte, sin contar la línea de corte */
+      .code svg,
+      .code p {
+        transform: translateX(calc(var(--ui-space-5) / 2));
+      }
+
+      .code p {
+        padding-inline: var(--ui-space-3);
+      }
+    }
+
+    .stub-film {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-4);
+    }
+
+    .stub-film img {
+      width: 72px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: var(--ui-radius-sm);
+    }
+
+    .cinema {
+      margin: var(--ui-space-4) 0;
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .ticket dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--ui-space-3);
+      margin: 0;
+    }
+
+    .ticket .wide {
+      grid-column: 1 / -1;
+    }
+
+    .ticket dt {
+      color: #566164;
+      font-size: var(--ui-font-size-footnote);
+    }
+
+    .ticket dd {
+      margin: 0;
+      font-size: var(--ui-font-size-title3);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticket dd ul {
+      display: grid;
+      gap: 2px;
+    }
+
+    .code svg {
+      display: block;
+      width: min(100%, 260px);
+      margin: 0 auto;
+      padding-top: var(--ui-space-2);
+      fill: var(--site-ink);
+    }
+
+    .code p {
+      margin: 0;
+      color: #566164;
+      font-size: var(--ui-font-size-footnote);
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card img,
+      .shape {
+        transition: none;
+      }
+
+      .card:active img,
+      .seat:active .shape {
+        transform: none;
+      }
+    }
+  }
+</style>
