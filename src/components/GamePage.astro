@@ -1,0 +1,101 @@
+---
+/* La página de un juego: elegir nivel, resultado, marcador y pausa. Cada juego pone su tablero y su lógica. */
+import '../styles/game.css';
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Icon from './Icon.astro';
+import type { CommonText } from '../games/text.ts';
+import { site, type Lang } from '../lib/i18n.ts';
+import { projectPaths, projects } from '../lib/projects.ts';
+
+interface Props {
+  /** El del proyecto */
+  id: string;
+  lang: Lang;
+  t: CommonText & { title: string; description: string; lead: string; best: string; noScores: string; rules: string[]; score: string; pausedInfo: string };
+}
+
+const { id, lang, t } = Astro.props;
+const project = projects.find((p) => p.id === id)!;
+const alternates = project.path!;
+---
+
+<Base title={`${t.title} | Games | ${site.author}`} description={t.description} lang={lang} alternates={alternates} notice={false}>
+  <div class="page">
+    <Header lang={lang} alternates={alternates} />
+
+    <main id={id} class="game" data-view="setup">
+      <section class="setup">
+        <div class="choose">
+          <a class="back" href={`${import.meta.env.BASE_URL}${projectPaths(project)[lang]}`}><Icon name="arrow-left" size={16} />{t.back}</a>
+
+          <div data-intro>
+            <h1>{t.title}</h1>
+            <p class="lead">{t.lead}</p>
+          </div>
+
+          <div class="over" data-over hidden>
+            <h1 data-over-title tabindex="-1"></h1>
+            <p class="result" data-result></p>
+            <p class="lead" data-verdict></p>
+            <slot name="over" />
+          </div>
+
+          <div class="level">
+            <dgonmej-ui-segmented-control data-level label={t.level} variant="accent"></dgonmej-ui-segmented-control>
+            <p data-level-info></p>
+          </div>
+
+          <!-- Desactivado hasta que el juego está listo (su game.ts): antes, la pulsación se perdería -->
+          <dgonmej-ui-button data-start variant="primary" size="lg" block disabled>
+            <dgonmej-ui-icon name="play"></dgonmej-ui-icon>
+            <span data-start-label>{t.start}</span>
+          </dgonmej-ui-button>
+        </div>
+
+        <div class="info">
+          <section>
+            <h2>{t.best}</h2>
+            <p class="none" data-no-scores>{t.noScores}</p>
+            <ol class="scores" data-scores></ol>
+          </section>
+          <section>
+            <h2>{t.howTo}</h2>
+            <ul class="rules">
+              {t.rules.map((rule) => <li>{rule}</li>)}
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- El juego va siempre sobre tinta, con los controles en su versión oscura -->
+      <section class="console" data-theme="dark" aria-label={t.title}>
+        <div class="hud">
+          <p class="time"><span>{t.time}</span><strong data-time role="timer">0:00</strong></p>
+          <p class="points"><span>{t.score}</span><strong data-score>0</strong><em data-gain aria-hidden="true"></em></p>
+          <div class="buttons">
+            <dgonmej-ui-button data-sound variant="ghost" icon label={t.mute}><dgonmej-ui-icon name="speaker"></dgonmej-ui-icon></dgonmej-ui-button>
+            <dgonmej-ui-button data-pause variant="ghost" icon label={t.pause}><dgonmej-ui-icon name="pause"></dgonmej-ui-icon></dgonmej-ui-button>
+          </div>
+        </div>
+
+        <div class="stage">
+          <slot />
+          <div class="pause-panel" data-pause-panel hidden>
+            <h2>{t.paused}</h2>
+            <p>{t.pausedInfo}</p>
+            <dgonmej-ui-button data-resume variant="primary">{t.resume}</dgonmej-ui-button>
+            <dgonmej-ui-button data-quit variant="ghost">{t.quit}</dgonmej-ui-button>
+          </div>
+        </div>
+
+        <slot name="bottom" />
+      </section>
+
+      <p class="sr-only" data-live aria-live="polite"></p>
+    </main>
+
+    <Footer lang={lang} />
+  </div>
+</Base>
