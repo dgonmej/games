@@ -10,9 +10,6 @@ type UiField = HTMLElement & { value: string; error: string };
 type UiSelect = HTMLElement & { value: string; options: { value: string; label: string }[] };
 type UiMenu = HTMLElement & { items: object[]; label: string };
 
-/** dgonmej-ui-button no reenvía el foco a su botón: se le da por dentro */
-const focusButton = (el?: Element | null) => el?.shadowRoot?.querySelector('button')?.focus();
-
 export function mountGastroBar(root: HTMLElement) {
   const lang = document.documentElement.lang as Lang;
   const t = menuText[lang];
@@ -30,6 +27,8 @@ export function mountGastroBar(root: HTMLElement) {
   const selected = new Set<number>();
   const rows = new Map<number, HTMLElement>();
   const find = (id: number) => dishes.find((d) => d.id === id)!;
+  /** Devuelve el foco al botón de acciones de un plato */
+  const focusTrigger = (id: number) => rows.get(id)?.querySelector<UiButton>('dgonmej-ui-button')?.focus();
   const say = (text: string) => ($('live').textContent = text);
 
   // ---------- Pintar
@@ -124,7 +123,7 @@ export function mountGastroBar(root: HTMLElement) {
     selected.clear();
     removedText = t.removed(ids.length, find(ids[0]).name);
     change(dishes.filter((d) => !ids.includes(d.id)), removedText, old);
-    focusButton($('undo'));
+    $('undo').focus();
   }
 
   function sayPlace(id: number) {
@@ -143,11 +142,11 @@ export function mountGastroBar(root: HTMLElement) {
     if (action === 'edit') openEditor(id);
     else if (action === 'strike' || action === 'restore') {
       setOff([id], action === 'strike');
-      focusButton(rows.get(id)!.querySelector('dgonmej-ui-button'));
+      focusTrigger(id);
     } else if (action === 'remove') remove([id]);
     else {
       move(shift(dishes, id, action === 'up' ? -1 : 1), id);
-      focusButton(rows.get(id)!.querySelector('dgonmej-ui-button'));
+      focusTrigger(id);
     }
   }
 
@@ -221,7 +220,7 @@ export function mountGastroBar(root: HTMLElement) {
     e.preventDefault();
     saveEdit();
   });
-  dialog.addEventListener('ui-close', () => focusButton(rows.get(editing)?.querySelector('dgonmej-ui-button')));
+  dialog.addEventListener('ui-close', () => focusTrigger(editing));
 
   // ---------- Arrastrar
 
