@@ -97,7 +97,7 @@ const base = import.meta.env.BASE_URL;
         )
       }
 
-      <section>
+      <section class="was">
         <h2>{t.was}</h2>
         <p>{text.was}</p>
         <h3>{t.madeThen}</h3>
@@ -146,9 +146,8 @@ const base = import.meta.env.BASE_URL;
 </Base>
 
 <style>
+  /* Todo arranca en el borde izquierdo de la web; los textos y la captura suelta no pasan de 720 px */
   .project {
-    max-width: 720px;
-    margin: 0 auto;
     padding-block: var(--ui-space-6) 0;
   }
 
@@ -162,6 +161,12 @@ const base = import.meta.env.BASE_URL;
     font-weight: 600;
     text-decoration: none;
     transition: color var(--ui-duration-fast) ease-out;
+  }
+
+  .intro,
+  .was,
+  figure {
+    max-width: 720px;
   }
 
   .intro {
@@ -206,13 +211,12 @@ const base = import.meta.env.BASE_URL;
     margin: 0;
   }
 
-  /* Las dos versiones, algo más anchas que el texto para que se vean bien */
+  /* Las dos versiones, a todo el ancho para que se vean bien */
   .compare {
     margin-top: 0;
   }
 
   .versions {
-    --wide: min(1008px, 100vw - 32px);
     display: grid;
     gap: var(--ui-space-8) var(--ui-space-5);
   }
@@ -231,17 +235,6 @@ const base = import.meta.env.BASE_URL;
   @media (min-width: 720px) {
     .versions {
       grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  @media (min-width: 800px) {
-    .versions {
-      width: var(--wide);
-      margin-left: calc((720px - var(--wide)) / 2);
-    }
-
-    .compare h2 {
-      margin-left: calc((720px - min(1008px, 100vw - 32px)) / 2);
     }
   }
 
@@ -302,12 +295,13 @@ const base = import.meta.env.BASE_URL;
     font-weight: 600;
   }
 
+  /* Las mismas columnas que las dos versiones: lo que se queda y lo que cambia, debajo de cada una */
   .plan {
     display: grid;
-    gap: 0 var(--ui-space-8);
+    gap: 0 var(--ui-space-5);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 720px) {
     .plan {
       grid-template-columns: 1fr 1fr;
     }
