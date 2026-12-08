@@ -97,3 +97,15 @@ test('la comprobación de desbordes detecta uno puesto a propósito', async ({ p
   expect(excess).toBeGreaterThan(0);
   expect(culprit).toContain('too-wide');
 });
+
+test('en las fichas, todo arranca en el borde izquierdo de la web', async ({ page }) => {
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/erasmusplus/', '/en/erasmusplus/']) {
+      await page.goto(path);
+      const edges = await page.locator('.back, .intro, .compare h2, .versions, .was, .plan').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+      const left = await page.locator('main').evaluate((el) => Math.round(el.getBoundingClientRect().left));
+      expect(edges, `${path} a ${width} px`).toEqual(Array(6).fill(left));
+    }
+  }
+});
