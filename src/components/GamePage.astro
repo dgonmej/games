@@ -42,10 +42,22 @@ const alternates = project.path!;
             <slot name="over" />
           </div>
 
+          <div class="saved-game" data-saved-game hidden>
+            <h2>{t.savedGame}</h2>
+            <p data-saved-info></p>
+            <dgonmej-ui-button data-continue variant="primary" size="lg" block>
+              <dgonmej-ui-icon name="play"></dgonmej-ui-icon>{t.continue}
+            </dgonmej-ui-button>
+          </div>
+
           <div class="level">
             <dgonmej-ui-segmented-control data-level label={t.level} variant="accent"></dgonmej-ui-segmented-control>
             <p data-level-info></p>
           </div>
+
+          <slot name="options" />
+
+          <dgonmej-ui-text-field data-player-name class="player" label={t.playerName} helper={t.playerHelp} autocomplete="nickname"></dgonmej-ui-text-field>
 
           <!-- Desactivado hasta que el juego está listo (su game.ts): antes, la pulsación se perdería -->
           <dgonmej-ui-button data-start variant="primary" size="lg" block disabled>
@@ -65,6 +77,13 @@ const alternates = project.path!;
             <ul class="rules">
               {t.rules.map((rule) => <li>{rule}</li>)}
             </ul>
+          </section>
+          <section>
+            <h2>{t.yourData}</h2>
+            <p class="none">{t.dataInfo}</p>
+            <dgonmej-ui-button data-forget class="forget" variant="secondary" size="small">
+              <dgonmej-ui-icon name="trash"></dgonmej-ui-icon>{t.forget}
+            </dgonmej-ui-button>
           </section>
         </div>
       </section>
@@ -92,6 +111,12 @@ const alternates = project.path!;
 
         <slot name="bottom" />
       </section>
+
+      <dgonmej-ui-dialog data-forget-dialog size="small" heading={t.forgetTitle} light-dismiss>
+        <p class="forget-info">{t.forgetInfo}</p>
+        <dgonmej-ui-button slot="actions" variant="secondary" block data-forget-cancel>{t.cancel}</dgonmej-ui-button>
+        <dgonmej-ui-button slot="actions" variant="danger" block data-forget-confirm>{t.confirmForget}</dgonmej-ui-button>
+      </dgonmej-ui-dialog>
 
       <p class="sr-only" data-live aria-live="polite"></p>
     </main>

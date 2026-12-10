@@ -1,10 +1,10 @@
 /* Las reglas de BlockBreaker, sin navegador */
 import { expect, test } from '@playwright/test';
-import { SHAPES, SWAP_PENALTY, canPlace, createBoard, deal, fits, place, placementAt, placements, type Board } from '../src/games/blockbreaker/rules.ts';
+import { SHAPES, STREAK_SECONDS, SWAP_PENALTY, canPlace, createBoard, deal, fits, nextStreak, place, placementAt, placements, streakTimes, type Board } from '../src/games/blockbreaker/rules.ts';
 
 const shape = (id: string) => SHAPES.findIndex((s) => s.id === id);
 /** Un tablero dibujado: «#» ocupada, «.» libre */
-const draw = (...rows: string[]): Board => ({ size: rows.length, cells: rows.join('').split('').map((c) => (c === '#' ? 0 : null)) });
+const draw = (...rows: string[]): Board => ({ width: rows[0].length, height: rows.length, cells: rows.join('').split('').map((c) => (c === '#' ? 0 : null)) });
 
 test('una figura no puede salirse del tablero ni pisar otra', () => {
   const board = createBoard(6);
@@ -48,4 +48,22 @@ test('al señalar una casilla del borde, la figura se queda dentro', () => {
   for (const s of SHAPES)
     for (let i = 0; i < 36; i++) expect(canPlace(board, s, placementAt(board, s, { x: i % 6, y: Math.floor(i / 6) }))).toBe(true);
   expect(placements(board, SHAPES[shape('O')])).toHaveLength(25);
+});
+
+test('la racha sube con jugadas seguidas, multiplica según cuántas lleva y se corta si pasa el tiempo', () => {
+  expect([1, 2, 3, 4, 5, 6, 9].map(streakTimes)).toEqual([1, 2, 2, 3, 3, 4, 4]);
+  expect(nextStreak(0, null)).toBe(1);
+  expect(nextStreak(3, STREAK_SECONDS)).toBe(4);
+  expect(nextStreak(3, STREAK_SECONDS + 0.1)).toBe(1);
+});
+
+test('en un tablero rectangular cuentan sus filas y sus columnas', () => {
+  const wide = createBoard(7, 5);
+  expect(wide.cells).toHaveLength(35);
+  expect(canPlace(wide, SHAPES[shape('I')], { x: 3, y: 4 })).toBe(true);
+  expect(canPlace(wide, SHAPES[shape('I')], { x: 4, y: 4 })).toBe(false);
+  // Una fila de siete y una columna de cinco a la vez
+  const move = place(draw('#......', '#......', '#......', '.......', '..#####'), shape('V'), { x: 0, y: 3 });
+  expect(move.lines).toBe(2);
+  expect(move.cleared).toHaveLength(7 + 5 - 1);
 });

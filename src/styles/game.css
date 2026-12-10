@@ -70,13 +70,46 @@
     text-wrap: pretty;
   }
 
-  .over dgonmej-ui-text-field {
-    display: block;
-    margin-top: var(--ui-space-5);
+  /* La partida a medias: lo primero que se ofrece al volver */
+  .saved-game {
+    margin-top: var(--ui-space-6);
+    padding: var(--ui-space-5);
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-primary-tint);
   }
 
-  .over dgonmej-ui-text-field[hidden] {
+  .saved-game[hidden] {
     display: none;
+  }
+
+  .saved-game h2 {
+    margin: 0;
+    font-size: var(--ui-font-size-title3);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .saved-game p {
+    margin: var(--ui-space-2) 0 var(--ui-space-4);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-subhead);
+    text-wrap: pretty;
+  }
+
+  .player {
+    display: block;
+    margin-bottom: var(--ui-space-5);
+  }
+
+  .forget {
+    margin-top: var(--ui-space-4);
+  }
+
+  .forget-info {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    text-wrap: pretty;
   }
 
   .level {
@@ -85,6 +118,34 @@
 
   .level dgonmej-ui-segmented-control {
     display: block;
+  }
+
+  .theme {
+    display: block;
+    margin-bottom: var(--ui-space-5);
+  }
+
+  .board-size {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: var(--ui-space-3);
+    min-width: 0;
+    margin: 0 0 var(--ui-space-5);
+    padding: 0;
+    border: 0;
+  }
+
+  .board-size legend {
+    margin-bottom: var(--ui-space-2);
+    padding: 0;
+    font-size: var(--ui-font-size-subhead);
+    font-weight: 600;
+  }
+
+  .board-size > span {
+    padding-bottom: 12px;
+    color: var(--ui-color-text-muted);
   }
 
   .level p {
@@ -138,6 +199,12 @@
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  .scores small {
+    display: block;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
   }
 
   .scores strong {

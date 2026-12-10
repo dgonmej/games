@@ -13,10 +13,17 @@ const t = gameText[lang];
 ---
 
 <GamePage id="blockbreaker" lang={lang} t={t}>
-  <dgonmej-ui-text-field slot="over" data-name label={t.name} helper={t.nameHelp} autocomplete="nickname"></dgonmej-ui-text-field>
+  <fieldset class="board-size" slot="options">
+    <legend>{t.boardSize}</legend>
+    <dgonmej-ui-select data-width label={t.width}></dgonmej-ui-select>
+    <span aria-hidden="true">×</span>
+    <dgonmej-ui-select data-height label={t.height}></dgonmej-ui-select>
+  </fieldset>
 
   <div class="board" data-board role="application" tabindex="0" aria-label={t.board} aria-describedby="board-help"></div>
   <p class="sr-only" id="board-help">{t.boardHelp}</p>
+  <div class="streak-clock" data-streak-clock hidden></div>
+  <p class="streak-banner" data-streak-banner aria-hidden="true"></p>
 
   <div class="bottom" slot="bottom">
     <div class="tray" data-tray role="group" aria-label={t.tray}>
@@ -42,11 +49,14 @@ const t = gameText[lang];
       width: var(--side);
     }
 
+    /* El tablero puede ser rectangular: el lado largo ocupa --side y el corto, lo que le toque */
     .board {
+      --long: max(var(--w, 10), var(--h, 10));
       display: grid;
-      grid-template: repeat(var(--size, 10), 1fr) / repeat(var(--size, 10), 1fr);
-      width: var(--side);
-      height: var(--side);
+      grid-template: repeat(var(--h, 10), 1fr) / repeat(var(--w, 10), 1fr);
+      width: calc(var(--side) * var(--w, 10) / var(--long));
+      height: calc(var(--side) * var(--h, 10) / var(--long));
+      margin-inline: auto;
       border-radius: 12px;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -167,6 +177,100 @@ const t = gameText[lang];
 
     .notice:empty {
       display: none;
+    }
+
+    /* ---------- Rachas: colores más vivos, un brillo en la consola, el mensaje y la barra que se vacía ---------- */
+    &[data-streak='2'] {
+      --streak-filter: hue-rotate(28deg) saturate(1.7) brightness(1.08);
+      --streak-glow: radial-gradient(80% 70% at 20% 0%, rgb(251 191 36 / 0.42), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgb(249 115 22 / 0.32), transparent 70%);
+    }
+
+    &[data-streak='3'] {
+      --streak-filter: hue-rotate(170deg) saturate(2) brightness(1.12);
+      --streak-glow: radial-gradient(80% 70% at 20% 0%, rgb(45 212 191 / 0.42), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgb(56 189 248 / 0.34), transparent 70%);
+    }
+
+    &[data-streak='4'] {
+      --streak-filter: hue-rotate(250deg) saturate(2.2) brightness(1.15);
+      --streak-glow: radial-gradient(80% 70% at 20% 0%, rgb(167 139 250 / 0.5), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgb(236 72 153 / 0.4), transparent 70%);
+    }
+
+    .console {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .console::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--streak-glow, none);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--ui-duration-base) ease-out;
+    }
+
+    &[data-streak] .console::before {
+      opacity: 1;
+    }
+
+    .board .block,
+    .tray .block {
+      filter: var(--streak-filter, none);
+      transition: filter var(--ui-duration-base) ease-out;
+    }
+
+    .streak-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      width: max-content;
+      max-width: 90%;
+      margin: 0;
+      padding: var(--ui-space-3) var(--ui-space-6);
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(120deg, #f43f5e, #f97316 55%, #fbbf24);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+      font-family: var(--ui-font-family-display);
+      font-size: clamp(1.5rem, 6vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      translate: -50% -50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .streak-banner[data-mood='down'] {
+      color: var(--ui-color-text);
+      background: rgb(30 30 36 / 0.92);
+      font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+    }
+
+    .streak-clock {
+      position: absolute;
+      inset: auto 0 -10px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fbbf24, #f43f5e);
+      transform: scaleX(var(--rest, 1));
+      transform-origin: left;
+    }
+
+    .streak-clock[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .board .block,
+      .tray .block,
+      .console::before {
+        transition: none;
+      }
     }
 
     /* ---------- Pausa ---------- */
