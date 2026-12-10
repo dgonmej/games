@@ -5,7 +5,7 @@
 import type { CommonText } from './text.ts';
 
 const KEY = 'games-player';
-/** Todo lo que guardan los juegos en el navegador: lo que se borra con «Borrar mis datos» */
+/** Lo que guardan BlockBreaker y Clasifica, los juegos con «Borrar mis datos». Los demás proyectos no lo ofrecen: sus claves no se tocan */
 const ALL_KEYS = [KEY, 'games-blockbreaker', 'games-professions'];
 export const NAME_MAX = 24;
 
