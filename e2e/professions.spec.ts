@@ -1,8 +1,6 @@
-/* Profesiones: las reglas y partidas con teclado, con toques y arrastrando */
+/* Clasifica (antes Profesiones): los temas, las reglas y partidas con teclado, con toques y arrastrando */
 import { expect, test, type Page } from '@playwright/test';
-import { PROFESSION_ART, TOOL_ART, type ToolId } from '../src/games/professions/art.ts';
-import { HAND, LEVELS, PROFESSIONS, TOOLS, createDeck, ownerOf, type Level } from '../src/games/professions/rules.ts';
-import { gameText } from '../src/games/professions/text.ts';
+import { GROUPS, HAND, LEVELS, THEMES, createRound, groupOfItem, showNames, type Level, type Theme } from '../src/games/professions/rules.ts';
 
 const slot = (page: Page, i: number) => page.locator('[data-slot]').nth(i);
 const score = (page: Page) => page.locator('[data-score]');
@@ -14,25 +12,44 @@ async function start(page: Page, level = 'Fácil', path = '/profesiones/jugar/',
   await expect(page.locator('[data-bins]')).toBeVisible();
 }
 
-/** El primer material a la vista y la posición de su profesión */
-async function next(page: Page, lang: 'es' | 'en' = 'es') {
+/** Lo primero a la vista y la casilla de su grupo (los grupos salen al azar: se busca por su nombre) */
+async function next(page: Page, lang: 'es' | 'en' = 'es', theme: Theme = THEMES[0]) {
   const names = await page.locator('[data-slot]').evaluateAll((els) => els.map((el) => ((el as HTMLButtonElement).disabled ? '' : el.getAttribute('aria-label')!)));
   const i = names.findIndex(Boolean);
-  const tool = (Object.keys(TOOL_ART) as ToolId[]).find((id) => gameText[lang].tools[id] === names[i])!;
-  return { i, bin: PROFESSIONS.indexOf(ownerOf(tool)) };
+  const item = theme.groups.flatMap((g) => g.items).find((it) => it.name[lang] === names[i])!;
+  const groups = await page.locator('[data-bin]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.group));
+  return { i, bin: groups.indexOf(groupOfItem(theme, item.id)!.id) };
 }
 
-test('cada material tiene su dibujo y una sola profesión, y se reparten por igual', () => {
-  const all = PROFESSIONS.flatMap((p) => TOOLS[p]);
-  expect([...all].sort()).toEqual(Object.keys(TOOL_ART).sort());
-  expect(new Set(all).size).toBe(16);
-  expect([...PROFESSIONS].sort()).toEqual(Object.keys(PROFESSION_ART).sort());
-  for (const level of Object.keys(LEVELS) as Level[]) {
-    const deck = createDeck(level);
-    expect(new Set(deck).size).toBe(LEVELS[level].each * 4);
-    for (const p of PROFESSIONS) expect(deck.filter((tool) => ownerOf(tool) === p)).toHaveLength(LEVELS[level].each);
+test('cada tema tiene sus grupos con dibujo y nombre, y cada cosa es de un solo grupo', () => {
+  expect(new Set(THEMES.map((t) => t.id)).size).toBe(THEMES.length);
+  for (const theme of THEMES) {
+    expect(theme.groups.length, theme.id).toBeGreaterThanOrEqual(8);
+    const items = theme.groups.flatMap((g) => g.items);
+    expect(items.length, `${theme.id}: al menos 48 cosas`).toBeGreaterThanOrEqual(48);
+    expect(new Set(items.map((i) => i.id)).size, `${theme.id}: cosas sin repetir`).toBe(items.length);
+    expect(new Set(theme.groups.map((g) => g.id)).size, `${theme.id}: grupos sin repetir`).toBe(theme.groups.length);
+    for (const g of theme.groups) {
+      expect(g.items.length, `${theme.id}/${g.id}`).toBeGreaterThanOrEqual(LEVELS.hard.each);
+      expect(g.art.length, `${theme.id}/${g.id}: dibujo`).toBeGreaterThan(40);
+    }
+    for (const lang of ['es', 'en'] as const) {
+      expect(new Set(items.map((i) => i.name[lang].toLowerCase())).size, `${theme.id}: nombres en ${lang} sin repetir`).toBe(items.length);
+      expect(new Set(theme.groups.map((g) => g.name[lang])).size, `${theme.id}: grupos en ${lang} sin repetir`).toBe(theme.groups.length);
+    }
+    for (const i of items) expect(i.art.length, `${theme.id}/${i.id}: dibujo`).toBeGreaterThan(40);
   }
-  for (const { tools } of Object.values(gameText)) expect(new Set(Object.values(tools)).size, 'nombres sin repetir').toBe(16);
+});
+
+test('cada partida reparte cuatro grupos del tema y las mismas cosas de cada uno', () => {
+  for (const theme of THEMES)
+    for (const level of Object.keys(LEVELS) as Level[]) {
+      const round = createRound(theme, level);
+      expect(new Set(round.groups).size).toBe(GROUPS);
+      expect(new Set(round.deck).size).toBe(LEVELS[level].each * GROUPS);
+      for (const id of round.groups) expect(round.deck.filter((item) => groupOfItem(theme, item)?.id === id)).toHaveLength(LEVELS[level].each);
+      expect(typeof showNames(theme, level)).toBe('boolean');
+    }
 });
 
 test('una partida con el teclado, y el tiempo sigue ahí al volver', async ({ page }) => {
@@ -45,12 +62,12 @@ test('una partida con el teclado, y el tiempo sigue ahí al volver', async ({ pa
     if (n < 16) await expect(score(page)).toHaveText(`${n}/16`);
   }
   await expect(page.getByRole('heading', { name: 'Todo en su sitio' })).toBeFocused();
-  await expect(page.locator('[data-verdict]')).toHaveText('Sin fallos. Es tu mejor tiempo en este nivel.');
+  await expect(page.locator('[data-verdict]')).toHaveText('Sin fallos. Es tu mejor tiempo con este tema y nivel.');
   const time = await page.locator('[data-result]').textContent();
   await page.reload();
   await expect(page.locator('[data-scores] li')).toHaveCount(0); // el nivel fácil
   await page.locator('[data-level]').getByText('Difícil').click();
-  await expect(page.locator('[data-scores] li')).toHaveText([`Sin fallos${time}`]);
+  await expect(page.locator('[data-scores] li')).toHaveText([`Sin nombreSin fallos${time}`]);
 });
 
 test('un fallo suma cinco segundos y el material vuelve a su sitio', async ({ page }) => {
@@ -146,5 +163,84 @@ test('todo cabe en la pantalla sin desplazarse', async ({ page }) => {
     expect(box.left, `${width} × ${height}`).toBeGreaterThanOrEqual(0);
     expect(box.right, `${width} × ${height}`).toBeLessThanOrEqual(width);
     expect(box.bottom, `${width} × ${height}`).toBeLessThanOrEqual(height);
+  }
+});
+
+test('la partida a medias sigue donde se dejó tras recargar, y al acabarla deja de ofrecerse', async ({ page }) => {
+  await start(page);
+  for (let n = 1; n <= 2; n++) {
+    const { i, bin } = await next(page);
+    await page.keyboard.press(String(i + 1));
+    await page.keyboard.press(String(bin + 1));
+  }
+  await expect(score(page)).toHaveText('2/8');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Tienes una partida a medias' })).toBeVisible();
+  await expect(page.locator('[data-saved-info]')).toContainText('Profesiones, nivel fácil, con 2 de 8 colocadas');
+  await page.getByRole('button', { name: 'Seguir la partida' }).click();
+  await expect(score(page)).toHaveText('2/8');
+  await expect(page.locator('.bin .spot img, .bin .spot .tool-art')).toHaveCount(2);
+  for (let n = 3; n <= 8; n++) {
+    const { i, bin } = await next(page);
+    await page.keyboard.press(String(i + 1));
+    await page.keyboard.press(String(bin + 1));
+  }
+  await expect(page.getByRole('heading', { name: 'Todo en su sitio' })).toBeVisible();
+  await expect(page.locator('[data-saved-game]')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-saved-game]')).toBeHidden();
+});
+
+/** Cambia el tema en el desplegable */
+async function chooseTheme(page: Page, id: string) {
+  await page.evaluate((value) => {
+    const el = document.querySelector<HTMLElement & { value: string }>('[data-theme-select]')!;
+    el.value = value;
+    el.dispatchEvent(new CustomEvent('ui-change', { bubbles: true }));
+  }, id);
+}
+
+test('con otro tema salen sus grupos, sus tiempos van aparte y la partida a medias lo recuerda', async ({ page }) => {
+  const theme = THEMES.find((t) => t.id === 'canarias')!;
+  await page.goto('/profesiones/jugar/');
+  await chooseTheme(page, theme.id);
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  const groups = await page.locator('[data-bin]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.group));
+  expect(groups.every((id) => theme.groups.some((g) => g.id === id))).toBe(true);
+  // En Canarias los nombres se ven siempre
+  await expect(page.locator('[data-slot] .name').first()).toBeVisible();
+  const { i, bin } = await next(page, 'es', theme);
+  await page.keyboard.press(String(i + 1));
+  await page.keyboard.press(String(bin + 1));
+  await expect(score(page)).toHaveText('1/8');
+  await page.reload();
+  await expect(page.locator('[data-saved-info]')).toContainText('Canarias, nivel fácil, con 1 de 8 colocadas');
+  await page.getByRole('button', { name: 'Seguir la partida' }).click();
+  expect(await page.locator('[data-bin]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.group))).toEqual(groups);
+  for (let n = 1; n < 8; n++) {
+    const next1 = await next(page, 'es', theme);
+    await page.keyboard.press(String(next1.i + 1));
+    await page.keyboard.press(String(next1.bin + 1));
+  }
+  await expect(page.getByRole('heading', { name: 'Todo en su sitio' })).toBeVisible();
+  await expect(page.locator('[data-scores] li')).toHaveCount(1);
+  // Profesiones no tiene ese tiempo
+  await chooseTheme(page, 'professions');
+  await expect(page.locator('[data-scores] li')).toHaveCount(0);
+});
+
+test('con los nombres más largos, todo sigue cabiendo en la pantalla del móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const id of ['sports', 'canarias']) {
+    await page.goto('/profesiones/jugar/');
+    await chooseTheme(page, id);
+    await page.locator('[data-level]').getByText('Medio').click();
+    await page.getByRole('button', { name: 'Empezar' }).click();
+    const box = await page.locator('.console').evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return { right: b.right, bottom: b.bottom + scrollY };
+    });
+    expect(box.right, id).toBeLessThanOrEqual(320);
+    expect(box.bottom, id).toBeLessThanOrEqual(568);
   }
 });

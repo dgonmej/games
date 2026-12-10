@@ -191,3 +191,125 @@ test('si ninguna figura cabe, se cambian y se pierden cinco segundos', async ({ 
   await expect(page.getByRole('button', { name: 'Figura 1: barra de cuatro' })).toBeEnabled();
   expect(Number((await page.locator('[data-time]').textContent())!.split(':')[1])).toBeLessThanOrEqual(55);
 });
+
+test('la partida a medias sigue donde se dejó tras recargar', async ({ page }) => {
+  await start(page);
+  for (const [slot, column] of [[0, 0], [1, 2]]) {
+    await page.locator('[data-slot]').nth(slot).click();
+    const to = await cell(page, column, 0);
+    await page.mouse.click(to.x, to.y);
+  }
+  await expect(blocks(page)).toHaveCount(8);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Tienes una partida a medias' })).toBeVisible();
+  await expect(page.locator('[data-saved-info]')).toContainText('Nivel difícil, con 0 puntos');
+  await expect(page.getByRole('button', { name: 'Empezar otra' })).toBeVisible();
+  await page.getByRole('button', { name: 'Seguir la partida' }).click();
+  await expect(blocks(page)).toHaveCount(8);
+  await expect(page.getByRole('button', { name: /^Figura 3/ })).toBeEnabled();
+  await expect(page.locator('[data-slot]').nth(0)).toBeDisabled();
+  await page.locator('[data-slot]').nth(2).click();
+  const to = await cell(page, 4, 0);
+  await page.mouse.click(to.x, to.y);
+  await expect(score(page)).toHaveText(TWO_ROWS);
+  // Terminarla la quita: ya no se ofrece al volver
+  await page.keyboard.press('p');
+  await page.getByRole('button', { name: 'Terminar la partida' }).click();
+  await page.reload();
+  await expect(page.locator('[data-saved-game]')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Empezar', exact: true })).toBeVisible();
+});
+
+test('el nombre es el mismo en los dos juegos, y «Borrar mis datos» lo quita todo', async ({ page }) => {
+  await start(page);
+  await page.locator('[data-slot]').nth(0).click();
+  const to = await cell(page, 0, 0);
+  await page.mouse.click(to.x, to.y);
+  await page.goto('/profesiones/jugar/');
+  await page.getByRole('textbox', { name: 'Tu nombre' }).fill('Grace');
+  await page.goto('/blockbreaker/jugar/');
+  await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('Grace');
+  await expect(page.locator('[data-saved-game]')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Borrar mis datos' }).click();
+  await expect(page.getByRole('dialog', { name: '¿Borrar tus datos?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Borrar', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('');
+  await expect(page.locator('[data-saved-game]')).toBeHidden();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('games-')))).toEqual([]);
+  await page.goto('/profesiones/jugar/');
+  await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('');
+});
+
+test('el nombre de antes del perfil común no se pierde', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('games-player')) localStorage.setItem('games-blockbreaker', JSON.stringify({ name: 'Ana', scores: { easy: [{ name: 'Ana', points: 120 }] } }));
+  });
+  await page.goto('/blockbreaker/jugar/');
+  await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('Ana');
+  await expect(page.locator('[data-scores] li')).toHaveText(['Ana120']);
+  await page.goto('/profesiones/jugar/');
+  await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('Ana');
+});
+
+/** Elige el tablero como lo haría el desplegable: cambia el valor y avisa */
+async function boardSize(page: Page, width: number, height: number) {
+  await page.evaluate(([w, h]) => {
+    for (const [name, value] of [['width', w], ['height', h]] as const) {
+      const el = document.querySelector<HTMLElement & { value: string }>(`[data-${name}]`)!;
+      el.value = String(value);
+      el.dispatchEvent(new CustomEvent('ui-change', { bubbles: true }));
+    }
+  }, [width, height]);
+}
+
+test('el tablero puede ser rectangular, y sus récords van aparte', async ({ page }) => {
+  await page.addInitScript(() => (Math.random = () => 0));
+  await page.goto('/blockbreaker/jugar/');
+  await page.locator('[data-level]').getByText('Difícil').click();
+  await boardSize(page, 8, 5);
+  await expect(page.locator('[data-level-info]')).toHaveText('Tablero de 8 × 5 y un minuto.');
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  await expect(page.locator('[data-board] .cell')).toHaveCount(40);
+  const box = (await page.locator('[data-board]').boundingBox())!;
+  expect(box.width / box.height).toBeCloseTo(8 / 5, 1);
+  // Cuatro cuadrados llenan dos filas de ocho: 16 casillas × 10 puntos × 2 líneas
+  const step = box.width / 8;
+  for (const [slot, column] of [[0, 0], [1, 2], [2, 4], [0, 6]]) {
+    await page.locator('[data-slot]').nth(slot).click();
+    await page.mouse.click(box.x + (column + 0.5) * step, box.y + 0.5 * step);
+  }
+  await expect(score(page)).toHaveText('320');
+  await page.keyboard.press('p');
+  await page.getByRole('button', { name: 'Terminar la partida' }).click();
+  await expect(page.locator('[data-scores] li')).toHaveText(['Sin nombre320']);
+  await boardSize(page, 6, 6);
+  await expect(page.locator('[data-scores] li')).toHaveCount(0);
+  await page.locator('[data-level]').getByText('Medio').click();
+  await expect(page.locator('[data-level-info]')).toHaveText('Tablero de 8 × 8 y 2 minutos.');
+});
+
+test('dos jugadas seguidas con línea son racha ×2: más puntos, otros colores y aviso; sin línea en 8 s se pierde', async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  const rows = async (y: number) => {
+    for (const [slot, column] of [[0, 0], [1, 2], [2, 4]]) {
+      await page.locator('[data-slot]').nth(slot).click();
+      const to = await cell(page, column, y);
+      await page.mouse.click(to.x, to.y);
+    }
+  };
+  await rows(0);
+  await expect(score(page)).toHaveText(TWO_ROWS);
+  await expect(page.locator('main')).not.toHaveAttribute('data-streak');
+  await rows(2);
+  // La segunda vale el doble: 240 + 480
+  await expect(score(page)).toHaveText('720');
+  await expect(page.locator('main')).toHaveAttribute('data-streak', '2');
+  await expect(page.locator('[data-streak-banner]')).toHaveText('¡Racha ×2!');
+  await expect(page.locator('[data-streak-clock]')).toBeVisible();
+  await page.clock.runFor(9_000);
+  await expect(page.locator('main')).not.toHaveAttribute('data-streak');
+  await expect(page.locator('[data-streak-banner]')).toHaveText('Racha perdida');
+  await expect(page.locator('[data-streak-clock]')).toBeHidden();
+});

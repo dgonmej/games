@@ -1,14 +1,20 @@
 /*
- * Las reglas de BlockBreaker, sin nada de pantalla: tablero, figuras, líneas y puntos.
+ * Las reglas de BlockBreaker, sin nada de pantalla: tablero, figuras, líneas, puntos y rachas.
  * Las figuras no se giran al jugar: cada posición de una forma es una figura distinta.
  */
 export type Level = 'easy' | 'medium' | 'hard';
 
+/** El nivel marca el tiempo; el tablero se elige aparte, y empieza con el tamaño del nivel */
 export const LEVELS: Record<Level, { size: number; seconds: number }> = {
   easy: { size: 10, seconds: 180 },
   medium: { size: 8, seconds: 120 },
   hard: { size: 6, seconds: 60 },
 };
+
+/** Lados posibles del tablero, en casillas: puede ser rectangular */
+export const MIN_SIDE = 5;
+export const MAX_SIDE = 12;
+export const isSide = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= MIN_SIDE && (n as number) <= MAX_SIDE;
 
 export const TRAY = 3;
 export const POINTS_PER_CELL = 10;
@@ -61,24 +67,26 @@ export const SHAPES: Shape[] = [
   ...shape('X', 1, '.#.', '###', '.#.'),
 ];
 
-/** Cada casilla guarda la figura que la ocupa (su posición en SHAPES) o null */
+/** Cada casilla, fila a fila, guarda la figura que la ocupa (su posición en SHAPES) o null */
 export interface Board {
-  size: number;
+  width: number;
+  height: number;
   cells: (number | null)[];
 }
 
-export const createBoard = (size: number): Board => ({ size, cells: Array(size * size).fill(null) });
+export const createBoard = (width: number, height = width): Board => ({ width, height, cells: Array(width * height).fill(null) });
 
-const at = (board: Board, x: number, y: number) => y * board.size + x;
+const at = (board: Board, x: number, y: number) => y * board.width + x;
 const shapeCells = (board: Board, s: Shape, p: Point) => s.cells.map((c) => at(board, p.x + c.x, p.y + c.y));
+export const pointOf = (board: Board, i: number): Point => ({ x: i % board.width, y: Math.floor(i / board.width) });
 
 export function canPlace(board: Board, s: Shape, p: Point) {
-  if (p.x < 0 || p.y < 0 || p.x + s.width > board.size || p.y + s.height > board.size) return false;
+  if (p.x < 0 || p.y < 0 || p.x + s.width > board.width || p.y + s.height > board.height) return false;
   return shapeCells(board, s, p).every((i) => board.cells[i] === null);
 }
 
 export function placements(board: Board, s: Shape): Point[] {
-  return board.cells.map((_, i) => ({ x: i % board.size, y: Math.floor(i / board.size) })).filter((p) => canPlace(board, s, p));
+  return board.cells.map((_, i) => pointOf(board, i)).filter((p) => canPlace(board, s, p));
 }
 
 export const fits = (board: Board, s: Shape) => placements(board, s).length > 0;
@@ -95,20 +103,20 @@ export interface Move {
 
 /** Coloca la figura (tiene que caber) y vacía a la vez las filas y columnas completas */
 export function place(board: Board, shapeIndex: number, p: Point): Move {
-  const { size } = board;
+  const { width, height } = board;
   const s = SHAPES[shapeIndex];
   const placed = shapeCells(board, s, p);
   const cells = [...board.cells];
   for (const i of placed) cells[i] = shapeIndex;
 
-  const range = Array.from({ length: size }, (_, i) => i);
-  const rows = range.map((y) => range.map((x) => y * size + x));
-  const columns = range.map((x) => range.map((y) => y * size + x));
+  const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+  const rows = range(height).map((y) => range(width).map((x) => y * width + x));
+  const columns = range(width).map((x) => range(height).map((y) => y * width + x));
   const full = [...rows, ...columns].filter((line) => line.every((i) => cells[i] !== null));
   const cleared = [...new Set(full.flat())];
   for (const i of cleared) cells[i] = null;
 
-  return { board: { size, cells }, placed, cleared, lines: full.length, points: cleared.length * POINTS_PER_CELL * full.length };
+  return { board: { width, height, cells }, placed, cleared, lines: full.length, points: cleared.length * POINTS_PER_CELL * full.length };
 }
 
 /** Tres figuras al azar. Si alguna cabe, al menos una de las tres también; si no cabe ninguna, null */
@@ -139,6 +147,26 @@ export function placementAt(board: Board, s: Shape, target: Point): Point {
 
 /** La posición más cercana que deja la figura dentro del tablero */
 export const clampTo = (board: Board, s: Shape, p: Point): Point => ({
-  x: Math.min(Math.max(p.x, 0), board.size - s.width),
-  y: Math.min(Math.max(p.y, 0), board.size - s.height),
+  x: Math.min(Math.max(p.x, 0), board.width - s.width),
+  y: Math.min(Math.max(p.y, 0), board.height - s.height),
 });
+
+// ---------- Rachas
+
+/**
+ * Racha: jugadas seguidas que completan alguna línea, sin dejar pasar más de STREAK_SECONDS entre una y la
+ * siguiente. Según cuántas lleva, los puntos se multiplican; si se pasa el tiempo, vuelve a cero.
+ * Completar varias líneas a la vez ya se premia aparte (ver place), así que aquí cuenta cada jugada una vez.
+ */
+export const STREAK_SECONDS = 8;
+export const STREAK_STEPS = [
+  { moves: 2, times: 2 },
+  { moves: 4, times: 3 },
+  { moves: 6, times: 4 },
+];
+
+/** Lo que multiplica una racha de tantas jugadas: 1 si aún no es racha */
+export const streakTimes = (moves: number) => STREAK_STEPS.findLast((step) => moves >= step.moves)?.times ?? 1;
+
+/** Las jugadas de la racha tras otra que completa líneas, con «gap» segundos desde la anterior (o null si no había) */
+export const nextStreak = (current: number, gap: number | null) => (gap !== null && gap <= STREAK_SECONDS ? current + 1 : 1);

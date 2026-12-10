@@ -1,20 +1,26 @@
 /* Los textos del juego en los dos idiomas. Los usa la página al compilar y el juego en el navegador. */
 import type { Lang } from '../../lib/i18n.ts';
 import { commonText } from '../text.ts';
-import { SWAP_PENALTY } from './rules.ts';
+import { STREAK_SECONDS, SWAP_PENALTY } from './rules.ts';
 
 const es = {
   ...commonText.es,
   title: 'BlockBreaker',
   description: 'Juega a BlockBreaker en el navegador: encaja figuras, completa filas y columnas y gana al reloj. En el móvil, con ratón o con teclado.',
   lead: 'Encaja las figuras y completa filas o columnas antes de que se acabe el tiempo. No se giran: ahí está la gracia.',
-  levelInfo: (size: number, minutes: number) => `Tablero de ${size} × ${size} y ${minutes === 1 ? 'un minuto' : `${minutes} minutos`}.`,
+  levelInfo: (width: number, height: number, minutes: number) => `Tablero de ${width} × ${height} y ${minutes === 1 ? 'un minuto' : `${minutes} minutos`}.`,
+  boardSize: 'Tablero',
+  width: 'Ancho',
+  height: 'Alto',
+  streak: (times: number) => `¡Racha ×${times}!`,
+  streakLost: 'Racha perdida',
   best: 'Tus mejores puntuaciones',
-  noScores: 'Aún no hay ninguna en este nivel. El primer puesto está libre.',
-  anonymous: 'Sin nombre',
+  noScores: 'Aún no hay ninguna con este nivel y tablero. El primer puesto está libre.',
   rules: [
     'Arrastra una figura al tablero, o tócala y luego toca la casilla.',
     'Cada casilla que se vacía son 10 puntos. Dos líneas a la vez valen el doble; tres, el triple.',
+    `Racha: si completas líneas jugada tras jugada sin dejar pasar ${STREAK_SECONDS} segundos, los puntos se multiplican. A la segunda seguida, ×2; a la cuarta, ×3; a la sexta, ×4.`,
+    'Puedes elegir el ancho y el alto del tablero, de 5 a 12 casillas. Cada tablero tiene sus propios récords.',
     `Si ninguna figura cabe, se cambian solas y pierdes ${SWAP_PENALTY} segundos.`,
     'Con teclado: 1, 2 o 3 para elegir figura, flechas para moverla, Intro para soltarla y P para la pausa.',
   ],
@@ -33,12 +39,12 @@ const es = {
   secondsLeft: (n: number) => `Quedan ${n} segundos`,
   over: { time: 'Se acabó el tiempo', full: 'No cabe ninguna figura más', quit: 'Partida terminada' },
   result: (points: string) => `${points} puntos`,
-  record: 'Es tu mejor puntuación en este nivel.',
+  record: 'Es tu mejor puntuación con este nivel y tablero.',
   top: 'Entra entre tus cinco mejores.',
   missed: 'Esta vez no entra entre tus cinco mejores.',
   zero: 'Ni una línea. Nadie tiene por qué enterarse: los ceros no se guardan.',
-  name: 'Tu nombre (opcional)',
-  nameHelp: 'Se guarda solo en este navegador.',
+  savedInfo: (level: string, points: string, time: string) => `Nivel ${level.toLowerCase()}, con ${points} puntos y ${time} por jugar.`,
+  resumed: (points: string, time: string) => `Partida recuperada: ${points} puntos y ${time} por jugar`,
 };
 
 const en: typeof es = {
@@ -46,13 +52,19 @@ const en: typeof es = {
   title: 'BlockBreaker',
   description: 'Play BlockBreaker in your browser: fit the shapes, complete rows and columns and beat the clock. By touch, mouse or keyboard.',
   lead: 'Fit the shapes and complete rows or columns before time runs out. They don’t rotate: that’s the fun part.',
-  levelInfo: (size, minutes) => `A ${size} × ${size} board and ${minutes === 1 ? 'one minute' : `${minutes} minutes`}.`,
+  levelInfo: (width, height, minutes) => `A ${width} × ${height} board and ${minutes === 1 ? 'one minute' : `${minutes} minutes`}.`,
+  boardSize: 'Board',
+  width: 'Width',
+  height: 'Height',
+  streak: (times) => `Streak ×${times}!`,
+  streakLost: 'Streak lost',
   best: 'Your best scores',
-  noScores: 'None at this level yet. First place is up for grabs.',
-  anonymous: 'No name',
+  noScores: 'None with this level and board yet. First place is up for grabs.',
   rules: [
     'Drag a shape onto the board, or tap it and then tap the square.',
     'Every square you clear is worth 10 points. Two lines at once count double; three, triple.',
+    `Streaks: complete lines move after move without letting ${STREAK_SECONDS} seconds pass and your points multiply. On the second in a row, ×2; the fourth, ×3; the sixth, ×4.`,
+    'You can choose the board’s width and height, from 5 to 12 squares. Each board has its own records.',
     `If no shape fits, they’re swapped for you and you lose ${SWAP_PENALTY} seconds.`,
     'By keyboard: 1, 2 or 3 to choose a shape, arrows to move it, Enter to drop it and P to pause.',
   ],
@@ -71,12 +83,12 @@ const en: typeof es = {
   secondsLeft: (n) => `${n} seconds left`,
   over: { time: 'Time’s up', full: 'No more shapes fit', quit: 'Game ended' },
   result: (points) => `${points} points`,
-  record: 'It’s your best score at this level.',
+  record: 'It’s your best score with this level and board.',
   top: 'It’s in your top five.',
   missed: 'Not in your top five this time.',
   zero: 'Not a single line. Nobody has to know: zeros aren’t saved.',
-  name: 'Your name (optional)',
-  nameHelp: 'Only saved in this browser.',
+  savedInfo: (level, points, time) => `${level} level, with ${points} points and ${time} to go.`,
+  resumed: (points, time) => `Game restored: ${points} points and ${time} to go`,
 };
 
 export const gameText: Record<Lang, typeof es> = { es, en };

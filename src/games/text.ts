@@ -15,6 +15,20 @@ const es = {
   paused: 'En pausa',
   mute: 'Quitar el sonido',
   unmute: 'Poner el sonido',
+  playerName: 'Tu nombre (opcional)',
+  playerHelp: 'Sale en tus puntuaciones. Se guarda solo en este navegador.',
+  anonymous: 'Sin nombre',
+  savedGame: 'Tienes una partida a medias',
+  continue: 'Seguir la partida',
+  startOther: 'Empezar otra',
+  yourData: 'Tus datos',
+  dataInfo: 'Tu nombre, tus puntuaciones y la partida a medias se guardan solo en este navegador, para seguir otro día. No se envían a ningún sitio.',
+  forget: 'Borrar mis datos',
+  forgetTitle: '¿Borrar tus datos?',
+  forgetInfo: 'Se borran tu nombre, tus puntuaciones y las partidas a medias de BlockBreaker y Profesiones. No se puede deshacer.',
+  cancel: 'Cancelar',
+  confirmForget: 'Borrar',
+  forgotten: 'Datos borrados',
 };
 
 export type CommonText = typeof es;
@@ -33,6 +47,20 @@ const en: CommonText = {
   paused: 'Paused',
   mute: 'Turn sound off',
   unmute: 'Turn sound on',
+  playerName: 'Your name (optional)',
+  playerHelp: 'It goes with your scores. Only saved in this browser.',
+  anonymous: 'No name',
+  savedGame: 'You have a game in progress',
+  continue: 'Continue the game',
+  startOther: 'Start a new one',
+  yourData: 'Your data',
+  dataInfo: 'Your name, your scores and the game in progress are only saved in this browser, so you can carry on another day. They aren’t sent anywhere.',
+  forget: 'Delete my data',
+  forgetTitle: 'Delete your data?',
+  forgetInfo: 'Your name, your scores and the games in progress in BlockBreaker and Professions will be deleted. This can’t be undone.',
+  cancel: 'Cancel',
+  confirmForget: 'Delete',
+  forgotten: 'Data deleted',
 };
 
 export const commonText: Record<Lang, CommonText> = { es, en };
