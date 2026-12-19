@@ -3,7 +3,7 @@
  * marca (brand/figma, «Imágenes al compartir: actual y propuesta»): fondo tinta con los brillos de cada web, firma
  * arriba, titular grande a la izquierda, subtítulo, dominio abajo y un elemento propio a la derecha.
  *
- * El original está en og-generator/og-card.mjs; portfolio, links y games llevan una copia en src/lib/og-card.mjs porque
+ * El original está en brand-generator/og-card.mjs; portfolio, links y games llevan una copia en src/lib/og-card.mjs porque
  * generan su imagen al compilar. Si cambias algo, cópialo a todos.
  *
  * Todo el texto va en trazados (fontkit), así que no depende de las fuentes de la máquina. `font(peso)` debe

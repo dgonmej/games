@@ -6,5 +6,5 @@ Juegos y prototipos rehechos. Astro estático con dgonmej-ui. Estructura y pasos
 - Español en la raíz e inglés en `/en/`.
 - En cada juego, las reglas van separadas de la pantalla.
 - Si algo guarda datos en el navegador, añadirlo a la página legal de portfolio.
-- `src/lib/og-card.mjs` es copia de la de og-generator.
+- `src/lib/og-card.mjs` es copia de la de brand-generator.
 - Despliegue: automático al fusionar en `main`.
