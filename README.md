@@ -28,8 +28,8 @@ npm run test:e2e   # compila y prueba todas las páginas en 4 anchos, claro y os
 - `scripts/heroes.mjs`: trae los personajes de Marvel API y sus fotos de superhero-api y los deja en el repo (`heroes.json` y `public/heroes/`). Se ejecuta a mano: ni la compilación ni la web dependen de esa fuente.
 - `src/lib/films.ts` y `src/assets/films/`: las diez películas y sus carteles, que comparten los dos.
 - `src/assets/originals/`: capturas de los originales (siguen publicados en dgonmej.github.io).
-- `src/lib/og.ts`: la imagen al compartir, generada al compilar con la plantilla de la familia (`og-card.mjs`, copia de og-generator).
-- Los iconos y la página 404 de `public/` los genera og-generator (`node icons.mjs games` y `node error-pages.mjs games`).
+- `src/lib/og.ts`: la imagen al compartir, generada al compilar con la plantilla de la familia (`og-card.mjs`, copia de brand-generator).
+- Los iconos y la página 404 de `public/` los genera brand-generator (`node icons.mjs games` y `node error-pages.mjs games`).
 
 Al rehacer un proyecto, pon en `projects.ts` `status: 'done'`, `path` con la ruta de la versión nueva y `compare` con las capturas de las dos
 versiones (la nueva, en `src/assets/remakes/`). Si guarda algo en el

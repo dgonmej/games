@@ -1,6 +1,6 @@
 /*
  * Imagen al compartir el enlace (Open Graph, 1200 × 630), generada al compilar con la plantilla de la familia
- * dgonmej (og-card.mjs, copia de og-generator): firma, titular, dominio y, a la derecha, el tablero de la portada.
+ * dgonmej (og-card.mjs, copia de brand-generator): firma, titular, dominio y, a la derecha, el tablero de la portada.
  * La firma es el SVG del manual de marca (brand/svg/firma/games-oscuro.svg).
  */
 import { readFileSync } from 'node:fs';
