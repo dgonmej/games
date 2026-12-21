@@ -45,7 +45,7 @@ Activa la comprobación del `package-lock.json` en Linux (con Docker) antes de s
 
 ## Despliegue
 
-Al fusionar en `main`, «Comprobar» prueba la web y, si pasa, «Desplegar» la sube a `/srv/apps/games`. La configuración de
+Al fusionar en `main`, «Check» prueba la web y, si pasa, «Deploy» la sube a `/srv/apps/games`. La configuración de
 nginx está en `deploy/`.
 
 ## Licencia

@@ -127,13 +127,13 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
 
   /**
    * La imagen completa.
-   * c: colores de la web { from, to, b1, b2 }; firma: SVG de la firma en oscuro; tag: pastilla junto a la firma (brand);
+   * c: colores de la web { from, to, b1, b2 }; signature: SVG de la firma en oscuro; tag: pastilla junto a la firma (brand);
    * title, sub, domain: textos; visual: SVG del elemento propio (de avatar, links, components o family).
-   * @param {{ c: { from: string, to: string, b1: string, b2: string }, firma: string, tag?: string, title: string, sub: string, domain: string, visual: string }} opts
+   * @param {{ c: { from: string, to: string, b1: string, b2: string }, signature: string, tag?: string, title: string, sub: string, domain: string, visual: string }} opts
    */
-  const card = ({ c, firma, tag, title, sub, domain, visual }) => {
+  const card = ({ c, signature, tag, title, sub, domain, visual }) => {
     const f8 = font(800), f4 = font(400);
-    const fs = svgSize(firma), fw = fs.w * 1.4, fh = fs.h * 1.4;
+    const fs = svgSize(signature), fw = fs.w * 1.4, fh = fs.h * 1.4;
     let tagSvg = '';
     if (tag) { const p0 = pill(tag, 22, [3, 14, 4, 14], 0, 0, 'none', INK); const p = pill(tag, 22, [3, 14, 4, 14], 72 + fw + 14, 64 + (fh - p0.h) / 2, 'url(#g)', INK); tagSvg = p.svg; }
     // Titular y subtítulo, centrados en vertical alrededor de y = 330
@@ -147,7 +147,7 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs>${grad('g', c)}${glow('h1', 0, 0, 0.75, 0.95, c.b1, 0.5)}${glow('h2', 1, 1, 0.65, 0.85, c.b2, 0.42)}${shadow('glass', 24, 48, '#000000', 0.35)}</defs>
 <rect width="${W}" height="${H}" fill="${INK}"/><rect width="${W}" height="${H}" fill="url(#h1)"/><rect width="${W}" height="${H}" fill="url(#h2)"/>
-<image href="${svgUri(firma)}" x="72" y="64" width="${r2(fw)}" height="${r2(fh)}"/>${tagSvg}
+<image href="${svgUri(signature)}" x="72" y="64" width="${r2(fw)}" height="${r2(fh)}"/>${tagSvg}
 ${t.svg}${s.svg}${d.svg}
 <g transform="translate(708 72)">${visual}</g>
 </svg>`;
