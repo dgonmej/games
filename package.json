@@ -9,7 +9,7 @@
     "dev": "astro dev --port 4327",
     "build": "astro build",
     "preview": "astro preview --port 4327",
-    "comprobar-lock": "scripts/check-lock.sh",
+    "check-lock": "scripts/check-lock.sh",
     "test:e2e": "playwright test",
     "check": "astro check"
   },

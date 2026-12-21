@@ -34,7 +34,7 @@ function board() {
 export async function ogPng(lang: Lang) {
   const svg = createCard(sora).card({
     c: CORAL,
-    firma: readFileSync(resolve('src/assets/og/firma.svg'), 'utf8'),
+    signature: readFileSync(resolve('src/assets/og/signature.svg'), 'utf8'),
     title: ui[lang].ogTitle,
     sub: ui[lang].ogSub,
     domain: new URL(site.url).host,
