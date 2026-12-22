@@ -1,11 +1,11 @@
 /*
- * El jugador, común a los juegos con puntuación: su nombre, guardado solo en el navegador (está en la página
- * legal de dgonmej.com), y el botón para borrar todo lo que guardan los juegos. El HTML está en GamePage.astro.
+ * The player, shared by the games with scores: their name, stored only in the browser (listed on the dgonmej.com
+ * legal page), and the button to delete everything the games store. The HTML is in GamePage.astro.
  */
 import type { CommonText } from './text.ts';
 
 const KEY = 'games-player';
-/** Lo que guardan BlockBreaker y Clasifica, los juegos con «Borrar mis datos». Los demás proyectos no lo ofrecen: sus claves no se tocan */
+/** What BlockBreaker and Clasifica store, the games with «Borrar mis datos». The other projects do not offer it: their keys are left alone */
 const ALL_KEYS = [KEY, 'games-blockbreaker', 'games-professions'];
 export const NAME_MAX = 24;
 
@@ -17,14 +17,14 @@ function read(key: string): Record<string, unknown> {
     const raw: unknown = JSON.parse(localStorage.getItem(key) ?? '{}');
     return raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   } catch {
-    // Sin almacenamiento o con datos rotos: se empieza de cero
+    // No storage or broken data: start from scratch
     return {};
   }
 }
 
 const clean = (name: unknown) => (typeof name === 'string' ? name.trim().slice(0, NAME_MAX) : '');
 
-/** El nombre del jugador. El de antes de haber perfil común estaba en BlockBreaker: se pasa aquí la primera vez */
+/** The player's name. The one from before the shared profile was in BlockBreaker: it is moved here the first time */
 export function loadName() {
   const player = read(KEY);
   if ('name' in player) return clean(player.name);
@@ -37,7 +37,7 @@ function saveName(name: string) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ name }));
   } catch {
-    // Navegación privada o sin espacio: se puede jugar igual
+    // Private browsing or out of space: the game can be played anyway
   }
 }
 
@@ -46,19 +46,19 @@ export function forgetAll() {
     try {
       localStorage.removeItem(key);
     } catch {
-      // Sin almacenamiento no hay nada que borrar
+      // Without storage there is nothing to delete
     }
   }
 }
 
 interface Options {
-  /** Al cambiar el nombre: para ponérselo a la última puntuación */
+  /** When the name changes: to put it on the latest score */
   onName(name: string): void;
-  /** Después de borrar los datos: el juego vuelve a empezar de cero */
+  /** After deleting the data: the game starts again from scratch */
   onForget(): void;
 }
 
-/** El campo del nombre y el botón de borrar los datos */
+/** The name field and the button to delete the data */
 export function mountPlayer(root: HTMLElement, t: CommonText, { onName, onForget }: Options) {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
   const field = $<UiField>('player-name');

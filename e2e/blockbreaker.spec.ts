@@ -1,6 +1,6 @@
 /*
- * BlockBreaker en el navegador: con teclado, con toques y arrastrando. El azar va fijo y solo salen cuadrados, así
- * que tres seguidos completan dos filas del tablero de 6 × 6: 12 casillas × 10 puntos × 2 líneas.
+ * BlockBreaker in the browser: with the keyboard, with taps and by dragging. Randomness is fixed and only squares come up, so
+ * three in a row complete two rows of the 6 × 6 board: 12 cells × 10 points × 2 lines.
  */
 import { expect, test, type Page } from '@playwright/test';
 
@@ -17,14 +17,14 @@ async function start(page: Page, path = '/blockbreaker/jugar/', level = 'Difíci
 const score = (page: Page) => page.locator('[data-score]');
 const blocks = (page: Page) => page.locator('[data-board] .block:not(.leaving)');
 
-/** El centro de una casilla del tablero de 6 × 6 */
+/** The center of a cell on the 6 × 6 board */
 async function cell(page: Page, x: number, y: number) {
   const box = (await page.locator('[data-board]').boundingBox())!;
   const step = box.width / 6;
   return { x: box.x + (x + 0.5) * step, y: box.y + (y + 0.5) * step, step };
 }
 
-test('no se puede empezar hasta que el juego está listo', async ({ page }) => {
+test('the game cannot start until it is ready', async ({ page }) => {
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route(/BlockBreakerPage.*\.js/, async (route) => {
@@ -40,7 +40,7 @@ test('no se puede empezar hasta que el juego está listo', async ({ page }) => {
   await expect(page.locator('[data-board]')).toBeVisible();
 });
 
-test('una partida con el teclado', async ({ page }) => {
+test('a game with the keyboard', async ({ page }) => {
   await start(page);
   for (const [key, column] of [['1', 0], ['2', 2], ['3', 4]] as const) {
     await page.keyboard.press(key);
@@ -55,7 +55,7 @@ test('una partida con el teclado', async ({ page }) => {
   await expect(blocks(page)).toHaveCount(0);
   await expect(page.locator('[data-board]')).toBeFocused();
 
-  // Donde no cabe, no se suelta
+  // Where it does not fit, it is not dropped
   await page.keyboard.press('1');
   await page.keyboard.press('Enter');
   await page.keyboard.press('2');
@@ -70,7 +70,7 @@ test('una partida con el teclado', async ({ page }) => {
   await expect(page.locator('[data-result]')).toHaveText('240 puntos');
 });
 
-test('una partida arrastrando con el ratón', async ({ page }) => {
+test('a game dragging with the mouse', async ({ page }) => {
   await start(page);
   for (const [slot, column] of [[0, 0], [1, 2], [2, 4]]) {
     await page.locator('[data-slot]').nth(slot).hover();
@@ -82,7 +82,7 @@ test('una partida arrastrando con el ratón', async ({ page }) => {
   }
   await expect(score(page)).toHaveText(TWO_ROWS);
 
-  // Soltar lejos del tablero no coloca nada
+  // Dropping far from the board places nothing
   await page.locator('[data-slot]').first().hover();
   await page.mouse.down();
   await page.mouse.move(5, 5, { steps: 5 });
@@ -91,10 +91,10 @@ test('una partida arrastrando con el ratón', async ({ page }) => {
   await expect(page.locator('.floating')).toHaveCount(0);
 });
 
-test.describe('en el móvil', () => {
+test.describe('on mobile', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true });
 
-  test('tocando la figura y la casilla', async ({ page }) => {
+  test('tapping the piece and the cell', async ({ page }) => {
     await start(page, '/en/blockbreaker/play/', 'Hard', 'Start');
     for (const [slot, column] of [[0, 0], [1, 2], [2, 4]]) {
       await page.locator('[data-slot]').nth(slot).tap();
@@ -104,11 +104,11 @@ test.describe('en el móvil', () => {
     await expect(score(page)).toHaveText(TWO_ROWS);
   });
 
-  test('arrastrando con el dedo', async ({ page }) => {
+  test('dragging with a finger', async ({ page }) => {
     await start(page);
     for (const [slot, column] of [[0, 0], [1, 2], [2, 4]]) {
       const to = await cell(page, column, 2);
-      // La figura va por encima del dedo: para dejarla en las filas 3 y 4, el dedo queda más abajo
+      // The piece sits above the finger: to drop it on rows 3 and 4, the finger is lower down
       await page.locator('[data-slot]').nth(slot).evaluate((el, at) => {
         const box = el.getBoundingClientRect();
         el.setPointerCapture = () => {};
@@ -124,7 +124,7 @@ test.describe('en el móvil', () => {
   });
 });
 
-test('el tablero y las figuras caben en la pantalla sin desplazarse', async ({ page }) => {
+test('the board and the pieces fit on the screen without scrolling', async ({ page }) => {
   await start(page);
   for (const [width, height] of [[320, 568], [375, 667], [390, 844], [667, 375], [844, 390], [768, 1024], [1024, 768], [1280, 720], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
@@ -137,7 +137,7 @@ test('el tablero y las figuras caben en la pantalla sin desplazarse', async ({ p
   }
 });
 
-test('la pausa para el reloj, esconde el tablero y salta al cambiar de pestaña', async ({ page }) => {
+test('pause stops the clock, hides the board and kicks in when switching tabs', async ({ page }) => {
   await page.clock.install();
   await start(page);
   await page.keyboard.press('1');
@@ -158,7 +158,7 @@ test('la pausa para el reloj, esconde el tablero y salta al cambiar de pestaña'
   await expect(page.locator('[data-time]')).not.toHaveText(time!);
 });
 
-test('al acabar el tiempo se guarda la puntuación, con nombre, y sigue ahí al volver', async ({ page }) => {
+test('when time runs out the score is saved, with a name, and is still there on return', async ({ page }) => {
   await page.clock.install();
   await start(page);
   for (const [slot, column] of [[0, 0], [1, 2], [2, 4]]) {
@@ -173,14 +173,14 @@ test('al acabar el tiempo se guarda la puntuación, con nombre, y sigue ahí al 
   await expect(page.locator('[data-scores] li')).toHaveText(['Ada240']);
 
   await page.reload();
-  await expect(page.locator('[data-scores] li')).toHaveCount(0); // el nivel fácil, sin partidas
+  await expect(page.locator('[data-scores] li')).toHaveCount(0); // the easy level, with no games
   await page.locator('[data-level]').getByText('Difícil').click();
   await expect(page.locator('[data-scores] li')).toHaveText(['Ada240']);
 });
 
-test('si ninguna figura cabe, se cambian y se pierden cinco segundos', async ({ page }) => {
+test('if no piece fits, they are swapped and five seconds are lost', async ({ page }) => {
   await start(page);
-  // Con estos cuatro cuadrados no hay sitio para un quinto, pero sí para la barra, que sale en el reparto nuevo
+  // With these four squares there is no room for a fifth, but there is for the bar, which comes up in the new deal
   for (const [i, [x, y]] of [[1, 1], [4, 1], [1, 4], [4, 4]].entries()) {
     await page.locator('[data-slot]').nth(i % 3).click();
     const to = await cell(page, x, y);
@@ -192,7 +192,7 @@ test('si ninguna figura cabe, se cambian y se pierden cinco segundos', async ({ 
   expect(Number((await page.locator('[data-time]').textContent())!.split(':')[1])).toBeLessThanOrEqual(55);
 });
 
-test('la partida a medias sigue donde se dejó tras recargar', async ({ page }) => {
+test('the unfinished game resumes where it was left after reloading', async ({ page }) => {
   await start(page);
   for (const [slot, column] of [[0, 0], [1, 2]]) {
     await page.locator('[data-slot]').nth(slot).click();
@@ -212,7 +212,7 @@ test('la partida a medias sigue donde se dejó tras recargar', async ({ page }) 
   const to = await cell(page, 4, 0);
   await page.mouse.click(to.x, to.y);
   await expect(score(page)).toHaveText(TWO_ROWS);
-  // Terminarla la quita: ya no se ofrece al volver
+  // Finishing it removes it: it is no longer offered on return
   await page.keyboard.press('p');
   await page.getByRole('button', { name: 'Terminar la partida' }).click();
   await page.reload();
@@ -220,7 +220,7 @@ test('la partida a medias sigue donde se dejó tras recargar', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Empezar', exact: true })).toBeVisible();
 });
 
-test('el nombre es el mismo en los dos juegos, y «Borrar mis datos» lo quita todo', async ({ page }) => {
+test('the name is the same in both games, and «Borrar mis datos» removes everything', async ({ page }) => {
   await start(page);
   await page.locator('[data-slot]').nth(0).click();
   const to = await cell(page, 0, 0);
@@ -241,7 +241,7 @@ test('el nombre es el mismo en los dos juegos, y «Borrar mis datos» lo quita t
   await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('');
 });
 
-test('el nombre de antes del perfil común no se pierde', async ({ page }) => {
+test('the name from before the shared profile is not lost', async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('games-player')) localStorage.setItem('games-blockbreaker', JSON.stringify({ name: 'Ana', scores: { easy: [{ name: 'Ana', points: 120 }] } }));
   });
@@ -252,7 +252,7 @@ test('el nombre de antes del perfil común no se pierde', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Tu nombre' })).toHaveValue('Ana');
 });
 
-/** Elige el tablero como lo haría el desplegable: cambia el valor y avisa */
+/** Picks the board as the dropdown would: changes the value and dispatches the event */
 async function boardSize(page: Page, width: number, height: number) {
   await page.evaluate(([w, h]) => {
     for (const [name, value] of [['width', w], ['height', h]] as const) {
@@ -263,7 +263,7 @@ async function boardSize(page: Page, width: number, height: number) {
   }, [width, height]);
 }
 
-test('el tablero puede ser rectangular, y sus récords van aparte', async ({ page }) => {
+test('the board can be rectangular, and its records are kept separately', async ({ page }) => {
   await page.addInitScript(() => (Math.random = () => 0));
   await page.goto('/blockbreaker/jugar/');
   await page.locator('[data-level]').getByText('Difícil').click();
@@ -273,7 +273,7 @@ test('el tablero puede ser rectangular, y sus récords van aparte', async ({ pag
   await expect(page.locator('[data-board] .cell')).toHaveCount(40);
   const box = (await page.locator('[data-board]').boundingBox())!;
   expect(box.width / box.height).toBeCloseTo(8 / 5, 1);
-  // Cuatro cuadrados llenan dos filas de ocho: 16 casillas × 10 puntos × 2 líneas
+  // Four squares fill two rows of eight: 16 cells × 10 points × 2 lines
   const step = box.width / 8;
   for (const [slot, column] of [[0, 0], [1, 2], [2, 4], [0, 6]]) {
     await page.locator('[data-slot]').nth(slot).click();
@@ -289,7 +289,7 @@ test('el tablero puede ser rectangular, y sus récords van aparte', async ({ pag
   await expect(page.locator('[data-level-info]')).toHaveText('Tablero de 8 × 8 y 2 minutos.');
 });
 
-test('dos jugadas seguidas con línea son racha ×2: más puntos, otros colores y aviso; sin línea en 8 s se pierde', async ({ page }) => {
+test('two consecutive moves with a line are a ×2 streak: more points, other colors and a notice; no line in 8 s loses it', async ({ page }) => {
   await page.clock.install();
   await start(page);
   const rows = async (y: number) => {
@@ -303,7 +303,7 @@ test('dos jugadas seguidas con línea son racha ×2: más puntos, otros colores 
   await expect(score(page)).toHaveText(TWO_ROWS);
   await expect(page.locator('main')).not.toHaveAttribute('data-streak');
   await rows(2);
-  // La segunda vale el doble: 240 + 480
+  // The second is worth double: 240 + 480
   await expect(score(page)).toHaveText('720');
   await expect(page.locator('main')).toHaveAttribute('data-streak', '2');
   await expect(page.locator('[data-streak-banner]')).toHaveText('¡Racha ×2!');

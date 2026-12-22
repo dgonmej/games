@@ -1,7 +1,7 @@
 /*
- * Los ocho proyectos, del más antiguo al más reciente. La fecha es la de la última subida al repo original.
- * Al rehacer uno: `status: 'done'`, `path` con la ruta de la versión nueva y `compare` con las capturas de «Antes y ahora»;
- * su pieza de la portada se rellena sola.
+ * The eight projects, from oldest to newest. The date is that of the last push to the original repo.
+ * When remaking one: `status: 'done'`, `path` with the new version's path and `compare` with the «Antes y ahora» screenshots;
+ * its home page piece fills in by itself.
  */
 import type { ImageMetadata } from 'astro';
 import bestfilm from '../assets/originals/bestfilm.jpg';
@@ -40,7 +40,7 @@ import { homePath, type Alternates, type Lang } from './i18n.ts';
 
 interface Text {
   name: string;
-  /** Una frase, para la portada y los buscadores */
+  /** One sentence, for the home page and search engines */
   summary: string;
   was: string;
   keeps: string[];
@@ -49,20 +49,20 @@ interface Text {
 
 export interface Project {
   id: string;
-  /** Repo original en github.com/dgonmej; también es su ruta en dgonmej.github.io */
+  /** Original repo at github.com/dgonmej; it is also its path on dgonmej.github.io */
   repo: string;
-  /** Año y mes: AAAA-MM */
+  /** Year and month: YYYY-MM */
   date: string;
   tech: string[];
   image: ImageMetadata;
   status: 'pending' | 'done';
-  /** Ruta de la versión nueva en cada idioma, cuando exista */
+  /** Path of the new version in each language, once it exists */
   path?: Alternates;
-  /** Las dos versiones en el mismo momento, con capturas de 1280 × 800, y el año de la nueva */
+  /** Both versions at the same moment, with 1280 × 800 screenshots, and the new one's year */
   compare?: { before: ImageMetadata; after: Record<Lang, ImageMetadata>; year: string };
-  /** Se juega (si no, se abre) */
+  /** It is played (otherwise, opened) */
   game?: boolean;
-  /** El original está publicado, pero ya no funciona */
+  /** The original is published, but no longer works */
   broken?: boolean;
   es: Text;
   en: Text;
@@ -268,15 +268,15 @@ export const projects: Project[] = [
 
 export const doneCount = projects.filter((p) => p.status === 'done').length;
 
-/** La ficha de un proyecto en cada idioma */
+/** A project's page in each language */
 export const projectPaths = (p: Project): Alternates => ({ es: `${homePath.es}${p.id}/`, en: `${homePath.en}${p.id}/` });
 
 export const originalUrl = (p: Project) => `https://dgonmej.github.io/${p.repo}/`;
 export const codeUrl = (p: Project) => `https://github.com/dgonmej/${p.repo}`;
 
-/** «febrero de 2018» o «February 2018» */
+/** «febrero de 2018» or «February 2018» */
 export const formatDate = (p: Project, lang: Lang) =>
   new Intl.DateTimeFormat(lang === 'es' ? 'es-ES' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${p.date}-01T00:00:00Z`));
 
-/** Las tecnologías, con las que tienen nombre traducible en su idioma */
+/** The technologies, with those that have a translatable name in its language */
 export const techIn = (p: Project, lang: Lang) => p.tech.map((t) => (lang === 'en' && t === 'Audio y vídeo HTML5' ? 'HTML5 audio and video' : t));

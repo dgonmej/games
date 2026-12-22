@@ -1,4 +1,4 @@
-/* Los datos del original (ciudad, país, tipo de movilidad y ciclo) y cómo se filtran. Están en data.json. */
+/* The original's data (city, country, mobility type and course) and how they are filtered. They are in data.json. */
 import type { Lang } from '../../lib/i18n.ts';
 import data from './data.json' with { type: 'json' };
 import { FRAME, project, type Point } from './projection.ts';
@@ -19,7 +19,7 @@ export interface City extends Point {
   stays: Stay[];
 }
 
-/** Vacío es «todos» */
+/** Empty means «all» */
 export interface Filters {
   kind: string;
   course: string;
@@ -39,21 +39,21 @@ export const cities: City[] = data.cities.map(({ id, country, es, en, lat, lon, 
   }),
 }));
 
-/** El centro, en Santa Cruz de Tenerife: de ahí sale todo el mundo */
+/** The starting point, in Santa Cruz de Tenerife: everyone sets off from there */
 export const HOME = project(28.4636, -16.2518);
 
 export const NONE: Filters = { kind: '', course: '', country: '' };
 
 const fits = (stay: Stay, f: Filters) => (!f.kind || stay.kind === f.kind) && (!f.course || stay.course === f.course);
 
-/** Las ciudades que cumplen, cada una solo con las estancias que cumplen */
+/** The matching cities, each with only its matching stays */
 export const search = (f: Filters): City[] =>
   cities
     .filter((c) => !f.country || c.country === f.country)
     .map((c) => ({ ...c, stays: c.stays.filter((s) => fits(s, f)) }))
     .filter((c) => c.stays.length);
 
-/** Lo que se puede elegir en cada filtro según los otros dos: así nunca sale una búsqueda vacía */
+/** What can be picked in each filter given the other two: that way a search never comes up empty */
 export function choices(f: Filters) {
   const of = (key: keyof Filters) => search({ ...f, [key]: '' });
   return {
@@ -63,7 +63,7 @@ export function choices(f: Filters) {
   };
 }
 
-// ---------- El mapa
+// ---------- The map
 
 export interface View {
   scale: number;
@@ -71,9 +71,9 @@ export interface View {
   y: number;
 }
 
-const MIN_WIDTH = 420; // km: más cerca, los contornos se ven toscos
+const MIN_WIDTH = 420; // km: any closer and the outlines look rough
 
-/** El encuadre que enseña todos esos puntos. Sin puntos, el mapa entero */
+/** The view that shows all those points. Without points, the whole map */
 export function frame(points: Point[]): View {
   if (!points.length) return { scale: 1, x: 0, y: 0 };
   const xs = points.map((p) => p.x);
@@ -85,12 +85,12 @@ export function frame(points: Point[]): View {
   return { scale: FRAME.width / width, x: clamp((left + right - width) / 2, FRAME.width - width), y: clamp((top + bottom - height) / 2, FRAME.height - height) };
 }
 
-/** Dónde cae un punto en ese encuadre, de 0 a 1 */
+/** Where a point falls in that view, from 0 to 1 */
 export const locate = (p: Point, v: View): Point => ({ x: ((p.x - v.x) * v.scale) / FRAME.width, y: ((p.y - v.y) * v.scale) / FRAME.height });
 
 export const middle = (points: Point[]): Point => ({ x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length });
 
-/** Junta las ciudades que se pisarían en el mapa (las de Malta están a tres kilómetros) */
+/** Groups the cities that would overlap on the map (Malta's are three kilometers apart) */
 export function cluster(list: City[], v: View, gap = 0.06): City[][] {
   const groups: City[][] = [];
   for (const city of list) {
@@ -105,7 +105,7 @@ export function cluster(list: City[], v: View, gap = 0.06): City[][] {
   return groups;
 }
 
-/** El viaje desde Tenerife, en curva */
+/** The trip from Tenerife, as a curve */
 export function route(to: Point): string {
   const [dx, dy] = [to.x - HOME.x, to.y - HOME.y];
   const n = (v: number) => Math.round(v);

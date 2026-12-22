@@ -1,22 +1,22 @@
 /*
- * Arrastrar con el dedo, el lápiz o el ratón (Pointer Events). Lo que se arrastra es una copia que flota sobre la
- * página; con el dedo va por encima de él, para que no la tape. Un toque sin mover no es arrastrar: llega como clic.
+ * Dragging with a finger, pen or mouse (Pointer Events). What is dragged is a copy floating over the
+ * page; with a finger it sits above it, so the finger does not cover it. A tap without moving is not a drag: it arrives as a click.
  */
 export interface DragOptions {
-  /** La copia que flota, ya con su tamaño; null para no empezar */
+  /** The floating copy, already sized; null to not start */
   create: () => HTMLElement | null;
-  /** La copia se ha movido: su caja en la pantalla */
+  /** The copy has moved: its box on the screen */
   move: (box: DOMRect) => void;
-  /** Se ha soltado: true si ha caído en un sitio válido; si no, la copia vuelve a su origen */
+  /** It has been dropped: true if it landed on a valid spot; otherwise the copy returns to its origin */
   drop: (box: DOMRect) => boolean;
-  /** Se acabó, se haya soltado o cancelado */
+  /** It is over, whether dropped or cancelled */
   end: () => void;
 }
 
 const THRESHOLD = 6;
 const LIFT = 56;
 
-/** Devuelve una función que cancela el arrastre en marcha */
+/** Returns a function that cancels the ongoing drag */
 export function draggable(source: HTMLElement, { create, move, drop, end }: DragOptions) {
   let pointer: number | null = null;
   let origin = { x: 0, y: 0 };
@@ -26,7 +26,7 @@ export function draggable(source: HTMLElement, { create, move, drop, end }: Drag
 
   function position(e: PointerEvent) {
     const x = e.clientX - size.width / 2;
-    // Con el dedo, la copia va encima; cerca del borde inferior baja hasta él, para llegar a la última fila
+    // With a finger, the copy goes above it; near the bottom edge it moves down to it, to reach the last row
     const lift = e.pointerType === 'mouse' ? -size.height / 2 : LIFT * Math.min(1, Math.max(0, (innerHeight - e.clientY) / 80));
     const y = e.clientY - size.height - lift;
     copy!.style.transform = `translate(${x}px, ${y}px)`;
@@ -80,7 +80,7 @@ export function draggable(source: HTMLElement, { create, move, drop, end }: Drag
   source.addEventListener('pointercancel', (e) => e.pointerId === pointer && cancel());
   source.addEventListener('lostpointercapture', (e) => e.pointerId === pointer && cancel());
 
-  // El clic que el navegador manda al soltar el ratón sobre el origen no es una pulsación
+  // The click the browser sends when the mouse is released over the origin is not a press
   source.addEventListener('click', (e) => {
     if (!suppressClick) return;
     suppressClick = false;

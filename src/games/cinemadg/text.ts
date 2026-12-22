@@ -1,4 +1,4 @@
-/* Los textos de DG Cines, en los dos idiomas */
+/* DG Cines's texts, in both languages */
 import type { Lang } from '../../lib/i18n.ts';
 
 const es = {
@@ -17,7 +17,7 @@ const es = {
   keys: 'Muévete con las flechas y elige con la barra espaciadora.',
   screen: 'Pantalla',
   seat: (row: number, number: number) => `Fila ${row}, butaca ${number}`,
-  /** Las butacas elegidas de una fila; `list` ya viene unida: «5 y 6» */
+  /** The chosen seats in a row; `list` comes already joined: «5 y 6» */
   rowSeats: (row: number, list: string) => `Fila ${row}, butacas ${list}`,
   takenSeat: 'ocupada',
   mineSeat: 'ya es tuya',

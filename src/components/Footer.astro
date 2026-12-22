@@ -1,7 +1,7 @@
 ---
 /*
- * Pie de la página, el mismo que whoami, links y ui: versión, autoría y año, más el botón de volver
- * arriba que aparece al bajar por la página.
+ * Page footer, the same as in whoami, links and ui: version, authorship and year, plus the back-to-top
+ * button that appears when scrolling down the page.
  */
 import Icon from './Icon.astro';
 import pkg from '../../package.json';
@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
   <p class="copy">© {year}<a href={legalUrl[lang]}>{t.legal}</a></p>
 </footer>
 
-<!-- Volver arriba: aparece al bajar por la página -->
+<!-- Back to top: appears when scrolling down the page -->
 <div class="to-top" id="to-top" hidden>
   <dgonmej-ui-button variant="glass" icon label={t.toTop}>
     <Icon name="arrow-up" />
@@ -51,7 +51,7 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     gap: var(--ui-space-2) var(--ui-space-6);
     margin-top: var(--ui-space-8);
-    /* Margen inferior: el botón de volver arriba (44px) no tapa el texto al final de la página */
+    /* Bottom margin: the back-to-top button (44px) does not cover the text at the end of the page */
     padding-block: var(--ui-space-6) calc(44px + var(--ui-space-8) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--ui-color-separator);
     color: var(--ui-color-text-muted);
@@ -96,7 +96,7 @@ const year = new Date().getFullYear();
     color: var(--ui-color-primary-text);
   }
 
-  /* Corazón relleno con el acento */
+  /* Heart filled with the accent */
   .heart {
     display: inline-flex;
     color: var(--ui-color-primary-text);

@@ -1,4 +1,4 @@
-/* Marvel API: los datos, la búsqueda y las páginas, y la votación */
+/* Marvel API: the data, the search and the pages, and voting */
 import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { COLUMNS } from '../src/games/voting/charts.ts';
@@ -16,16 +16,16 @@ async function vote(page: Page, name: string) {
   await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-test('cada personaje tiene su foto, su origen y un nombre que no se repite', () => {
+test('each character has its photo, its origin and a name that is not repeated', () => {
   expect(new Set(ids).size).toBe(data.length);
   expect(new Set(data.map((h) => h.name)).size).toBe(data.length);
   expect(data.filter((h) => !existsSync(`public/heroes/${h.id}.webp`))).toEqual([]);
   expect(data.every((h) => h.from.length > 0 && h.stats.length === 6 && h.stats.every((n) => n >= 0 && n <= 100))).toBe(true);
-  // Los que venían con la editorial mal
+  // Those that came with the wrong publisher
   expect(['Thor', 'Deadpool', 'Superman', 'Nightwing'].map((name) => data.find((h) => h.name === name)!.from)).toEqual(['Marvel', 'Marvel', 'DC', 'DC']);
 });
 
-test('con más de diez votados, los últimos se suman en «El resto»', () => {
+test('with more than ten voted, the last ones are added up into «El resto»', () => {
   const votes = ids.slice(0, 12).flatMap((id, i) => Array<string>(i < 2 ? 3 : 1).fill(id));
   const shown = top(count(votes, ids), COLUMNS);
   expect(shown).toHaveLength(10);
@@ -34,7 +34,7 @@ test('con más de diez votados, los últimos se suman en «El resto»', () => {
   expect(top(count(votes.slice(0, 7), ids), COLUMNS).some((r) => r.id === REST)).toBe(false);
 });
 
-test('se cambia de grupo, se busca y se pasa de página, sin pedir nada fuera de la web', async ({ page, baseURL }) => {
+test('changing group, searching and paging, without requesting anything outside the site', async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (r) => !r.url().startsWith(baseURL!) && !r.url().startsWith('data:') && outside.push(r.url()));
   await page.goto(PAGE);
@@ -42,13 +42,13 @@ test('se cambia de grupo, se busca y se pasa de página, sin pedir nada fuera de
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await expect(page.locator('[data-page]')).toHaveText('Página 2 de 16');
   await expect(page.getByRole('heading', { name: 'Elige personaje' })).toBeFocused();
-  // Sin guion, y por su identidad
+  // Without a hyphen, and by their identity
   const search = page.getByRole('searchbox', { name: 'Buscar' });
   await search.fill('spiderman');
   await expect(page.locator(`[data-card="${idOf('Spider-Man')}"]`)).toBeVisible();
   await search.fill('tony stark');
   await expect(page.locator(`[data-card="${idOf('Iron Man')}"]`)).toBeVisible();
-  // Quien no es de Marvel se encuentra con un clic
+  // Whoever is not from Marvel is found with one click
   await search.fill('batman');
   await expect(page.locator('[data-nobody-text]')).toHaveText('Nadie responde a «batman» por aquí.');
   await page.getByRole('button', { name: 'Buscar en otros héroes' }).click();
@@ -59,7 +59,7 @@ test('se cambia de grupo, se busca y se pasa de página, sin pedir nada fuera de
   expect(outside).toEqual([]);
 });
 
-test('se vota con el teclado a los dos grupos y los votos siguen ahí al volver', async ({ page }) => {
+test('voting for both groups with the keyboard, and the votes are still there on return', async ({ page }) => {
   await page.goto(PAGE);
   await page.locator(`[data-card="${idOf('Hulk')}"]`).focus();
   await page.keyboard.press('Enter');
@@ -77,10 +77,10 @@ test('se vota con el teclado a los dos grupos y los votos siguen ahí al volver'
   await expect(page.locator('[data-svg] .bar')).toHaveCount(2);
 });
 
-test.describe('en el móvil', () => {
+test.describe('on mobile', () => {
   test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
-  test('se vota tocando, y la ficha y los resultados caben', async ({ page }) => {
+  test('voting by tapping, and the details and the results fit', async ({ page }) => {
     await page.goto('/en/marvelapi/vote/');
     await page.locator(`[data-card="${idOf('Thor')}"]`).tap();
     await page.getByRole('button', { name: 'Vote', exact: true }).tap();

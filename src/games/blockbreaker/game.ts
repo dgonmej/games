@@ -1,6 +1,6 @@
 /*
- * BlockBreaker en la página: une las reglas (rules.ts) con el tablero, el arrastre, el teclado, el reloj y el sonido.
- * El HTML está en components/BlockBreakerPage.astro.
+ * BlockBreaker on the page: ties the rules (rules.ts) to the board, dragging, the keyboard, the clock and the sound.
+ * The HTML is in components/BlockBreakerPage.astro.
  */
 import type { Lang } from '../../lib/i18n.ts';
 import { draggable } from '../drag.ts';
@@ -34,7 +34,7 @@ export function mountBlockBreaker(root: HTMLElement) {
   sounds.muted = saved.muted;
 
   let level: Level = 'easy';
-  /** El tablero elegido: empieza con el del nivel */
+  /** The chosen board: it starts as the level's */
   let width = LEVELS[level].size;
   let height = LEVELS[level].size;
   let board: Board = createBoard(width, height);
@@ -42,19 +42,19 @@ export function mountBlockBreaker(root: HTMLElement) {
   let score = 0;
   let playing = false;
   let paused = false;
-  /** Milisegundos que quedaban en la última medida, y cuándo fue */
+  /** Milliseconds left at the last reading, and when it was */
   let left = 0;
   let since = 0;
   let clock = 0;
   let lastSecond = 0;
-  /** Hueco de la figura elegida y dónde se colocaría */
+  /** Slot of the chosen piece and where it would be placed */
   let selected: number | null = null;
   let ghost: Point | null = null;
   let entry: Score | null = null;
   let cells: HTMLElement[] = [];
-  /** Milisegundos jugados sin contar las pausas: miden el tiempo entre líneas de la racha */
+  /** Milliseconds played not counting pauses: they measure the time between lines in a streak */
   let playedBase = 0;
-  /** Jugadas de la racha y cuándo fue la última (null si no hay racha en marcha) */
+  /** Moves in the streak and when the last one was (null if there is no streak going) */
   let streakMoves = 0;
   let lastLineAt: number | null = null;
   let cancelDrags: (() => void)[] = [];
@@ -62,7 +62,7 @@ export function mountBlockBreaker(root: HTMLElement) {
   const active = () => playing && !paused;
   const announce = (message: string) => (live.textContent = message);
 
-  // ---------- Pintar
+  // ---------- Rendering
 
   function block(index: number) {
     const el = document.createElement('span');
@@ -153,7 +153,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     );
   }
 
-  /** La partida a medias, si la hay, y el botón de empezar */
+  /** The unfinished game, if there is one, and the start button */
   function paintSetup() {
     const game = saved.current;
     $('saved-game').hidden = !game;
@@ -168,7 +168,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     button.querySelector('dgonmej-ui-icon')!.setAttribute('name', saved.muted ? 'speaker-off' : 'speaker');
   }
 
-  // ---------- Reloj
+  // ---------- Clock
 
   const remaining = () => (active() ? left - (performance.now() - since) : left);
   const played = () => (active() ? playedBase + performance.now() - since : playedBase);
@@ -203,7 +203,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     clearInterval(clock);
   }
 
-  // ---------- Partida
+  // ---------- Game
 
   function start() {
     board = createBoard(width, height);
@@ -213,7 +213,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     play();
   }
 
-  /** Sigue la partida guardada, donde se dejó */
+  /** Resumes the saved game where it was left */
   function resumeSaved() {
     const game = saved.current;
     if (!game) return;
@@ -254,7 +254,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     sounds.start();
   }
 
-  /** Guarda la partida en marcha, para seguirla si se cierra la página */
+  /** Saves the game in progress, to resume it if the page is closed */
   function persist() {
     if (!playing) return;
     saved.current = { level, width: board.width, height: board.height, cells: board.cells, tray, score, left: Math.max(0, remaining()) } satisfies SavedGame;
@@ -329,7 +329,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     if (!reduced.matches) boardEl.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 200 });
   }
 
-  /** Suelta la figura elegida en ese sitio; false si no cabe */
+  /** Drops the chosen piece at that spot; false if it does not fit */
   function drop(p: Point) {
     const index = selected === null ? null : tray[selected];
     if (index === null || index === undefined || !active()) return false;
@@ -369,7 +369,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     return true;
   }
 
-  /** Figuras nuevas si se han gastado las tres o si ninguna de las que quedan cabe (esto cuesta tiempo) */
+  /** New pieces if all three have been used or none of the remaining ones fits (this costs time) */
   function refill() {
     const rest = tray.filter((i) => i !== null);
     if (rest.some((i) => fits(board, SHAPES[i]))) return paintTray();
@@ -391,7 +391,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     tick();
   }
 
-  /** La línea se deshace desde donde ha caído la figura */
+  /** The line clears outward from where the piece landed */
   function clearLines(before: Board, index: number, placed: number[], cleared: number[]) {
     const xy = (i: number) => pointOf(board, i);
     const center = placed.map(xy).reduce((a, c) => ({ x: a.x + c.x / placed.length, y: a.y + c.y / placed.length }), { x: 0, y: 0 });
@@ -406,16 +406,16 @@ export function mountBlockBreaker(root: HTMLElement) {
     }
   }
 
-  /** Los puntos de la jugada y, en racha, lo que multiplica */
+  /** The move's points and, in a streak, the multiplier */
   function showGain(points: number, times: number) {
     const el = $('gain');
     el.textContent = `+${number.format(points)}${times > 1 ? ` ×${times}` : ''}`;
     el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 1600, fill: 'forwards' });
   }
 
-  // ---------- Rachas
+  // ---------- Streaks
 
-  /** Colores, música y mensaje de la racha */
+  /** The streak's colors, music and message */
   function showStreak(times: number) {
     root.dataset.streak = String(times);
     sounds.groove(times);
@@ -423,7 +423,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     announce(t.streak(times));
   }
 
-  /** Se acaba la racha: por tiempo (con aviso) o porque termina la partida */
+  /** The streak ends: on time (with a notice) or because the game ends */
   function endStreak(lost: boolean) {
     const had = streakTimes(streakMoves) > 1;
     streakMoves = 0;
@@ -437,7 +437,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     }
   }
 
-  /** La barra que se vacía: lo que queda para seguir la racha */
+  /** The draining bar: the time left to keep the streak going */
   function paintStreakClock() {
     if (lastLineAt === null || !playing) return;
     const rest = 1 - (played() - lastLineAt) / (STREAK_SECONDS * 1000);
@@ -447,7 +447,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     bar.style.setProperty('--rest', rest.toFixed(3));
   }
 
-  /** El mensaje grande sobre el tablero: se queda un momento y se va */
+  /** The big message over the board: it stays for a moment and goes away */
   function banner(text: string, mood: 'up' | 'down') {
     const el = $('streak-banner');
     el.textContent = text;
@@ -459,7 +459,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     el.animate(frames, { duration: mood === 'up' ? 1600 : 1300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' });
   }
 
-  // ---------- Dedo y ratón
+  // ---------- Finger and mouse
 
   function cellAt(e: PointerEvent | MouseEvent): Point {
     const box = boardEl.getBoundingClientRect();
@@ -486,7 +486,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     drop(placementAt(board, shapeOf(selected), cellAt(e)));
   });
 
-  /** El sitio del tablero sobre el que está la copia que se arrastra, con algo de margen fuera; null si está lejos */
+  /** The board spot under the dragged copy, with some margin outside; null if it is far away */
   function under(box: DOMRect, slot: number): Point | null {
     const b = boardEl.getBoundingClientRect();
     const step = b.width / board.width;
@@ -531,7 +531,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     );
   });
 
-  // ---------- Teclado
+  // ---------- Keyboard
 
   const ARROWS: Record<string, Point> = { ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 } };
 
@@ -542,7 +542,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     announce(t.ghost(ghost.y + 1, ghost.x + 1, ok, ok ? place(board, tray[selected!]!, ghost).lines : 0));
   }
 
-  /** Para empezar a mover con el teclado: el sitio válido más cercano al centro */
+  /** To start moving with the keyboard: the valid spot closest to the center */
   function firstPlace(): Point {
     const s = shapeOf(selected!);
     const middle = { x: Math.floor((board.width - s.width) / 2), y: Math.floor((board.height - s.height) / 2) };
@@ -580,7 +580,7 @@ export function mountBlockBreaker(root: HTMLElement) {
     }
   });
 
-  // ---------- Botones y opciones
+  // ---------- Buttons and options
 
   $('start').addEventListener('ui-click', start);
   $('continue').addEventListener('ui-click', resumeSaved);
@@ -597,14 +597,14 @@ export function mountBlockBreaker(root: HTMLElement) {
     paintSound();
   });
   document.addEventListener('visibilitychange', () => document.hidden && pause());
-  // Al cerrar o recargar sin pasar por la pausa (en el móvil, la pausa ya la guarda)
+  // On closing or reloading without going through pause (on mobile, pausing already saves it)
   addEventListener('pagehide', persist);
 
   levelEl.options = (Object.keys(LEVELS) as Level[]).map((value) => ({ value, label: t.levels[value] }));
   levelEl.value = level;
   levelEl.addEventListener('ui-change', () => {
     level = levelEl.value as Level;
-    // Cada nivel propone su tablero; luego se puede cambiar
+    // Each level suggests its board; it can be changed afterwards
     width = height = LEVELS[level].size;
     widthEl.value = heightEl.value = String(width);
     paintScores();
@@ -624,7 +624,7 @@ export function mountBlockBreaker(root: HTMLElement) {
 
   const player = mountPlayer(root, t, {
     onName(name) {
-      // La última puntuación es de quien acaba de jugar: se lleva el nombre nuevo
+      // The latest score belongs to whoever just played: it takes the new name
       if (!entry) return;
       entry.name = name;
       save(saved);

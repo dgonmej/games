@@ -1,5 +1,5 @@
 ---
-/* Ficha de un proyecto: qué era, qué se queda y qué cambia, con la captura y los enlaces al original. Si está rehecho, las dos versiones juntas. */
+/* A project's page: what it was, what stays and what changes, with the screenshot and the links to the original. If it has been remade, both versions side by side. */
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
@@ -10,7 +10,7 @@ import { homePath, site, ui, type Lang } from '../lib/i18n.ts';
 import { codeUrl, formatDate, originalUrl, projectPaths, projects, techIn } from '../lib/projects.ts';
 
 interface Props {
-  /** Posición en la lista de proyectos: es también su pieza */
+  /** Position in the project list: it is also its piece */
   index: number;
   lang: Lang;
 }
@@ -146,7 +146,7 @@ const base = import.meta.env.BASE_URL;
 </Base>
 
 <style>
-  /* Todo arranca en el borde izquierdo de la web; los textos y la captura suelta no pasan de 720 px */
+  /* Everything starts at the site's left edge; the texts and the standalone screenshot stay within 720 px */
   .project {
     padding-block: var(--ui-space-6) 0;
   }
@@ -211,7 +211,7 @@ const base = import.meta.env.BASE_URL;
     margin: 0;
   }
 
-  /* Las dos versiones, a todo el ancho para que se vean bien */
+  /* The two versions, full width so they are easy to see */
   .compare {
     margin-top: 0;
   }
@@ -295,7 +295,7 @@ const base = import.meta.env.BASE_URL;
     font-weight: 600;
   }
 
-  /* Las mismas columnas que las dos versiones: lo que se queda y lo que cambia, debajo de cada una */
+  /* The same columns as the two versions: what stays and what changes, under each one */
   .plan {
     display: grid;
     gap: 0 var(--ui-space-5);

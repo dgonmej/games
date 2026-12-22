@@ -1,6 +1,6 @@
 /*
- * Las reglas de Clasifica, sin nada de pantalla: los temas, los niveles y la partida. Cada tema tiene sus grupos
- * (en themes/), y en cada partida salen cuatro al azar con unas cuantas cosas de cada uno.
+ * Clasifica's rules, with nothing about the screen: the themes, the levels and the game. Each theme has its groups
+ * (in themes/), and each game picks four at random with a few items from each.
  */
 import type { Lang } from '../../lib/i18n.ts';
 import { THEMES } from './themes/index.ts';
@@ -8,7 +8,7 @@ import { THEMES } from './themes/index.ts';
 export type Names = Record<Lang, string>;
 
 export interface Item {
-  /** Único en su tema */
+  /** Unique within its theme */
   id: string;
   name: Names;
   art: string;
@@ -25,7 +25,7 @@ export interface Theme {
   id: string;
   name: Names;
   groups: Group[];
-  /** Si los nombres se ven siempre, también en difícil: cuando sin ellos no se podría saber qué es */
+  /** Whether the names are always shown, on hard too: when without them there would be no way to tell what it is */
   alwaysNames?: boolean;
 }
 
@@ -35,17 +35,17 @@ export const themeOf = (id: string) => THEMES.find((t) => t.id === id);
 
 export type Level = 'easy' | 'medium' | 'hard';
 
-/** Cosas de cada grupo, y si se ven sus nombres */
+/** Items per group, and whether their names are shown */
 export const LEVELS: Record<Level, { each: number; names: boolean }> = {
   easy: { each: 2, names: true },
   medium: { each: 3, names: true },
   hard: { each: 4, names: false },
 };
 
-/** Grupos de cada partida, y cosas a la vista */
+/** Groups per game, and items in view */
 export const GROUPS = 4;
 export const HAND = 4;
-/** Segundos que suma cada fallo */
+/** Seconds each mistake adds */
 export const PENALTY = 5;
 
 export const showNames = (theme: Theme, level: Level) => theme.alwaysNames === true || LEVELS[level].names;
@@ -64,13 +64,13 @@ function shuffle<T>(list: T[], random: () => number) {
 }
 
 export interface Round {
-  /** Los grupos de la partida, en el orden de las casillas */
+  /** The game's groups, in the order of the slots */
   groups: string[];
-  /** Las cosas de la partida, mezcladas: las mismas de cada grupo */
+  /** The game's items, shuffled: the same number from each group */
   deck: string[];
 }
 
-/** Cuatro grupos al azar del tema y, de cada uno, las cosas que pide el nivel */
+/** Four random groups from the theme and, from each, the items the level asks for */
 export function createRound(theme: Theme, level: Level, random = Math.random): Round {
   const groups = shuffle(theme.groups, random).slice(0, GROUPS);
   const deck = shuffle(groups.flatMap((g) => shuffle(g.items, random).slice(0, LEVELS[level].each).map((i) => i.id)), random);

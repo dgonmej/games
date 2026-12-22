@@ -1,10 +1,10 @@
 /*
- * Ordenar arrastrando del asa, con dedo o ratón: la fila se cambia de sitio en la propia lista, también entre categorías.
- * Con teclado se hace desde el menú de cada plato (Subir, Bajar y Editar).
+ * Reordering by dragging the handle, with a finger or mouse: the row moves within the list itself, across categories too.
+ * With the keyboard it is done from each dish's menu (Subir, Bajar and Editar).
  */
 type Drop = (row: HTMLElement, list: HTMLElement, next: HTMLElement | null) => void;
 
-/** A esta distancia del borde, la página se desplaza sola */
+/** At this distance from the edge, the page scrolls by itself */
 const EDGE = 72;
 
 export function sortable(board: HTMLElement, drop: Drop) {
@@ -20,7 +20,7 @@ export function sortable(board: HTMLElement, drop: Drop) {
     row.classList.add('dragging');
 
     function follow() {
-      // La categoría que está debajo del dedo; si no hay ninguna, se queda donde está
+      // The category under the finger; if there is none, it stays where it is
       const list = [...board.querySelectorAll<HTMLElement>('[data-list]')].find((l) => {
         const box = l.closest('section')!.getBoundingClientRect();
         return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
@@ -44,7 +44,7 @@ export function sortable(board: HTMLElement, drop: Drop) {
     }
     frame = requestAnimationFrame(scroll);
 
-    // En la ventana y no en el asa: al mover la fila de sitio, el asa pierde la captura del puntero
+    // On the window and not on the handle: when the row moves, the handle loses pointer capture
     const stop = new AbortController();
     const on = (type: string, fn: (e: PointerEvent) => void) => addEventListener(type, (ev) => (ev as PointerEvent).pointerId === e.pointerId && fn(ev as PointerEvent), { signal: stop.signal });
     function end() {

@@ -1,6 +1,6 @@
 /*
- * Los mejores tiempos, el sonido y la partida a medias, guardados solo en el navegador (está en la página legal
- * de dgonmej.com). El nombre es del jugador, común a los juegos (../player.ts).
+ * The best times, the sound and the unfinished game, stored only in the browser (listed on the dgonmej.com legal
+ * page). The name is the player's, shared by the games (../player.ts).
  */
 import { GROUPS, HAND, LEVELS, groupOf, groupOfItem, themeOf, type Level } from './rules.ts';
 
@@ -10,31 +10,31 @@ const TOP = 5;
 export interface Time {
   ms: number;
   misses: number;
-  /** Los de antes del nombre común no lo tienen */
+  /** Those from before the shared name do not have it */
   name?: string;
 }
 
-/** Los tiempos van por tema y nivel */
+/** Times are per theme and level */
 export const timesKey = (theme: string, level: Level) => `${theme}-${level}`;
 
-/** Lo justo para seguir la partida donde se dejó */
+/** Just enough to resume the game where it was left */
 export interface SavedGame {
   theme: string;
   level: Level;
-  /** Los grupos de la partida, en el orden de las casillas */
+  /** The game's groups, in the order of the slots */
   groups: string[];
   deck: string[];
   hand: (string | null)[];
-  /** Lo colocado en cada casilla */
+  /** What has been placed in each slot */
   placed: string[][];
   misses: number;
-  /** Milisegundos jugados, con los de los fallos */
+  /** Milliseconds played, including those from mistakes */
   ms: number;
 }
 
 interface Saved {
   muted: boolean;
-  /** Por timesKey */
+  /** By timesKey */
   times: Record<string, Time[]>;
   current: SavedGame | null;
 }
@@ -42,7 +42,7 @@ interface Saved {
 const isTime = (t: unknown): t is Time => Number.isFinite((t as Time)?.ms) && Number.isInteger((t as Time)?.misses);
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === 'string');
 
-/** Una partida guardada que se puede seguir: si algo no cuadra (otra versión, datos tocados a mano), no hay */
+/** A saved game that can be resumed: if anything does not add up (another version, data edited by hand), there is none */
 function savedGame(raw: unknown): SavedGame | null {
   const g = raw as SavedGame;
   const theme = themeOf(g?.theme);
@@ -51,7 +51,7 @@ function savedGame(raw: unknown): SavedGame | null {
   if (!strings(g.deck) || !Array.isArray(g.hand) || g.hand.length !== HAND || !g.hand.every((v) => v === null || typeof v === 'string')) return null;
   if (!Array.isArray(g.placed) || g.placed.length !== GROUPS || !g.placed.every(strings)) return null;
   if (!g.placed.every((list, i) => list.every((id) => groupOfItem(theme, id)?.id === g.groups[i]))) return null;
-  // Todas las cosas de la partida, una vez cada una, y las que tocan a cada grupo
+  // All of the game's items, once each, and the right number for each group
   const all = [...g.deck, ...g.hand.filter((v) => v !== null), ...g.placed.flat()];
   const { each } = LEVELS[g.level];
   if (new Set(all).size !== all.length || !g.groups.every((id) => all.filter((item) => groupOfItem(theme, item)?.id === id).length === each)) return null;
@@ -64,11 +64,11 @@ export function load(): Saved {
   try {
     raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
   } catch {
-    // Sin almacenamiento o con datos rotos: se empieza de cero
+    // No storage or broken data: start from scratch
   }
   const times: Record<string, Time[]> = {};
   for (const [key, list] of Object.entries(raw.times ?? {})) {
-    // Los de antes de los temas iban solo por nivel, y eran de profesiones
+    // Those from before themes were per level only, and were about professions
     const to = key in LEVELS ? timesKey('professions', key as Level) : key;
     if (!Array.isArray(list)) continue;
     times[to] = [...(times[to] ?? []), ...list.filter(isTime)].sort((a, b) => a.ms - b.ms).slice(0, TOP);
@@ -80,11 +80,11 @@ export function save(data: Saved) {
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch {
-    // Navegación privada o sin espacio: se puede jugar igual
+    // Private browsing or out of space: the game can be played anyway
   }
 }
 
-/** Añade el tiempo si entra entre los cinco mejores; devuelve su puesto, o -1 */
+/** Adds the time if it makes the top five; returns its place, or -1 */
 export function addTime(data: Saved, key: string, time: Time) {
   const list = [...(data.times[key] ?? []), time].sort((a, b) => a.ms - b.ms).slice(0, TOP);
   data.times[key] = list;

@@ -1,11 +1,11 @@
-/* Comida: cada alimento a su grupo, como en los pasillos del mercado */
+/* Food: each item to its group, as in the market aisles */
 import { C, box, dot, label, line, oval, ring, shape, turn } from '../kit.ts';
 import type { Theme } from '../rules.ts';
 import { group, item } from './build.ts';
 
 const badge = (color: string, content: string) => box(4, 4, 56, 56, 14, color) + content;
 const W = C.white;
-/** Un cuenco con algo dentro: para lo que viene a granel */
+/** A bowl with something in it: for what comes loose */
 const bowl = (inside: string) => inside + shape('M6 34h52c0 14-12 24-26 24S6 48 6 34z', C.sky) + box(4, 32, 56, 5, 2.5, '#bfe6f7');
 const pile = (color: string, edge: string, r: number, rx = r) =>
   [[16, 30], [24, 28], [32, 27], [40, 28], [48, 30], [20, 24], [28, 22], [36, 22], [44, 24], [24, 18], [32, 17], [40, 18]].map(([x, y]) => oval(x, y, rx, r, color) + oval(x - rx / 3, y - r / 3, rx / 3, r / 3, edge)).join('');

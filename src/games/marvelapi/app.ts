@@ -1,4 +1,4 @@
-/* Marvel API en la página: grupos, búsqueda, páginas y ficha. El recuento, en voting/page.ts; el HTML, en components/MarvelPage.astro. */
+/* Marvel API on the page: groups, search, pages and details. The tally is in voting/page.ts; the HTML, in components/MarvelPage.astro. */
 import type { Lang } from '../../lib/i18n.ts';
 import { COLUMNS } from '../voting/charts.ts';
 import { mountVoting, type UiDialog, type UiSegmented } from '../voting/page.ts';
@@ -29,7 +29,7 @@ export function mountMarvel(root: HTMLElement) {
     },
   });
 
-  // ---------- La rejilla
+  // ---------- The grid
 
   const groupEl = $<UiSegmented>('group');
   const field = $<UiField>('search');
@@ -82,7 +82,7 @@ export function mountMarvel(root: HTMLElement) {
   function turn(by: number) {
     page += by;
     paint();
-    // Al principio de la tanda nueva, también para quien va con teclado o lector de pantalla
+    // At the start of the new batch, for keyboard and screen reader users too
     $('heading').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
     $('heading').focus({ preventScroll: true });
     $('live').textContent = $('page').textContent;
@@ -90,7 +90,7 @@ export function mountMarvel(root: HTMLElement) {
   $('prev').addEventListener('ui-click', () => turn(-1));
   $('next').addEventListener('ui-click', () => turn(1));
 
-  // ---------- La ficha
+  // ---------- The details
 
   const dialog = $<UiDialog>('dialog');
   let viewing = '';

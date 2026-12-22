@@ -1,10 +1,10 @@
-/* La lista de DieguFy: la misma del original y en el mismo orden. Los archivos están en public/diegufy/. */
+/* DieguFy's playlist: the same as the original's and in the same order. The files are in public/diegufy/. */
 import type { Lang } from '../../lib/i18n.ts';
 
 interface Base {
   id: string;
   title: string;
-  /** Segundos: se enseñan sin descargar el archivo */
+  /** Seconds: shown without downloading the file */
   duration: number;
   file: string;
 }
@@ -12,13 +12,13 @@ interface Base {
 export interface Song extends Base {
   type: 'audio';
   artist: string;
-  /** El color de su ecualizador */
+  /** Its equalizer's color */
   color: string;
 }
 
 export interface Video extends Base {
   type: 'video';
-  /** Solo cuando el título cambia con el idioma */
+  /** Only when the title changes with the language */
   titles?: Record<Lang, string>;
 }
 
@@ -36,7 +36,7 @@ export const LIST: Item[] = [
 
 export const titleOf = (item: Item, lang: Lang) => (item.type === 'video' ? (item.titles?.[lang] ?? item.title) : item.title);
 
-/** El siguiente (1) o el anterior (-1): después del último va el primero, y al revés */
+/** The next (1) or the previous (-1): after the last comes the first, and vice versa */
 export const step = (index: number, by: number, total = LIST.length) => (index + by + total) % total;
 
 export function clock(seconds: number) {
@@ -44,12 +44,12 @@ export function clock(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-// ---------- El ecualizador: los niveles los deja scripts/levels.mjs
+// ---------- The equalizer: the levels come from scripts/levels.mjs
 
 export const BANDS = 16;
 const FPS = 10;
 
-/** La altura de cada banda (0 a 1) en ese segundo, suavizada entre dos muestras */
+/** The height of each band (0 to 1) at that second, smoothed between two samples */
 export function levelsAt(levels: string, time: number): number[] {
   const at = Math.max(0, time * FPS);
   const frame = Math.floor(at);

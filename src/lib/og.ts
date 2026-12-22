@@ -1,7 +1,7 @@
 /*
- * Imagen al compartir el enlace (Open Graph, 1200 × 630), generada al compilar con la plantilla de la familia
- * dgonmej (og-card.mjs, copia de brand-generator): firma, titular, dominio y, a la derecha, el tablero de la portada.
- * La firma es el SVG del manual de marca (brand/svg/firma/games-oscuro.svg).
+ * Image shown when the link is shared (Open Graph, 1200 × 630), generated at build time with the dgonmej family
+ * template (og-card.mjs, a copy from brand-generator): signature, headline, domain and, on the right, the home page board.
+ * The signature is the brand manual's SVG (brand/svg/firma/games-oscuro.svg).
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -20,10 +20,10 @@ const sora = (weight: number) => (fonts[weight] ??= fontkit.openSync(require.res
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-// Colores de games en el manual (Coral)
+// games colors in the manual (Coral)
 const CORAL = { from: '#fda4a4', to: '#f43f5e', b1: '#f43f5e', b2: '#ef4444' };
 
-/** El tablero puesto de pie: 4 × 8 casillas en la zona de 420 × 486 de la derecha */
+/** The board stood upright: 4 × 8 cells in the 420 × 486 area on the right */
 function board() {
   const scale = 486 / (COLS * STEP);
   const left = 420 - ROWS * STEP * scale;

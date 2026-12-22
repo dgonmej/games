@@ -1,6 +1,6 @@
 /*
- * Canarias: cada lugar o costumbre a su isla. Son ocho islas, así que van seis cosas por isla (las mismas 48
- * de los demás temas). Los nombres se ven siempre: sin ellos no habría forma de saber qué es cada sitio.
+ * Canarias: each place or custom to its island. There are eight islands, so there are six items per island (the same 48
+ * as the other themes). The names are always shown: without them there would be no way to tell what each place is.
  */
 import { C, box, dot, line, oval, ring, shape, turn } from '../kit.ts';
 import type { Theme } from '../rules.ts';
@@ -8,9 +8,9 @@ import { group, item } from './build.ts';
 
 const SEA = '#2f7fb8';
 const LAND = '#e8c48a';
-/** La silueta de la isla sobre el mar */
+/** The island's silhouette over the sea */
 const island = (d: string, extra = '') => box(4, 4, 56, 56, 14, SEA) + line('M10 14c3-2 5 2 8 0M44 52c3-2 5 2 8 0', '#8fd3f4', 1.6) + shape(d, LAND) + extra;
-/** Un paisaje con cielo y mar, para los sitios de costa */
+/** A landscape with sky and sea, for coastal places */
 const coast = (content: string) => box(4, 4, 56, 56, 12, '#cfe9f7') + shape('M4 40h56v8a12 12 0 0 1-12 12H16A12 12 0 0 1 4 48z', C.sea) + content;
 const sky = (content: string) => box(4, 4, 56, 56, 12, '#cfe9f7') + content;
 const lighthouse = (stripe: string) => shape('M26 14h12l4 42H22z', C.white) + box(23, 26, 18, 6, 0, stripe) + box(22, 42, 20, 6, 0, stripe) + box(25, 8, 14, 7, 2, C.sun) + shape('M24 8l8-6 8 6z', stripe);
@@ -87,7 +87,7 @@ export const canarias: Theme = {
   ],
 };
 
-/** El faro pequeño de Lobos, a lo lejos */
+/** The small Lobos lighthouse, in the distance */
 function smallLighthouse() {
   return box(46, 26, 3, 8, 1, C.white) + box(45.5, 24, 4, 3, 1, C.sun);
 }

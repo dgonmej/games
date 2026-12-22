@@ -1,7 +1,7 @@
-/* Efectos de sonido y música hechos con el navegador (Web Audio), sin archivos. */
+/* Sound effects and music made with the browser (Web Audio), without files. */
 type Note = [frequency: number, start: number, duration: number];
 
-/** La música de las rachas: más rápida y con más capas en cada nivel (0 es sin música) */
+/** The streak music: faster and with more layers at each level (0 is no music) */
 const GROOVES = [
   null,
   null,
@@ -9,7 +9,7 @@ const GROOVES = [
   { bpm: 136, layers: 2 },
   { bpm: 156, layers: 3 },
 ];
-/** Bajo y arpegio en la menor, fa, do y sol: cuatro compases que se repiten */
+/** Bass and arpeggio in A minor, F, C and G: four bars that repeat */
 const BASS = [110, 87.31, 130.81, 98];
 const ARPEGGIO = [
   [440, 523.25, 659.25, 523.25],
@@ -37,7 +37,7 @@ export function createSounds() {
     }
   }
 
-  /** Golpe de ruido corto: el plato */
+  /** Short noise burst: the cymbal */
   function hat(at: number, volume: number) {
     if (!context) return;
     const length = Math.floor(context.sampleRate * 0.05);
@@ -63,7 +63,7 @@ export function createSounds() {
     oscillator.stop(at + duration);
   }
 
-  // La música va por semicorcheas: se programan un poco por delante, con un reloj que mira cada 25 ms
+  // The music goes in sixteenth notes: they are scheduled slightly ahead, with a clock that checks every 25 ms
   let groove = 0;
   let step = 0;
   let nextAt = 0;
@@ -87,7 +87,7 @@ export function createSounds() {
   }
 
   return {
-    /** La música de la racha: 0 la para; 2, 3 y 4 la ponen cada vez más rápida */
+    /** The streak music: 0 stops it; 2, 3 and 4 play it faster and faster */
     groove(level: number) {
       const next = GROOVES[level] ? level : 0;
       if (next === groove) return;
@@ -101,13 +101,13 @@ export function createSounds() {
       timer = window.setInterval(schedule, 25);
       schedule();
     },
-    /** Dentro de una pulsación: los navegadores no dejan sonar nada antes */
+    /** Inside a press: browsers do not allow any sound before that */
     unlock() {
       try {
         context ??= new AudioContext();
         void context.resume();
       } catch {
-        // Sin Web Audio se juega en silencio
+        // Without Web Audio the game is played in silence
       }
     },
     set muted(value: boolean) {
@@ -117,7 +117,7 @@ export function createSounds() {
     pick: () => play([[440, 0, 0.06]], 'sine', 0.1),
     drop: () => play([[196, 0, 0.1], [294, 0.03, 0.08]]),
     denied: () => play([[165, 0, 0.1], [139, 0.08, 0.14]], 'square', 0.05),
-    /** Más líneas a la vez, más notas */
+    /** More lines at once, more notes */
     lines: (count: number) => play([523, 659, 784, 1047, 1319, 1568].slice(0, count + 2).map((f, i) => [f, i * 0.07, 0.22])),
     swap: () => play([[330, 0, 0.1], [262, 0.09, 0.1], [330, 0.18, 0.12]]),
     tick: () => play([[880, 0, 0.05]], 'sine', 0.1),

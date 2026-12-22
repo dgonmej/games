@@ -1,6 +1,6 @@
 /*
- * Puntuaciones, sonido y la partida a medias, guardados solo en el navegador (está en la página legal de
- * dgonmej.com). El nombre es del jugador, común a los juegos (../player.ts).
+ * Scores, sound and the unfinished game, stored only in the browser (listed on the dgonmej.com legal
+ * page). The name is the player's, shared by the games (../player.ts).
  */
 import { LEVELS, SHAPES, TRAY, isSide, type Level } from './rules.ts';
 
@@ -12,10 +12,10 @@ export interface Score {
   points: number;
 }
 
-/** Las puntuaciones van por nivel y tablero: no es lo mismo hacer puntos en 6 × 6 que en 12 × 12 */
+/** Scores are per level and board: scoring on 6 × 6 is not the same as on 12 × 12 */
 export const scoreKey = (level: Level, width: number, height: number) => `${level}-${width}x${height}`;
 
-/** Lo justo para seguir la partida donde se dejó */
+/** Just enough to resume the game where it was left */
 export interface SavedGame {
   level: Level;
   width: number;
@@ -23,13 +23,13 @@ export interface SavedGame {
   cells: (number | null)[];
   tray: (number | null)[];
   score: number;
-  /** Milisegundos que quedaban */
+  /** Milliseconds left */
   left: number;
 }
 
 interface Saved {
   muted: boolean;
-  /** Por scoreKey */
+  /** By scoreKey */
   scores: Record<string, Score[]>;
   current: SavedGame | null;
 }
@@ -37,7 +37,7 @@ interface Saved {
 const isScore = (s: unknown): s is Score => typeof (s as Score)?.name === 'string' && Number.isFinite((s as Score)?.points);
 const isShape = (v: unknown) => v === null || (Number.isInteger(v) && (v as number) >= 0 && (v as number) < SHAPES.length);
 
-/** Una partida guardada que se puede seguir: si algo no cuadra (otra versión, datos tocados a mano), no hay */
+/** A saved game that can be resumed: if anything does not add up (another version, data edited by hand), there is none */
 function savedGame(raw: unknown): SavedGame | null {
   const g = raw as SavedGame;
   if (!g || !(g.level in LEVELS) || !isSide(g.width) || !isSide(g.height)) return null;
@@ -52,11 +52,11 @@ export function load(): Saved {
   try {
     raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
   } catch {
-    // Sin almacenamiento o con datos rotos: se empieza de cero
+    // No storage or broken data: start from scratch
   }
   const scores: Record<string, Score[]> = {};
   for (const [key, list] of Object.entries(raw.scores ?? {})) {
-    // Las de antes del tablero a medida iban solo por nivel, y el tablero era el del nivel
+    // Those from before custom boards were per level only, and the board was the level's
     const level = key as Level;
     const to = level in LEVELS ? scoreKey(level, LEVELS[level].size, LEVELS[level].size) : key;
     if (!/^(easy|medium|hard)-\d+x\d+$/.test(to) || !Array.isArray(list)) continue;
@@ -69,11 +69,11 @@ export function save(data: Saved) {
   try {
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch {
-    // Navegación privada o sin espacio: se puede jugar igual
+    // Private browsing or out of space: the game can be played anyway
   }
 }
 
-/** Añade la puntuación si entra entre las cinco mejores; devuelve la entrada, para poder cambiarle el nombre */
+/** Adds the score if it makes the top five; returns the entry, so its name can be changed */
 export function addScore(data: Saved, key: string, points: number, name: string): Score | null {
   if (points <= 0) return null;
   const entry = { name, points };

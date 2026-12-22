@@ -1,4 +1,4 @@
-/* Los votos y su recuento, guardados solo en el navegador (está en la página legal de dgonmej.com). Cada voto es un id. */
+/* The votes and their tally, stored only in the browser (listed on the dgonmej.com legal page). Each vote is an id. */
 
 export function load(key: string, ids: string[]): string[] {
   try {
@@ -6,7 +6,7 @@ export function load(key: string, ids: string[]): string[] {
     const known = new Set(ids);
     return Array.isArray(raw) ? raw.filter((id) => known.has(id)) : [];
   } catch {
-    return []; // Sin almacenamiento o con datos rotos: se empieza de cero
+    return []; // No storage or broken data: start from scratch
   }
 }
 
@@ -15,20 +15,20 @@ export function save(key: string, votes: string[]) {
     if (votes.length) localStorage.setItem(key, JSON.stringify(votes));
     else localStorage.removeItem(key);
   } catch {
-    // Navegación privada o sin espacio: se puede votar igual
+    // Private browsing or out of space: voting works anyway
   }
 }
 
 export interface Result {
   id: string;
   votes: number;
-  /** De 0 a 1 */
+  /** From 0 to 1 */
   share: number;
-  /** Con empate, el mismo puesto */
+  /** When tied, the same place */
   place: number;
 }
 
-/** De más a menos votos; con empate, en el orden de `ids` */
+/** From most to fewest votes; when tied, in the order of `ids` */
 export function count(votes: string[], ids: string[]): Result[] {
   const tally = new Map(ids.map((id) => [id, 0]));
   for (const id of votes) tally.set(id, tally.get(id)! + 1);
@@ -38,10 +38,10 @@ export function count(votes: string[], ids: string[]): Result[] {
     .sort((a, b) => b.votes - a.votes);
 }
 
-/** El id de lo que no cabe en el gráfico, todo junto */
+/** The id for whatever does not fit in the chart, all together */
 export const REST = 'rest';
 
-/** Solo los que tienen votos y, si pasan de `max`, los últimos sumados en uno */
+/** Only those with votes and, if there are more than `max`, the last ones added up into one */
 export function top(results: Result[], max: number): Result[] {
   const voted = results.filter((r) => r.votes);
   if (voted.length <= max) return voted;

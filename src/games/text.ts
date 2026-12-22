@@ -1,4 +1,4 @@
-/* Los textos que comparten los juegos, en los dos idiomas */
+/* The texts the games share, in both languages */
 import type { Lang } from '../lib/i18n.ts';
 
 const es = {

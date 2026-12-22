@@ -1,4 +1,4 @@
-/* DieguFy en la página: un solo <video> para toda la lista. El HTML está en components/DieguFyPage.astro. */
+/* DieguFy on the page: a single <video> for the whole playlist. The HTML is in components/DieguFyPage.astro. */
 import type { Lang } from '../../lib/i18n.ts';
 import { clock, levelsAt, LIST, step, titleOf } from './list.ts';
 import { playerText } from './text.ts';
@@ -24,7 +24,7 @@ export function mountDieguFy(root: HTMLElement) {
   let current = 0;
   let subtitles = false;
   let seeking = false;
-  let failures = 0; // Seguidos: si falla la lista entera, se para
+  let failures = 0; // In a row: if the whole playlist fails, it stops
   let skipTimer = 0;
   let frame = 0;
   const levels = new Map<string, string>();
@@ -32,7 +32,7 @@ export function mountDieguFy(root: HTMLElement) {
   const item = () => LIST[current];
   const duration = () => (Number.isFinite(media.duration) && media.duration > 0 ? media.duration : item().duration);
 
-  // ---------- Pintar
+  // ---------- Rendering
 
   function paintTime() {
     const time = seeking ? Number(seek.value) : media.currentTime;
@@ -78,7 +78,7 @@ export function mountDieguFy(root: HTMLElement) {
     $<UiButton>('fullscreen').disabled = !video;
   }
 
-  // ---------- La lista
+  // ---------- The playlist
 
   function load(index: number) {
     clearTimeout(skipTimer);
@@ -104,7 +104,7 @@ export function mountDieguFy(root: HTMLElement) {
         fetch(`${base}${now.id}.txt`)
           .then((r) => (r.ok ? r.text() : ''))
           .then((text) => levels.set(now.id, text))
-          .catch(() => {}); // Sin niveles, las barras se quedan quietas
+          .catch(() => {}); // Without levels, the bars stay still
     }
     media.src = `${base}${now.file}`;
     paintSubtitles();
@@ -117,7 +117,7 @@ export function mountDieguFy(root: HTMLElement) {
   function play() {
     clearTimeout(skipTimer);
     if (media.error) load(current);
-    // Si se cambia de pista antes de empezar, play() se rechaza: no es un fallo. Los de verdad llegan por «error»
+    // If the track changes before it starts, play() is rejected: that is not a failure. Real ones arrive through «error»
     media.play().catch(() => paintPlaying());
   }
 
@@ -137,7 +137,7 @@ export function mountDieguFy(root: HTMLElement) {
     go(index);
   };
 
-  // ---------- Botones
+  // ---------- Buttons
 
   $('play').addEventListener('ui-click', () => {
     if (media.error) failures = 0;
@@ -168,8 +168,8 @@ export function mountDieguFy(root: HTMLElement) {
     media.muted = !media.muted;
     if (!media.muted && media.volume === 0) media.volume = 0.5;
   });
-  // En el iPhone y el iPad el volumen solo cambia con sus botones. Se mira el aparato porque probar a cambiarlo no
-  // sirve: Safari puede devolver el valor puesto aunque no lo aplique. El iPad se presenta como un Mac, pero táctil
+  // On iPhone and iPad the volume only changes with their buttons. The device is checked because trying to change it does not
+  // work: Safari may return the value set even if it does not apply it. The iPad presents itself as a Mac, but with touch
   $('volume-box').hidden = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
   $('subtitles').addEventListener('ui-click', () => {
@@ -181,7 +181,7 @@ export function mountDieguFy(root: HTMLElement) {
     else media.webkitEnterFullscreen?.();
   });
 
-  // ---------- Lo que cuenta el reproductor
+  // ---------- What the player reports
 
   for (const name of ['play', 'pause']) media.addEventListener(name, paintPlaying);
   for (const name of ['timeupdate', 'durationchange', 'seeked']) media.addEventListener(name, paintTime);
@@ -199,7 +199,7 @@ export function mountDieguFy(root: HTMLElement) {
     if (!stop) skipTimer = window.setTimeout(() => go(step(current, 1)), SKIP_MS);
   });
 
-  // Pantalla de bloqueo, auriculares y teclas multimedia
+  // Lock screen, headphones and media keys
   if ('mediaSession' in navigator) {
     const actions: [MediaSessionAction, MediaSessionActionHandler][] = [
       ['play', play],
@@ -212,7 +212,7 @@ export function mountDieguFy(root: HTMLElement) {
       try {
         navigator.mediaSession.setActionHandler(action, handler);
       } catch {
-        // Acción que este navegador no conoce
+        // Action this browser does not know
       }
   }
 

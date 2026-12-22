@@ -1,5 +1,5 @@
 ---
-/* Clasifica (antes Profesiones): los cuatro grupos y lo que hay que colocar. Lo común de los juegos está en GamePage.astro; la lógica, en games/professions. */
+/* Clasifica (formerly Profesiones): the four groups and what has to be placed. What the games share is in GamePage.astro; the logic, in games/professions. */
 import GamePage from './GamePage.astro';
 import { GROUPS, HAND } from '../games/professions/rules.ts';
 import { gameText } from '../games/professions/text.ts';
@@ -17,7 +17,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 <GamePage id="profesiones" lang={lang} t={t}>
   <dgonmej-ui-select class="theme" slot="options" data-theme-select label={t.theme}></dgonmej-ui-select>
 
-  <!-- Los grupos los pone el juego al empezar: salen al azar del tema -->
+  <!-- The game sets the groups when it starts: they are picked at random from the theme -->
   <div class="bins" data-bins role="group" aria-label={t.bins}>
     {
       range(GROUPS).map((i) => (
@@ -50,7 +50,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 <style is:global>
   #profesiones {
-    /* --portrait es lo que se estira: lo que deja libre la pantalla, para no tener que desplazarse */
+    /* --portrait is what stretches: whatever the screen leaves free, so there is no need to scroll */
     .console {
       --portrait: clamp(44px, 11dvh, 110px);
       --tool: 48px;
@@ -99,7 +99,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
       white-space: nowrap;
     }
 
-    /* El número de tecla, solo donde suele haber teclado */
+    /* The key number, only where there is usually a keyboard */
     kbd {
       position: absolute;
       top: 8px;
@@ -117,7 +117,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
       }
     }
 
-    /* ---------- Profesiones ---------- */
+    /* ---------- Professions ---------- */
     .bin {
       display: grid;
       justify-items: center;
@@ -175,7 +175,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
       box-shadow: inset 0 0 0 2px var(--ui-color-primary-text);
     }
 
-    /* ---------- Materiales ---------- */
+    /* ---------- Items ---------- */
     .tray button {
       height: calc(var(--tool) + 42px);
       padding: 4px;
@@ -192,7 +192,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
       pointer-events: none;
     }
 
-    /* Algunos nombres son largos (Zapatillas de baloncesto): hasta dos líneas */
+    /* Some names are long (Zapatillas de baloncesto): up to two lines */
     .tray .name {
       display: -webkit-box;
       overflow: hidden;
@@ -228,7 +228,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
       opacity: 0.2;
     }
 
-    /* ---------- Pausa: el panel ocupa también el sitio de los materiales ---------- */
+    /* ---------- Pause: the panel also takes the items' place ---------- */
     .stage {
       position: static;
     }
@@ -242,7 +242,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
       visibility: hidden;
     }
 
-    /* ---------- Pantallas apaisadas: las cuatro profesiones en fila ---------- */
+    /* ---------- Landscape screens: the four professions in a row ---------- */
     @media (min-aspect-ratio: 1) and (min-width: 560px) {
       .console {
         --portrait: clamp(40px, 100dvh - 345px, 190px);
@@ -272,7 +272,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
     }
   }
 
-  /* La copia que se arrastra cuelga de <body> */
+  /* The dragged copy hangs from <body> */
   .tool-art.floating {
     width: 76px;
     height: 76px;

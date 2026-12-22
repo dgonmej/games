@@ -1,5 +1,5 @@
 ---
-/* La página de un juego: elegir nivel, resultado, marcador y pausa. Cada juego pone su tablero y su lógica. */
+/* A game's page: level picker, result, scoreboard and pause. Each game brings its board and its logic. */
 import '../styles/game.css';
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
@@ -10,7 +10,7 @@ import { site, type Lang } from '../lib/i18n.ts';
 import { projectPaths, projects } from '../lib/projects.ts';
 
 interface Props {
-  /** El del proyecto */
+  /** The project's */
   id: string;
   lang: Lang;
   t: CommonText & { title: string; description: string; lead: string; best: string; noScores: string; rules: string[]; score: string; pausedInfo: string };
@@ -59,7 +59,7 @@ const alternates = project.path!;
 
           <dgonmej-ui-text-field data-player-name class="player" label={t.playerName} helper={t.playerHelp} autocomplete="nickname"></dgonmej-ui-text-field>
 
-          <!-- Desactivado hasta que el juego está listo (su game.ts): antes, la pulsación se perdería -->
+          <!-- Disabled until the game is ready (its game.ts): before that, the click would be lost -->
           <dgonmej-ui-button data-start variant="primary" size="lg" block disabled>
             <dgonmej-ui-icon name="play"></dgonmej-ui-icon>
             <span data-start-label>{t.start}</span>
@@ -88,7 +88,7 @@ const alternates = project.path!;
         </div>
       </section>
 
-      <!-- El juego va siempre sobre tinta, con los controles en su versión oscura -->
+      <!-- The game is always on ink, with the controls in their dark version -->
       <section class="console" data-theme="dark" aria-label={t.title}>
         <div class="hud">
           <p class="time"><span>{t.time}</span><strong data-time role="timer">0:00</strong></p>

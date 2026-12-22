@@ -1,6 +1,6 @@
 /*
- * Los textos del juego en los dos idiomas. Los usa la página al compilar y el juego en el navegador.
- * Los nombres de los temas, sus grupos y sus cosas están en cada tema (themes/).
+ * The game's texts in both languages. Used by the page at build time and by the game in the browser.
+ * The names of the themes, their groups and their items are in each theme (themes/).
  */
 import type { Lang } from '../../lib/i18n.ts';
 import { commonText } from '../text.ts';

@@ -1,4 +1,4 @@
-/* Los textos de Erasmus+, en los dos idiomas */
+/* Erasmus+'s texts, in both languages */
 import type { Lang } from '../../lib/i18n.ts';
 import type { Kind } from './stays.ts';
 

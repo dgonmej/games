@@ -1,8 +1,8 @@
 /*
- * Los niveles del ecualizador de DieguFy: node scripts/levels.mjs
- * Analiza cada canción de public/diegufy/ y deja al lado un .txt con 10 muestras por segundo de 16 bandas, un
- * carácter (0-9a-z) por banda. Así el ecualizador sigue a la música sin pasar el sonido por Web Audio, que en el
- * iPhone lo corta al bloquear la pantalla. Se ejecuta a mano, al cambiar una canción.
+ * The DieguFy equalizer levels: node scripts/levels.mjs
+ * Analyzes each song in public/diegufy/ and leaves a .txt next to it with 10 samples per second of 16 bands, one
+ * character (0-9a-z) per band. That way the equalizer follows the music without routing the sound through Web Audio, which on the
+ * iPhone cuts it off when the screen locks. Run by hand, when a song changes.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { webkit } from '@playwright/test';
@@ -62,7 +62,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.m4a'))) {
         }),
       );
     }
-    // Cada banda, respecto a lo más alto que llega en la canción: si no, los graves se lo comen todo
+    // Each band, relative to its peak in the song: otherwise the bass swamps everything
     const top = Array.from({ length: BANDS }, (_, b) => frames.map((f) => f[b]).sort((x, y) => x - y)[Math.floor(frames.length * 0.98)]);
     return frames.map((f) => f.map((db, b) => Math.round(35 * Math.min(1, Math.max(0, 1 + (db - top[b]) / 36))).toString(36)).join('')).join('');
   }, base64);

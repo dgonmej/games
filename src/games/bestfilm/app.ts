@@ -1,4 +1,4 @@
-/* Best Film en la página: las películas y su ficha. El recuento, en voting/page.ts; el HTML, en components/BestFilmPage.astro. */
+/* Best Film on the page: the films and their details. The tally is in voting/page.ts; the HTML, in components/BestFilmPage.astro. */
 import type { Lang } from '../../lib/i18n.ts';
 import { films } from '../../lib/films.ts';
 import { mountVoting, type UiDialog } from '../voting/page.ts';
@@ -12,7 +12,7 @@ export function mountBestFilm(root: HTMLElement) {
   const posters = new Map(all('card').map((el) => [el.dataset.card!, el.querySelector('img')!]));
   const poster = (id: string) => posters.get(id)!.currentSrc || posters.get(id)!.src;
 
-  // Las columnas, siempre en el orden de la cartelera: así no bailan con cada voto
+  // The columns, always in the listings' order: that way they do not jump around with each vote
   const { vote } = mountVoting(root, { key: 'games-bestfilm', ids, t: voteText[lang], titleOf, poster, order: ids });
 
   const dialog = root.querySelector<UiDialog>('[data-dialog]')!;

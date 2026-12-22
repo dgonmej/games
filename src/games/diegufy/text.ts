@@ -1,4 +1,4 @@
-/* Los textos de DieguFy, en los dos idiomas */
+/* DieguFy's texts, in both languages */
 import type { Lang } from '../../lib/i18n.ts';
 
 const es = {

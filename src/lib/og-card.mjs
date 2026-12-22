@@ -1,13 +1,13 @@
 /*
- * Plantilla común de las imágenes al compartir (Open Graph, 1200 × 630) de la familia dgonmej, la del manual de
- * marca (brand/figma, «Imágenes al compartir: actual y propuesta»): fondo tinta con los brillos de cada web, firma
- * arriba, titular grande a la izquierda, subtítulo, dominio abajo y un elemento propio a la derecha.
+ * Shared template for the share images (Open Graph, 1200 × 630) of the dgonmej family, the one in the brand
+ * manual (brand/figma, «Imágenes al compartir: actual y propuesta»): ink background with each site's glows, signature
+ * on top, large headline on the left, subtitle, domain at the bottom and an element of its own on the right.
  *
- * El original está en brand-generator/og-card.mjs; portfolio, links y games llevan una copia en src/lib/og-card.mjs porque
- * generan su imagen al compilar. Si cambias algo, cópialo a todos.
+ * The original is in brand-generator/og-card.mjs; portfolio, links and games carry a copy in src/lib/og-card.mjs because
+ * they generate their image at build time. If you change something, copy it to all of them.
  *
- * Todo el texto va en trazados (fontkit), así que no depende de las fuentes de la máquina. `font(peso)` debe
- * devolver Sora en ese peso (400, 600, 700 u 800) abierta con fontkit.
+ * All the text is paths (fontkit), so it doesn't depend on the machine's fonts. `font(weight)` must
+ * return Sora in that weight (400, 600, 700 or 800) opened with fontkit.
  */
 export const W = 1200, H = 630;
 export const INK = '#0b1416';
@@ -15,7 +15,7 @@ const WHITE = '#ffffff';
 const r2 = (n) => Math.round(n * 100) / 100;
 
 export const svgUri = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-/** Ancho y alto de un SVG (atributos width/height o viewBox) */
+/** Width and height of an SVG (width/height attributes or viewBox) */
 export function svgSize(svg) {
   const w = svg.match(/<svg[^>]*\swidth="([\d.]+)/), h = svg.match(/<svg[^>]*\sheight="([\d.]+)/);
   if (w && h) return { w: Number(w[1]), h: Number(h[1]) };
@@ -24,12 +24,12 @@ export function svgSize(svg) {
 }
 
 export function createCard(font) {
-  // ---------- Texto
+  // ---------- Text
   const width = (f, t, size, ls = 0) => {
     const p = f.layout(t).positions;
     return p.reduce((w, q, i) => w + q.xAdvance + (i < p.length - 1 ? ls * f.unitsPerEm : 0), 0) * (size / f.unitsPerEm);
   };
-  /** Línea de texto con la línea base en y; ancla start | middle */
+  /** Line of text with the baseline at y; anchor start | middle */
   const line = (f, t, size, x, y, fill, { ls = 0, anchor = 'start', opacity } = {}) => {
     const run = f.layout(t), s = size / f.unitsPerEm;
     let x0 = anchor === 'middle' ? x - width(f, t, size, ls) / 2 : x;
@@ -37,7 +37,7 @@ export function createCard(font) {
     run.glyphs.forEach((g, i) => { out += `<path transform="translate(${r2(x0)} ${r2(y)}) scale(${r2(s * 1e4) / 1e4} ${-r2(s * 1e4) / 1e4})" d="${g.path.toSVG()}"/>`; x0 += (run.positions[i].xAdvance + ls * f.unitsPerEm) * s; });
     return out + '</g>';
   };
-  /** Parte el texto en líneas que caben en `max` px; «\n» fuerza un salto (para no dejar una palabra sola) */
+  /** Splits the text into lines that fit in `max` px; «\n» forces a break (so as not to leave a single word alone) */
   const wrap = (f, t, size, max, ls = 0) => {
     const lines = [];
     for (const para of t.split('\n')) {
@@ -50,31 +50,31 @@ export function createCard(font) {
     }
     return lines;
   };
-  /** Línea base de una línea de altura lh que empieza en top (el reparto de Figma: media interlínea arriba y abajo) */
+  /** Baseline of a line of height lh starting at top (Figma's distribution: half the line gap above and below) */
   const baseline = (f, size, lh, top) => {
     const s = size / f.unitsPerEm;
     return top + (lh - (f.ascent - f.descent) * s) / 2 + f.ascent * s;
   };
-  /** Bloque de texto de varias líneas desde top; devuelve { svg, height } */
+  /** Multi-line text block from top; returns { svg, height } */
   const block = (f, t, size, max, lhPct, x, top, fill, opts = {}) => {
     const lh = size * lhPct, lines = wrap(f, t, size, max, opts.ls);
     return { svg: lines.map((l, i) => line(f, l, size, x, baseline(f, size, lh, top + i * lh), fill, opts)).join(''), height: lines.length * lh, lines: lines.length };
   };
 
-  // ---------- Piezas
+  // ---------- Pieces
   const grad = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.from}"/><stop offset="1" stop-color="${c.to}"/></linearGradient>`;
-  /** Brillo radial elíptico como los del manual: centro (cx, cy) y radios (rx, ry) en fracciones del marco */
+  /** Elliptical radial glow like the manual's: centre (cx, cy) and radii (rx, ry) as fractions of the frame */
   const glow = (id, cx, cy, rx, ry, color, alpha, until = 0.7) => `<radialGradient id="${id}" cx="0" cy="0" r="1" gradientTransform="translate(${cx} ${cy}) scale(${rx} ${ry})"><stop offset="0" stop-color="${color}" stop-opacity="${alpha}"/><stop offset="${until}" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
   const shadow = (id, dy, blur, color, alpha) => `<filter id="${id}" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="${dy}" stdDeviation="${blur / 2}" flood-color="${color}" flood-opacity="${alpha}"/></filter>`;
-  /** Pastilla con texto en Sora ExtraBold; devuelve { svg, w, h } */
+  /** Pill with text in Sora ExtraBold; returns { svg, w, h } */
   const pill = (t, size, [pt, pr, pb, pl], x, y, fill, color) => {
     const f = font(800), lh = size * 1.25, w = width(f, t, size) + pl + pr, h = lh + pt + pb;
     return { w, h, svg: `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" rx="${r2(h / 2)}" fill="${fill}"/>${line(f, t, size, x + pl, baseline(f, size, lh, y + pt), color)}` };
   };
   const glass = (x, y, w, h, rad) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rad}" fill="${WHITE}" fill-opacity="0.07" filter="url(#glass)"/><rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="${rad - 0.5}" fill="none" stroke="${WHITE}" stroke-opacity="0.14"/>`;
 
-  // ---------- Elementos propios (en la zona de 420 × 486 de la derecha)
-  /** El avatar sobre el degradado de la web (tarjeta 4:5 del manual, a 1,45) */
+  // ---------- Own elements (in the 420 × 486 area on the right)
+  /** The avatar over the site's gradient (the manual's 4:5 card, at 1.45) */
   const avatar = (avatarSvg, c) => {
     const s = 1.45, cw = 240 * s, ch = 300 * s, x = (420 - cw) / 2 + 20, y = (486 - ch) / 2;
     const { w, h } = svgSize(avatarSvg), aw = 221, ah = (221 * h) / w;
@@ -84,7 +84,7 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
 <g transform="translate(${r2(x)} ${r2(y)}) scale(${s})" clip-path="url(#av-c)"><rect width="240" height="300" fill="url(#av-g)"/><rect width="240" height="300" fill="url(#av-b)"/>
 <image href="${svgUri(avatarSvg)}" x="9.5" y="${r2(300 - ah)}" width="${aw}" height="${r2(ah)}"/></g>`;
   };
-  /** Filas de enlaces en vidrio: [{ name, detail, icon }] con icon = contenido de un SVG de 24 × 24 ya coloreado */
+  /** Glass link rows: [{ name, detail, icon }] with icon = the content of an already coloured 24 × 24 SVG */
   const links = (rows, c) => {
     const f7 = font(700), f4 = font(400);
     let out = `<defs>${grad('ln-g', c)}</defs>`;
@@ -98,7 +98,7 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
     });
     return out;
   };
-  /** Panel de vidrio con componentes de dgonmej-ui: monograma, interruptor, segmentado, botón y casilla */
+  /** Glass panel with dgonmej-ui components: monogram, switch, segmented control, button and checkbox */
   const components = (monoSvg, c) => {
     const f6 = font(600), f7 = font(700), f4 = font(400), px = 20, py = 39;
     const { w } = svgSize(monoSvg), monoW = (w / 256) * 72;
@@ -113,7 +113,7 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
     out += line(f4, 'Modo oscuro de serie', 20, 84, baseline(f4, 20, 30, 333), WHITE, { opacity: 0.8 });
     return out + '</g>';
   };
-  /** Los monogramas de la familia en rejilla 3 + 3 (o 3 + 2) */
+  /** The family's monograms in a 3 + 3 (or 3 + 2) grid */
   const family = (monoSvgs) => {
     const L = 112, G = 28, y0 = (486 - (2 * L + G)) / 2, x1 = (420 - (3 * L + 2 * G)) / 2 + 20, x2 = monoSvgs.length > 5 ? x1 : (420 - (2 * L + G)) / 2 + 20;
     const pos = [[x1, y0], [x1 + L + G, y0], [x1 + 2 * (L + G), y0], [x2, y0 + L + G], [x2 + L + G, y0 + L + G], [x2 + 2 * (L + G), y0 + L + G]];
@@ -126,9 +126,9 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
   };
 
   /**
-   * La imagen completa.
-   * c: colores de la web { from, to, b1, b2 }; signature: SVG de la firma en oscuro; tag: pastilla junto a la firma (brand);
-   * title, sub, domain: textos; visual: SVG del elemento propio (de avatar, links, components o family).
+   * The complete image.
+   * c: site colours { from, to, b1, b2 }; signature: SVG of the dark signature; tag: pill next to the signature (brand);
+   * title, sub, domain: texts; visual: SVG of its own element (avatar, links, components or family).
    * @param {{ c: { from: string, to: string, b1: string, b2: string }, signature: string, tag?: string, title: string, sub: string, domain: string, visual: string }} opts
    */
   const card = ({ c, signature, tag, title, sub, domain, visual }) => {
@@ -136,7 +136,7 @@ ${glow('av-b', 0.5, 1, 0.7, 0.6, c.b1, 0.55, 0.75)}${shadow('av-s', 28, 56, '#00
     const fs = svgSize(signature), fw = fs.w * 1.4, fh = fs.h * 1.4;
     let tagSvg = '';
     if (tag) { const p0 = pill(tag, 22, [3, 14, 4, 14], 0, 0, 'none', INK); const p = pill(tag, 22, [3, 14, 4, 14], 72 + fw + 14, 64 + (fh - p0.h) / 2, 'url(#g)', INK); tagSvg = p.svg; }
-    // Titular y subtítulo, centrados en vertical alrededor de y = 330
+    // Headline and subtitle, vertically centred around y = 330
     const tLh = 72 * 1.04, sLh = 28 * 1.35;
     const tLines = wrap(f8, title, 72, 600, -0.03).length, sLines = wrap(f4, sub, 28, 560).length;
     const top = Math.round(330 - (tLines * tLh + 20 + sLines * sLh) / 2);

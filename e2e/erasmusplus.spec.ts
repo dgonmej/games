@@ -1,4 +1,4 @@
-/* Erasmus+: los filtros, el mapa y la lista, con ratón y con teclado */
+/* Erasmus+: the filters, the map and the list, with the mouse and with the keyboard */
 import { expect, test, type Page } from '@playwright/test';
 import { FRAME } from '../src/games/erasmusplus/projection.ts';
 import { choices, cities, cluster, countries, courses, frame, locate, NONE, search } from '../src/games/erasmusplus/stays.ts';
@@ -13,7 +13,7 @@ async function open(page: Page) {
   await expect(markers(page)).toHaveCount(10);
 }
 
-test('los datos están completos y las ciudades caen dentro del mapa', () => {
+test('the data is complete and the cities fall inside the map', () => {
   expect(cities).toHaveLength(26);
   for (const c of cities) {
     expect(countries[c.country], c.id).toBeTruthy();
@@ -22,7 +22,7 @@ test('los datos están completos y las ciudades caen dentro del mapa', () => {
   }
 });
 
-test('ninguna combinación que se pueda elegir se queda sin ciudades', () => {
+test('no combination that can be picked is left without cities', () => {
   for (const kind of ['', ...choices(NONE).kind])
     for (const course of ['', ...choices({ ...NONE, kind }).course])
       for (const country of ['', ...choices({ kind, course, country: '' }).country]) {
@@ -32,7 +32,7 @@ test('ninguna combinación que se pueda elegir se queda sin ciudades', () => {
       }
 });
 
-test('en cada país se ven todas sus ciudades, y las de Malta van juntas', () => {
+test('each country shows all its cities, and Malta\'s are grouped', () => {
   for (const country of Object.keys(countries)) {
     const found = search({ ...NONE, country });
     const view = frame(found);
@@ -44,7 +44,7 @@ test('en cada país se ven todas sus ciudades, y las de Malta van juntas', () =>
   }
 });
 
-test('con el teclado, del mapa a un país, a una ciudad y vuelta', async ({ page }) => {
+test('with the keyboard, from the map to a country, to a city and back', async ({ page }) => {
   await open(page);
   await map(page).getByRole('button', { name: 'Reino Unido, 5 ciudades' }).focus();
   await page.keyboard.press('Enter');
@@ -66,7 +66,7 @@ test('con el teclado, del mapa a un país, a una ciudad y vuelta', async ({ page
   await expect(map(page).getByRole('button', { name: 'Reino Unido, 5 ciudades' })).toBeFocused();
 });
 
-test('los filtros se encadenan y se quitan', async ({ page }) => {
+test('the filters chain and can be cleared', async ({ page }) => {
   await open(page);
   await page.getByRole('combobox', { name: 'Quién' }).selectOption({ label: 'Profesorado' });
   const expected = search({ ...NONE, kind: 'staff' });
@@ -81,7 +81,7 @@ test('los filtros se encadenan y se quitan', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Quitar filtros' })).toBeHidden();
 });
 
-test('a 320 px los nombres de las ciudades no se pisan', async ({ page }) => {
+test('at 320 px the city names do not overlap', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await open(page);
   for (const country of Object.keys(countries)) {

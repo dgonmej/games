@@ -1,7 +1,7 @@
 /*
- * Descarga los personajes de Marvel API (datos y fotos) y los deja en el repo: src/games/marvelapi/heroes.json y public/heroes/.
- * Se ejecuta a mano (`node scripts/heroes.mjs`): así ni la compilación ni la web dependen de que la fuente responda.
- * Fuente: https://github.com/akabab/superhero-api (código MIT), en una versión fija.
+ * Downloads the Marvel API characters (data and photos) and stores them in the repo: src/games/marvelapi/heroes.json and public/heroes/.
+ * Run by hand (`node scripts/heroes.mjs`): that way neither the build nor the site depend on the source responding.
+ * Source: https://github.com/akabab/superhero-api (MIT code), at a pinned version.
  */
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import sharp from 'sharp';
@@ -9,8 +9,8 @@ import sharp from 'sharp';
 const SOURCE = 'https://cdn.jsdelivr.net/gh/akabab/superhero-api@0.3.0/api';
 const root = new URL('..', import.meta.url);
 
-// En la fuente, el campo de la editorial a veces trae otro alias del personaje (Superman, Thor, Deadpool…) o quien publicó
-// una adaptación (Los Increíbles salen como Dark Horse). Aquí va de dónde es cada uno, por su número.
+// In the source, the publisher field sometimes holds another alias of the character (Superman, Thor, Deadpool…) or whoever published
+// an adaptation (The Incredibles show up as Dark Horse). Here is where each one is from, by its number.
 const MARVEL = [24, 26, 30, 34, 40, 48, 130, 135, 157, 213, 247, 313, 356, 361, 379, 416, 442, 477, 517, 568, 577, 581, 590, 654, 659, 672, 687, 689, 690, 693, 697, 707, 726];
 const DC = [63, 68, 71, 265, 266, 267, 334, 340, 454, 491, 505, 546, 549, 561, 562, 563, 613, 644];
 const OTHERS = [
@@ -54,11 +54,11 @@ const OTHERS = [
   ['Terminator', [649, 650, 651, 652]],
   ['The Cape', [656]],
 ];
-/** Chuck Norris: es una persona real */
+/** Chuck Norris: he is a real person */
 const SKIP = [176];
-/** Los que comparten nombre llevan detrás el suyo de verdad, menos estos */
+/** Those who share a name get their real one after it, except these */
 const PLAIN = [70];
-/** Los más conocidos, delante; el resto, por orden alfabético */
+/** The best known first; the rest, in alphabetical order */
 const FIRST = ['Spider-Man', 'Iron Man', 'Captain America', 'Thor', 'Hulk', 'Black Widow', 'Wolverine', 'Black Panther', 'Doctor Strange', 'Scarlet Witch', 'Deadpool', 'Daredevil', 'Storm', 'Thanos', 'Loki', 'Venom', 'Groot', 'Rocket Raccoon', 'Jean Grey', 'Magneto', 'Batman', 'Superman', 'Wonder Woman', 'Joker', 'Harley Quinn', 'Yoda', 'Darth Vader', 'Goku', 'Harry Potter', 'Catwoman', 'Aquaman', 'Hellboy', 'Katniss Everdeen', 'Indiana Jones', 'Spock', 'Supergirl', 'Leonardo', 'Buffy', 'Luke Skywalker', 'Godzilla'];
 
 const from = new Map([...MARVEL.map((id) => [id, 'Marvel']), ...DC.map((id) => [id, 'DC']), ...OTHERS.flatMap(([name, ids]) => ids.map((id) => [id, name]))]);
@@ -81,10 +81,10 @@ const heroes = source.map((h) => {
     name: shared && real ? `${h.name} (${real})` : h.name,
     from: origin,
     ...(real && real !== h.name && { real }),
-    // Las anotaciones largas, con varias identidades, no se entienden sueltas
+    // Long notes, with several identities, make no sense on their own
     ...(first && first.length <= 60 && !first.startsWith('(') && { first }),
     ...(['good', 'bad', 'neutral'].includes(h.biography.alignment) && { side: h.biography.alignment }),
-    // Alguno se pasa de 100
+    // Some go over 100
     stats: [s.intelligence, s.strength, s.speed, s.durability, s.power, s.combat].map((n) => Math.min(n, 100)),
   };
 });

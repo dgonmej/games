@@ -1,7 +1,7 @@
 /*
- * Estilos de games.dgonmej.com. Los componentes vienen de dgonmej-ui; aquí se personalizan sus tokens y se maqueta la página.
- * Color de la familia dgonmej: Coral (manual de marca en Code/brand) y Sora como fuente.
- * Todos los pares de color cumplen WCAG AA: el acento sobre el fondo y el texto de los botones.
+ * games.dgonmej.com styles. The components come from dgonmej-ui; here their tokens are customized and the page is laid out.
+ * dgonmej family color: Coral (brand manual in Code/brand) and Sora as the font.
+ * Every color pair meets WCAG AA: the accent on the background and the button text.
  */
 
 :root {
@@ -19,7 +19,7 @@
     radial-gradient(60% 50% at 8% 0%, rgb(244 63 94 / 0.12), transparent 70%),
     radial-gradient(50% 45% at 100% 8%, rgb(239 68 68 / 0.1), transparent 70%);
   --site-max: 1040px;
-  /* La tinta de la marca: el fondo de los juegos, en claro y en oscuro */
+  /* The brand ink: the games' background, in light and dark */
   --site-ink: #0b1416;
 }
 
@@ -106,7 +106,7 @@ dgonmej-ui-theme-toggle:not(:defined) {
   white-space: nowrap;
 }
 
-/* Columna centrada */
+/* Centered column */
 .page {
   width: 100%;
   max-width: var(--site-max);

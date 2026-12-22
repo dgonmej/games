@@ -1,4 +1,4 @@
-/* Los temas de Clasifica, en el orden en que se ofrecen */
+/* Clasifica's themes, in the order they are offered */
 import { animals } from './animals.ts';
 import { canarias } from './canarias.ts';
 import { food } from './food.ts';

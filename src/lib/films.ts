@@ -1,6 +1,6 @@
 /*
- * Las diez películas de la cartelera de 2018, con los datos del films.json original. Las sinopsis están escritas de nuevo.
- * Sus carteles, en film-posters.ts: así estos datos se pueden usar también en el navegador y en las pruebas.
+ * The ten films from the 2018 listings, with the data from the original films.json. The synopses have been rewritten.
+ * Their posters are in film-posters.ts: that way this data can also be used in the browser and in the tests.
  */
 
 interface FilmText {
@@ -10,11 +10,11 @@ interface FilmText {
 }
 
 export interface Film {
-  /** También es el nombre de su cartel en assets/films */
+  /** It is also the name of its poster in assets/films */
   id: string;
   year: number;
   minutes: number;
-  /** Código del tráiler en YouTube */
+  /** The trailer's YouTube ID */
   trailer: string;
   showtimes: string[];
   es: FilmText;

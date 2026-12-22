@@ -1,9 +1,9 @@
-/* Reciclaje: cada residuo a su contenedor o a donde se lleva */
+/* Recycling: each piece of waste to its bin or to where it is taken */
 import { C, box, dot, line, oval, place, ring, shape, turn } from '../kit.ts';
 import type { Theme } from '../rules.ts';
 import { group, item } from './build.ts';
 
-/** Un contenedor con ruedas, de su color y con un dibujo blanco delante */
+/** A wheeled bin, in its color and with a white drawing on the front */
 const bin = (color: string, lid: string, icon: string) =>
   box(10, 20, 44, 36, 5, color) + box(7, 13, 50, 9, 4, lid) + box(24, 8, 16, 6, 3, lid) + dot(18, 58, 4, C.ink) + dot(46, 58, 4, C.ink) + place(19, 25, 0.4, icon);
 

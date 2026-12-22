@@ -1,6 +1,6 @@
 /*
- * Una votación en la página: une los votos (votes.ts) con los gráficos (charts.ts) y la tabla de components/VoteResults.astro.
- * Quién se puede votar y cómo se elige es cosa de cada página, que llama a `vote`.
+ * A vote on the page: ties the votes (votes.ts) to the charts (charts.ts) and the table in components/VoteResults.astro.
+ * Who can be voted for and how they are chosen is up to each page, which calls `vote`.
  */
 import type { Lang } from '../../lib/i18n.ts';
 import { SIZE, draw, type Chart } from './charts.ts';
@@ -11,17 +11,17 @@ export type UiDialog = HTMLElement & { heading: string; show(): void };
 export type UiSegmented = HTMLElement & { value: string; options: { value: string; label: string }[] };
 
 interface Options {
-  /** La clave de localStorage */
+  /** The localStorage key */
   key: string;
   ids: string[];
   t: VotingText;
   titleOf: (id: string) => string;
   poster: (id: string) => string;
-  /** Qué resultados se enseñan, si no son todos */
+  /** Which results are shown, if not all of them */
   shown?: (results: Result[]) => Result[];
-  /** El orden de las columnas, si no es el de los resultados */
+  /** The column order, if it is not the results' order */
   order?: string[];
-  /** Una frase más detrás de quién va ganando */
+  /** One more sentence after who is winning */
   note?: (votes: string[]) => string;
 }
 
@@ -84,7 +84,7 @@ export function mountVoting(root: HTMLElement, { key, ids, t, titleOf, poster, s
     );
   }
 
-  /** Lo señalado se destaca en el gráfico y en la tabla, y sus datos salen escritos debajo del gráfico */
+  /** What is highlighted stands out in the chart and in the table, and its data is written under the chart */
   function point(id: string | null) {
     const result = results.find((r) => r.id === id);
     for (const el of $('tally').querySelectorAll<HTMLElement | SVGElement>('[data-mark]')) el.classList.toggle('on', el.dataset.mark === id);
@@ -131,7 +131,7 @@ export function mountVoting(root: HTMLElement, { key, ids, t, titleOf, poster, s
     $('results-heading').focus({ preventScroll: true });
   });
 
-  // Los votos hechos en otra pestaña
+  // Votes cast in another tab
   addEventListener('storage', () => {
     votes = load(key, ids);
     paint();
