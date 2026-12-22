@@ -1,9 +1,9 @@
 /*
- * Generador de códigos QR (ISO/IEC 18004): texto en modo byte, corrección de errores M y versiones 1 a 10 (hasta 213 bytes),
- * de sobra para la dirección de una entrada. Devuelve la cuadrícula: true es un módulo oscuro.
+ * QR code generator (ISO/IEC 18004): text in byte mode, error correction M and versions 1 to 10 (up to 213 bytes),
+ * plenty for a ticket's URL. Returns the grid: true is a dark module.
  */
 
-/** Por versión: módulos de corrección por bloque, y cuántos bloques hay de cada número de datos */
+/** Per version: error correction modules per block, and how many blocks there are of each data size */
 const VERSIONS: { ec: number; blocks: [count: number, data: number][]; align: number[] }[] = [
   { ec: 10, blocks: [[1, 16]], align: [] },
   { ec: 16, blocks: [[1, 28]], align: [6, 18] },
@@ -28,7 +28,7 @@ const MASKS: ((x: number, y: number) => boolean)[] = [
   (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 ];
 
-// ---------- Corrección de errores: Reed-Solomon en GF(256)
+// ---------- Error correction: Reed-Solomon in GF(256)
 
 const EXP: number[] = [];
 const LOG: number[] = [];
@@ -50,7 +50,7 @@ function correction(data: number[], length: number) {
   return rest.slice(data.length);
 }
 
-// ---------- Datos: cabecera, texto, relleno y bloques intercalados
+// ---------- Data: header, text, padding and interleaved blocks
 
 const capacity = (v: (typeof VERSIONS)[number]) => v.blocks.reduce((n, [count, data]) => n + count * data, 0);
 
@@ -76,9 +76,9 @@ function codewords(bytes: Uint8Array, version: number) {
   return [...weave(blocks), ...weave(blocks.map((b) => correction(b, spec.ec)))];
 }
 
-// ---------- La cuadrícula
+// ---------- The grid
 
-/** Resto de dividir entre el polinomio, para la información de formato y de versión */
+/** Remainder of the division by the polynomial, for the format and version information */
 function remainder(value: number, polynomial: number, degree: number) {
   let rest = value << degree;
   for (let bit = 31 - Math.clz32(rest); bit >= degree; bit = 31 - Math.clz32(rest)) rest ^= polynomial << (bit - degree);
@@ -115,7 +115,7 @@ export function createQr(text: string): boolean[][] {
     grid[y][x] = dark;
     fixed[y][x] = true;
   };
-  /** Cuadrados concéntricos; `light` son las distancias al centro que van en claro */
+  /** Concentric squares; `light` are the distances from the center that are light */
   const square = (cx: number, cy: number, radius: number, light: number[]) => {
     for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) set(cx + dx, cy + dy, !light.includes(Math.max(Math.abs(dx), Math.abs(dy))));
   };
@@ -130,7 +130,7 @@ export function createQr(text: string): boolean[][] {
   for (const [x, y] of [[3, 3], [size - 4, 3], [3, size - 4]]) square(x, y, 4, [2, 4]);
 
   const drawFormat = (mask: number) => {
-    // El nivel M es 00, así que solo queda la máscara
+    // Level M is 00, so only the mask is left
     const bits = ((mask << 10) | remainder(mask, 0x537, 10)) ^ 0x5412;
     for (let i = 0; i < 15; i++) {
       const dark = Boolean((bits >> i) & 1);
@@ -155,7 +155,7 @@ export function createQr(text: string): boolean[][] {
     }
   }
 
-  // Los datos, en zigzag de dos columnas desde la esquina de abajo a la derecha
+  // The data, zigzagging in two-column strips from the bottom-right corner
   const bits = codewords(bytes, version).flatMap((c) => Array.from({ length: 8 }, (_, i) => Boolean((c >> (7 - i)) & 1)));
   let at = 0;
   for (let right = size - 1, up = true; right > 0; right -= 2, up = !up) {
@@ -180,7 +180,7 @@ export function createQr(text: string): boolean[][] {
   return grid;
 }
 
-/** El QR en un solo trazo de SVG, con el margen claro de cuatro módulos que pide la norma */
+/** The QR as a single SVG path, with the four-module light margin the standard requires */
 export function qrPath(grid: boolean[][]) {
   const d = grid.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x + 4} ${y + 4}h1v1h-1z`] : []))).join('');
   return { d, size: grid.length + 8 };

@@ -1,4 +1,4 @@
-/* GastroBar en la página: pinta la carta (menu.ts) y atiende a los botones y al arrastre. El HTML está en components/GastroBarPage.astro. */
+/* GastroBar on the page: renders the menu (menu.ts) and handles the buttons and dragging. The HTML is in components/GastroBarPage.astro. */
 import type { Lang } from '../../lib/i18n.ts';
 import { COURSES, cleanName, dish, load, place, sample, save, shift, sorted, type Course, type Dish } from './menu.ts';
 import { sortable } from './sortable.ts';
@@ -21,17 +21,17 @@ export function mountGastroBar(root: HTMLElement) {
   const courseField = $<UiSelect>('course');
 
   let dishes = load() ?? sample(lang);
-  let before: Dish[] | null = null; // La carta de antes de borrar, para deshacer
+  let before: Dish[] | null = null; // The menu before deleting, to undo
   let removedText = '';
   let editing = 0;
   const selected = new Set<number>();
   const rows = new Map<number, HTMLElement>();
   const find = (id: number) => dishes.find((d) => d.id === id)!;
-  /** Devuelve el foco al botón de acciones de un plato */
+  /** Returns focus to a dish's actions button */
   const focusTrigger = (id: number) => rows.get(id)?.querySelector<UiButton>('dgonmej-ui-button')?.focus();
   const say = (text: string) => ($('live').textContent = text);
 
-  // ---------- Pintar
+  // ---------- Rendering
 
   function createRow(id: number) {
     const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -78,7 +78,7 @@ export function mountGastroBar(root: HTMLElement) {
       mates.forEach((d, i) => {
         if (!rows.has(d.id)) rows.set(d.id, createRow(d.id));
         const row = rows.get(d.id)!;
-        // Solo se mueve lo que ha cambiado de sitio: así no se pierde el foco
+        // Only what has changed place is moved: that way focus is not lost
         if (list.children[i] !== row) list.insertBefore(row, list.children[i] ?? null);
         updateRow(row, d, i, mates.length);
       });
@@ -101,7 +101,7 @@ export function mountGastroBar(root: HTMLElement) {
     $<UiButton>('restore').disabled = !picked.some((d) => d.off);
   }
 
-  /** Cualquier cambio en la carta. Deshacer solo vale para lo último que se ha borrado. */
+  /** Any change to the menu. Undo only applies to the last thing deleted. */
   function change(next: Dish[], message: string, undo: Dish[] | null = null) {
     dishes = next;
     before = undo;
@@ -110,7 +110,7 @@ export function mountGastroBar(root: HTMLElement) {
     say(message);
   }
 
-  // ---------- Lo que se hace con los platos
+  // ---------- What can be done with the dishes
 
   function setOff(ids: number[], off: boolean) {
     const n = dishes.filter((d) => ids.includes(d.id) && d.off !== off).length;
@@ -157,7 +157,7 @@ export function mountGastroBar(root: HTMLElement) {
       e.preventDefault();
       const name = cleanName(input.value);
       input.value = '';
-      input.focus(); // Para escribir el siguiente
+      input.focus(); // To type the next one
       if (name) change(sorted([...dishes, dish(course, name)]), t.added(name));
     });
     root.querySelector(`[data-select="${course}"]`)!.addEventListener('click', () => toggle(dishes.filter((d) => d.course === course)));
@@ -186,7 +186,7 @@ export function mountGastroBar(root: HTMLElement) {
     $('board-heading').focus({ preventScroll: true });
   });
 
-  // ---------- Editar
+  // ---------- Editing
 
   courseField.options = COURSES.map((value) => ({ value, label: t.one[value] }));
 
@@ -222,7 +222,7 @@ export function mountGastroBar(root: HTMLElement) {
   });
   dialog.addEventListener('ui-close', () => focusTrigger(editing));
 
-  // ---------- Arrastrar
+  // ---------- Dragging
 
   sortable($('board'), (row, list, next) => {
     const id = Number(row.dataset.id);
@@ -230,7 +230,7 @@ export function mountGastroBar(root: HTMLElement) {
     paint();
   });
 
-  // La carta cambiada en otra pestaña
+  // The menu changed in another tab
   addEventListener('storage', () => {
     dishes = load() ?? sample(lang);
     before = null;

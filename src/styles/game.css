@@ -1,6 +1,6 @@
 /*
- * Lo común de las páginas de juego (components/GamePage.astro): elegir nivel, resultado, marcador y pausa.
- * El tablero de cada juego va en su página.
+ * What the game pages share (components/GamePage.astro): level picker, result, scoreboard and pause.
+ * Each game's board goes in its own page.
  */
 .game {
   &[data-view='setup'] .console,
@@ -8,7 +8,7 @@
     display: none;
   }
 
-  /* ---------- Elegir nivel y resultado ---------- */
+  /* ---------- Level picker and result ---------- */
   .setup {
     display: grid;
     gap: var(--ui-space-8);
@@ -70,7 +70,7 @@
     text-wrap: pretty;
   }
 
-  /* La partida a medias: lo primero que se ofrece al volver */
+  /* The unfinished game: the first thing offered on return */
   .saved-game {
     margin-top: var(--ui-space-6);
     padding: var(--ui-space-5);
@@ -230,7 +230,7 @@
     color: var(--ui-color-primary-text);
   }
 
-  /* ---------- Juego ---------- */
+  /* ---------- Game ---------- */
   .console {
     display: grid;
     justify-content: center;

@@ -1,4 +1,4 @@
-// Imagen de la vista previa al compartir el enlace (1200 × 630), generada al compilar
+// Preview image shown when the link is shared (1200 × 630), generated at build time
 import { ogPng } from '../../lib/og.ts';
 
 export async function GET() {

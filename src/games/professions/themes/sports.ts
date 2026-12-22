@@ -1,4 +1,4 @@
-/* Deportes y su material: cada cosa al deporte en que se usa */
+/* Sports and their gear: each item to the sport it is used in */
 import { C, box, dot, line, oval, ring, shape, turn } from '../kit.ts';
 import type { Theme } from '../rules.ts';
 import { group, item } from './build.ts';
@@ -85,7 +85,7 @@ export const sports: Theme = {
   ],
 };
 
-/** El número de la calle de atletismo */
+/** The athletics lane number */
 function label3(text: string, color: string) {
   return `<text x="32" y="27" fill="${color}" font-size="10" font-weight="800" font-family="system-ui, sans-serif" text-anchor="middle">${text}</text>`;
 }

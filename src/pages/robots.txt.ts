@@ -1,4 +1,4 @@
-// robots.txt con el sitemap
+// robots.txt with the sitemap
 import { site } from '../lib/i18n.ts';
 
 export function GET() {

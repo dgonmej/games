@@ -1,4 +1,4 @@
-/* Los textos comunes de las votaciones, en los dos idiomas */
+/* The texts shared by the votes, in both languages */
 import type { Lang } from '../../lib/i18n.ts';
 
 const es = {
@@ -61,7 +61,7 @@ const en: Common = {
 
 export const votingText: Record<Lang, Common> = { es, en };
 
-/** Lo que pone cada votación: qué se vota, sin votos y con muchos empatados */
+/** What each vote provides: what is voted on, with no votes and with many tied */
 export interface VotingText extends Common {
   item: string;
   empty: string;

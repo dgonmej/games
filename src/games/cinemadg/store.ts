@@ -1,4 +1,4 @@
-/* Las entradas compradas, guardadas solo en el navegador (está en la página legal de dgonmej.com). De ellas salen las butacas ocupadas. */
+/* The tickets bought, stored only in the browser (listed on the dgonmej.com legal page). The taken seats come from them. */
 import { filmOf, sortSeats, type Ticket } from './theatre.ts';
 
 const KEY = 'games-cinemadg';
@@ -15,7 +15,7 @@ export function load(): Ticket[] {
     const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
     return Array.isArray(raw) ? raw.flatMap(clean) : [];
   } catch {
-    return []; // Sin almacenamiento o con datos rotos: se empieza de cero
+    return []; // No storage or broken data: start from scratch
   }
 }
 
@@ -24,6 +24,6 @@ export function save(tickets: Ticket[]) {
     if (tickets.length) localStorage.setItem(KEY, JSON.stringify(tickets));
     else localStorage.removeItem(KEY);
   } catch {
-    // Navegación privada o sin espacio: la entrada se ve igual
+    // Private browsing or out of space: the ticket shows anyway
   }
 }

@@ -1,18 +1,18 @@
-# Compila la web y la sube al servidor (/srv/apps/games) cuando un cambio llega a main y pasa la comprobación,
-# o a mano desde la pestaña Actions.
-# Secretos del repo: DEPLOY_SSH_KEY (clave privada solo para esta web: en el servidor, el usuario
-# autodeployer solo puede escribir con rsync en su carpeta), DEPLOY_HOST y DEPLOY_KNOWN_HOSTS.
+# Builds the site and uploads it to the server (/srv/apps/games) when a change reaches main and passes the check,
+# or by hand from the Actions tab.
+# Repo secrets: DEPLOY_SSH_KEY (private key for this site only: on the server, the autodeployer
+# user can only write with rsync into its folder), DEPLOY_HOST and DEPLOY_KNOWN_HOSTS.
 name: Deploy
 
 on:
-  # Al fusionar en main, solo cuando «Check» ha pasado en verde (si falla, no se despliega)
+  # On merge to main, only when «Check» has passed green (if it fails, nothing is deployed)
   workflow_run:
     workflows: [Check]
     types: [completed]
     branches: [main]
   workflow_dispatch:
 
-# Una sola a la vez: si llega otra, la que está en marcha se cancela (la nueva ya trae lo último)
+# One at a time: if another arrives, the running one is cancelled (the new one already has the latest)
 concurrency:
   group: desplegar
   cancel-in-progress: true
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   deploy:
-    # Desde «Check», solo si ha ido bien; a mano, siempre
+    # From «Check», only if it succeeded; manual runs, always
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -46,8 +46,8 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/despliegue
           chmod 600 ~/.ssh/despliegue
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # Primero los archivos y después las páginas, y lo antiguo se borra al final: así ninguna página publicada
-          # pide algo que no está (Cloudflare y el navegador guardarían ese 404)
+          # Files first and pages after, and old files are deleted at the end: that way no published page
+          # requests something that is missing (Cloudflare and the browser would cache that 404)
           subir() { rsync -rlz --chmod=D2775,F664 -e "ssh -i ~/.ssh/despliegue -o IdentitiesOnly=yes" "$@" dist/ "autodeployer@$HOST:"; }
           subir --exclude '*.html'
           subir --delete-after

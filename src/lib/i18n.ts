@@ -1,10 +1,10 @@
 /*
- * La web en español (en la raíz) y en inglés (en /en/). Aquí están los textos fijos; los de cada proyecto,
- * en los dos idiomas, en projects.ts.
+ * The site in Spanish (at the root) and English (under /en/). The fixed texts are here; each project's,
+ * in both languages, are in projects.ts.
  */
 export type Lang = 'es' | 'en';
 
-/** Rutas de una misma página en cada idioma (sin la barra inicial) */
+/** Paths of the same page in each language (without the leading slash) */
 export type Alternates = Record<Lang, string>;
 
 export const site = { url: 'https://games.dgonmej.com/', lang: 'es' as Lang, author: 'Diego González' };
@@ -13,7 +13,7 @@ export const languageNames: Record<Lang, string> = { es: 'Español', en: 'Englis
 export const ogLocales: Record<Lang, string> = { es: 'es_ES', en: 'en_GB' };
 
 export const homePath: Alternates = { es: '', en: 'en/' };
-/** La página legal es la común de dgonmej.com */
+/** The legal page is the shared one on dgonmej.com */
 export const legalUrl: Record<Lang, string> = { es: 'https://dgonmej.com/legal/', en: 'https://dgonmej.com/en/legal/' };
 
 export const ui = {

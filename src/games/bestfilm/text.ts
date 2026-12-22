@@ -1,4 +1,4 @@
-/* Los textos de Best Film, en los dos idiomas. Los de cualquier votación, en voting/text.ts. */
+/* Best Film's texts, in both languages. Those shared by any vote are in voting/text.ts. */
 import type { Lang } from '../../lib/i18n.ts';
 import { votingText } from '../voting/text.ts';
 

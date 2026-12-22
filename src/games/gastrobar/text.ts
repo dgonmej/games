@@ -1,4 +1,4 @@
-/* Los textos de GastroBar, en los dos idiomas */
+/* GastroBar's texts, in both languages */
 import type { Lang } from '../../lib/i18n.ts';
 import type { Course } from './menu.ts';
 

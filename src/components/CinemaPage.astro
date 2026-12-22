@@ -1,5 +1,5 @@
 ---
-/* DG Cines: cartelera, sala y entrada en una sola página. La lógica, en games/cinemadg; las películas, en lib/films.ts. */
+/* DG Cines: listings, auditorium and ticket on a single page. The logic is in games/cinemadg; the films, in lib/films.ts. */
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
@@ -21,10 +21,10 @@ const t = cinemaText[lang];
 const project = projects.find((p) => p.id === 'cinemadg')!;
 const alternates = project.path!;
 
-/* El plano, en unidades del SVG: cada butaca ocupa una celda entera, para que se acierte con el dedo */
+/* The seating plan, in SVG units: each seat takes a whole cell, so it is easy to hit with a finger */
 const CELL = { width: 26, height: 33 };
 const CURVE = 14;
-/** Las filas se curvan alrededor de la pantalla */
+/** The rows curve around the screen */
 const curve = (col: number) => CURVE * (1 - ((col - (COLS - 1) / 2) / ((COLS - 1) / 2)) ** 2);
 const width = COLS * CELL.width;
 const height = rows.length * CELL.height + CURVE;
@@ -84,7 +84,7 @@ const aisles = [2, COLS - 3];
           ))
         }
 
-        <!-- La sala va siempre a oscuras, como los juegos -->
+        <!-- The auditorium is always dark, like the games -->
         <div class="theatre" data-theme="dark">
           <dgonmej-ui-segmented-control data-time label={t.showtime} variant="accent"></dgonmej-ui-segmented-control>
 
@@ -182,7 +182,7 @@ const aisles = [2, COLS - 3];
 </script>
 
 <style is:global>
-  /* En pantallas pequeñas taparía las butacas de la derecha */
+  /* On small screens it would cover the seats on the right */
   body:has(#cinemadg[data-view='film']) .to-top {
     display: none;
   }
@@ -240,7 +240,7 @@ const aisles = [2, COLS - 3];
       text-wrap: pretty;
     }
 
-    /* ---------- Cartelera ---------- */
+    /* ---------- Listings ---------- */
     .films {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -340,7 +340,7 @@ const aisles = [2, COLS - 3];
       justify-content: space-between;
     }
 
-    /* ---------- Película ---------- */
+    /* ---------- Film ---------- */
     .booking {
       display: grid;
       gap: var(--ui-space-5);
@@ -351,7 +351,7 @@ const aisles = [2, COLS - 3];
       margin-bottom: calc(var(--ui-space-3) * -1);
     }
 
-    /* En el móvil la sala va antes que la sinopsis: es a lo que se viene */
+    /* On mobile the auditorium comes before the synopsis: it is what people come for */
     .film {
       display: contents;
     }
@@ -431,12 +431,12 @@ const aisles = [2, COLS - 3];
       .theatre {
         grid-area: 1 / 2 / span 4 / auto;
         align-self: start;
-        /* Lo que deja libre la pantalla, para que el botón de comprar quede a la vista */
+        /* Whatever the screen leaves free, so the buy button stays in view */
         --room: clamp(340px, (100dvh - 490px) * 1.6, 560px);
       }
     }
 
-    /* ---------- Sala ---------- */
+    /* ---------- Auditorium ---------- */
     .theatre {
       position: relative;
       display: grid;
@@ -456,7 +456,7 @@ const aisles = [2, COLS - 3];
       justify-self: center;
     }
 
-    /* En el móvil, de lado a lado: cuanto más grandes las butacas, mejor se aciertan */
+    /* On mobile, edge to edge: the bigger the seats, the easier they are to hit */
     @media (max-width: 479px) {
       .theatre {
         margin-inline: calc(var(--ui-space-4) * -1);
@@ -469,7 +469,7 @@ const aisles = [2, COLS - 3];
       margin-inline: calc(var(--ui-space-3) * -1);
     }
 
-    /* La pantalla pone la película, y su luz llega a las primeras filas */
+    /* The screen plays the film, and its light reaches the front rows */
     .screen {
       width: calc(min(100%, var(--room, 560px)) * 0.78);
       aspect-ratio: 3.4;
@@ -609,7 +609,7 @@ const aisles = [2, COLS - 3];
       font-size: var(--ui-font-size-footnote);
     }
 
-    /* La ayuda del teclado sale al llegar a las butacas con él */
+    /* The keyboard help shows when the seats are reached with it */
     .room:has(.seat:focus-visible) .keys {
       display: block;
     }
@@ -669,12 +669,12 @@ const aisles = [2, COLS - 3];
       }
     }
 
-    /* ---------- Entrada ---------- */
+    /* ---------- Ticket ---------- */
     .done .lead {
       margin-bottom: var(--ui-space-6);
     }
 
-    /* Papel en claro y en oscuro: así el QR siempre se lee. Las muescas son el corte entre las dos partes */
+    /* Paper in light and dark: that way the QR always reads. The notches are the cut between the two parts */
     .ticket {
       --notch: 11px;
       display: grid;
@@ -712,7 +712,7 @@ const aisles = [2, COLS - 3];
       mask-composite: intersect;
     }
 
-    /* Con sitio, la entrada va tumbada y se ve entera */
+    /* With room, the ticket lies sideways and is fully visible */
     @media (min-width: 720px) {
       .ticket {
         max-width: 720px;
@@ -734,7 +734,7 @@ const aisles = [2, COLS - 3];
         background: linear-gradient(rgb(11 20 22 / 0.28) 50%, transparent 0) 0 50% / 1.5px 10px repeat-y content-box, #fff;
       }
 
-      /* Centrado en su parte, sin contar la línea de corte */
+      /* Centered in its part, not counting the cut line */
       .code svg,
       .code p {
         transform: translateX(calc(var(--ui-space-5) / 2));

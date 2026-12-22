@@ -1,6 +1,6 @@
 /*
- * Lo común de los dibujos de Clasifica: rejilla de 64, formas planas y una misma paleta en todos los temas, para que
- * se distingan sobre el fondo oscuro y parezcan de la misma caja.
+ * What Clasifica's drawings share: a 64 grid, flat shapes and the same palette in every theme, so that
+ * they stand out on the dark background and look like they come from the same box.
  */
 export const C = {
   coral: '#fb7185',
@@ -12,7 +12,7 @@ export const C = {
   steel: '#c3d0d2',
   shade: '#8fa3a6',
   ink: '#22343a',
-  // Para los temas nuevos: los mismos tonos suaves, un poco más de gama
+  // For the new themes: the same soft tones, a slightly wider range
   sun: '#ffc46b',
   gold: '#eda643',
   orange: '#ff8f70',
@@ -29,7 +29,7 @@ export const C = {
   white: '#ffffff',
 };
 
-/** Trazo sin relleno, con los extremos redondos */
+/** Stroke without fill, with round ends */
 export const line = (d: string, color: string, width: number) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const shape = (d: string, color: string) => `<path d="${d}" fill="${color}"/>`;
 export const box = (x: number, y: number, w: number, h: number, r: number, color: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
@@ -37,12 +37,12 @@ export const dot = (x: number, y: number, r: number, color: string) => `<circle 
 export const ring = (x: number, y: number, r: number, color: string, width: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
 export const oval = (x: number, y: number, rx: number, ry: number, color: string) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${color}"/>`;
 export const turn = (degrees: number, content: string, x = 32, y = 32) => `<g transform="rotate(${degrees} ${x} ${y})">${content}</g>`;
-/** Mueve y escala un dibujo de 64: para repetir uno en pequeño */
+/** Moves and scales a 64 drawing: to repeat one at a smaller size */
 export const place = (x: number, y: number, scale: number, content: string) => `<g transform="translate(${x} ${y}) scale(${scale})">${content}</g>`;
-/** Texto corto en el dibujo (números, letras): con la fuente del sistema */
+/** Short text in the drawing (numbers, letters): with the system font */
 export const label = (x: number, y: number, text: string, color: string, size = 12) => `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="800" font-family="system-ui, sans-serif" text-anchor="middle">${text}</text>`;
 
-/** Un busto: hombros, cuello, cabeza y cara; lo que cambia es la ropa y lo que lleva en la cabeza */
+/** A bust: shoulders, neck, head and face; what changes is the clothing and what is on the head */
 export const bust = (skin: string, neck: string, clothes: string, under: string, over: string) =>
   under + shape('M8 64c0-13 9-18 24-18s24 5 24 18z', clothes) + shape('M25 40h14v8a7 7 0 0 1-14 0z', neck) + box(19, 18, 26, 28, 13, skin) + dot(27, 32, 1.9, C.ink) + dot(37, 32, 1.9, C.ink) + line('M28 38.5c2 2.2 6 2.2 8 0', C.ink, 2) + over;
 

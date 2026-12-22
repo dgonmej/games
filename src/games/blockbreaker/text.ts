@@ -1,4 +1,4 @@
-/* Los textos del juego en los dos idiomas. Los usa la página al compilar y el juego en el navegador. */
+/* The game's texts in both languages. Used by the page at build time and by the game in the browser. */
 import type { Lang } from '../../lib/i18n.ts';
 import { commonText } from '../text.ts';
 import { STREAK_SECONDS, SWAP_PENALTY } from './rules.ts';

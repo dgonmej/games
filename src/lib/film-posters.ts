@@ -1,4 +1,4 @@
-/* El cartel de cada película de films.ts, por su id */
+/* The poster of each film in films.ts, by its id */
 import type { ImageMetadata } from 'astro';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/films/*.jpg', { eager: true });

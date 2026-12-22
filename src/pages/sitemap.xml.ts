@@ -1,4 +1,4 @@
-// Sitemap: la portada y la ficha de cada proyecto y su versión nueva, cada página con su otro idioma
+// Sitemap: the home page and each project's page and its new version, each page with its other language
 import { homePath, site, type Alternates } from '../lib/i18n.ts';
 import { projectPaths, projects } from '../lib/projects.ts';
 

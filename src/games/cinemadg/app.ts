@@ -1,6 +1,6 @@
 /*
- * DG Cines en la página: la cartelera, la sala y la entrada son vistas de la misma página, cada una con su dirección (#coco/1830),
- * para que funcionen el botón de atrás y el QR. El HTML está en components/CinemaPage.astro.
+ * DG Cines on the page: the listings, the auditorium and the ticket are views of the same page, each with its own address (#coco/1830),
+ * so the back button and the QR work. The HTML is in components/CinemaPage.astro.
  */
 import type { Lang } from '../../lib/i18n.ts';
 import type { Film } from '../../lib/films.ts';
@@ -25,7 +25,7 @@ export function mountCinema(root: HTMLElement) {
   const price = (n: number) => money.format(n * PRICE);
   const seatName = (id: string) => t.seat(seatOf(id).row, seatOf(id).number);
   const list = new Intl.ListFormat(locale);
-  /** «Fila 3, butacas 5 y 6», una línea por fila */
+  /** «Fila 3, butacas 5 y 6», one line per row */
   const seatLines = (ids: string[]) =>
     rows.flatMap((row) => {
       const own = row.filter((s) => ids.includes(s.id));
@@ -47,11 +47,11 @@ export function mountCinema(root: HTMLElement) {
   let chosen: string[] = [];
   let taken = new Set<string>();
   let mine = new Set<string>();
-  /** Por dónde iba la cartelera, para volver al mismo sitio */
+  /** Where the listings were scrolled to, to return to the same spot */
   let listingsScroll = 0;
   let justBought = false;
 
-  // ---------- La sala
+  // ---------- The auditorium
 
   function paintSeat(id: string) {
     const el = seatEls.get(id)!;
@@ -64,7 +64,7 @@ export function mountCinema(root: HTMLElement) {
     el.setAttribute('aria-label', busy ? `${seatName(id)}, ${state === 'mine' ? t.mineSeat : t.takenSeat}` : seatName(id));
   }
 
-  /** Solo una butaca está en el orden del tabulador; entre ellas se va con las flechas */
+  /** Only one seat is in the tab order; the arrow keys move between them */
   function setCurrent(id: string, focus = false) {
     for (const [other, el] of seatEls) el.setAttribute('tabindex', other === id ? '0' : '-1');
     if (focus) seatEls.get(id)!.focus();
@@ -97,7 +97,7 @@ export function mountCinema(root: HTMLElement) {
     for (const { id } of seats) paintSeat(id);
     $('legend-mine').hidden = !mine.size;
     const free = seats.filter(({ id }) => !taken.has(id) && !mine.has(id));
-    // Se empieza por la butaca libre más centrada hacia el fondo
+    // Start with the most centered free seat towards the back
     const middle = (s: (typeof seats)[number]) => Math.abs(s.col - 6) + Math.abs(s.row - 4);
     setCurrent((free.length ? free : seats).reduce((best, s) => (middle(s) < middle(best) ? s : best)).id);
     paintSummary();
@@ -134,7 +134,7 @@ export function mountCinema(root: HTMLElement) {
     location.hash = ticketHash(ticket);
   });
 
-  // ---------- La entrada
+  // ---------- The ticket
 
   function paintTicket(ticket: Ticket) {
     const n = ticket.seats.length;
@@ -157,7 +157,7 @@ export function mountCinema(root: HTMLElement) {
     justBought = false;
   }
 
-  // ---------- Las entradas guardadas, en la cartelera
+  // ---------- The saved tickets, in the listings
 
   function paintSaved() {
     $('saved').hidden = !tickets.length;
@@ -185,9 +185,9 @@ export function mountCinema(root: HTMLElement) {
     $('listings-heading').focus({ preventScroll: true });
   });
 
-  // ---------- Las vistas
+  // ---------- The views
 
-  /** El otro idioma, en la misma película o entrada */
+  /** The other language, on the same film or ticket */
   function syncLanguage() {
     if (language) language.href = languagePath + location.hash;
   }
@@ -227,10 +227,10 @@ export function mountCinema(root: HTMLElement) {
     }
   }
 
-  // El navegador también intenta recolocar la página al volver atrás, pero la vista aún no está puesta
+  // The browser also tries to restore the scroll position when going back, but the view is not in place yet
   history.scrollRestoration = 'manual';
   addEventListener('hashchange', () => show());
-  // Las compras hechas en otra pestaña
+  // Purchases made in another tab
   addEventListener('storage', () => {
     tickets = load();
     if (root.dataset.view === 'listings') paintSaved();

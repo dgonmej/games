@@ -1,13 +1,13 @@
-/* Instrumentos: cada uno a su familia o a la música de donde viene */
+/* Instruments: each one to its family or to the music it comes from */
 import { C, box, dot, line, oval, ring, shape, turn } from '../kit.ts';
 import type { Theme } from '../rules.ts';
 import { group, item } from './build.ts';
 
-/** Un emblema: cuadro de color con un dibujo claro encima */
+/** An emblem: a colored square with a light drawing on top */
 const badge = (color: string, content: string) => box(4, 4, 56, 56, 14, color) + content;
 const W = C.white;
 
-/** Cuerpo de guitarra o violín: dos óvalos con cintura */
+/** Guitar or violin body: two ovals with a waist */
 const body = (x: number, y: number, s: number, color: string) => oval(x, y - 9 * s, 9 * s, 9 * s, color) + oval(x, y + 6 * s, 12 * s, 11 * s, color);
 
 export const instruments: Theme = {

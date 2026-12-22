@@ -1,24 +1,24 @@
 /*
- * Las reglas de BlockBreaker, sin nada de pantalla: tablero, figuras, líneas, puntos y rachas.
- * Las figuras no se giran al jugar: cada posición de una forma es una figura distinta.
+ * BlockBreaker's rules, with nothing about the screen: board, pieces, lines, points and streaks.
+ * Pieces are not rotated while playing: each orientation of a shape is a different piece.
  */
 export type Level = 'easy' | 'medium' | 'hard';
 
-/** El nivel marca el tiempo; el tablero se elige aparte, y empieza con el tamaño del nivel */
+/** The level sets the time; the board is chosen separately, and starts at the level's size */
 export const LEVELS: Record<Level, { size: number; seconds: number }> = {
   easy: { size: 10, seconds: 180 },
   medium: { size: 8, seconds: 120 },
   hard: { size: 6, seconds: 60 },
 };
 
-/** Lados posibles del tablero, en casillas: puede ser rectangular */
+/** Possible board sides, in cells: it can be rectangular */
 export const MIN_SIDE = 5;
 export const MAX_SIDE = 12;
 export const isSide = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= MIN_SIDE && (n as number) <= MAX_SIDE;
 
 export const TRAY = 3;
 export const POINTS_PER_CELL = 10;
-/** Segundos que cuesta cambiar las figuras cuando ninguna cabe */
+/** Seconds it costs to swap the pieces when none fits */
 export const SWAP_PENALTY = 5;
 
 export interface Point {
@@ -27,16 +27,16 @@ export interface Point {
 }
 
 export interface Shape {
-  /** La forma: da el color y el nombre, y es la misma en todas sus posiciones */
+  /** The shape: it gives the color and the name, and is the same in all its orientations */
   id: string;
-  /** Grados que está girada */
+  /** Degrees it is rotated */
   turn: number;
   cells: Point[];
   width: number;
   height: number;
 }
 
-/** Una forma en todas sus posiciones distintas: cada una es una figura */
+/** A shape in all its distinct orientations: each one is a piece */
 function shape(id: string, positions: number, ...rows: string[]): Shape[] {
   return Array.from({ length: positions }, (_, i) => {
     const current = rows;
@@ -52,7 +52,7 @@ function shape(id: string, positions: number, ...rows: string[]): Shape[] {
 }
 
 export const SHAPES: Shape[] = [
-  // Las siete formas del original, que solo salían en una posición
+  // The original's seven shapes, which only came in one orientation
   ...shape('O', 1, '##', '##'),
   ...shape('I', 2, '####'),
   ...shape('T', 4, '###', '.#.'),
@@ -60,14 +60,14 @@ export const SHAPES: Shape[] = [
   ...shape('Z', 2, '##.', '.##'),
   ...shape('L', 4, '#.', '#.', '##'),
   ...shape('J', 4, '.#', '.#', '##'),
-  // Las nuevas
+  // The new ones
   ...shape('I2', 2, '##'),
   ...shape('I3', 2, '###'),
   ...shape('V', 4, '#.', '##'),
   ...shape('X', 1, '.#.', '###', '.#.'),
 ];
 
-/** Cada casilla, fila a fila, guarda la figura que la ocupa (su posición en SHAPES) o null */
+/** Each cell, row by row, holds the piece that occupies it (its index in SHAPES) or null */
 export interface Board {
   width: number;
   height: number;
@@ -93,15 +93,15 @@ export const fits = (board: Board, s: Shape) => placements(board, s).length > 0;
 
 export interface Move {
   board: Board;
-  /** Casillas que ocupa la figura */
+  /** Cells the piece occupies */
   placed: number[];
-  /** Casillas que se vacían, sin repetir las de los cruces */
+  /** Cells that are cleared, without repeating those at crossings */
   cleared: number[];
   lines: number;
   points: number;
 }
 
-/** Coloca la figura (tiene que caber) y vacía a la vez las filas y columnas completas */
+/** Places the piece (it must fit) and clears the full rows and columns at once */
 export function place(board: Board, shapeIndex: number, p: Point): Move {
   const { width, height } = board;
   const s = SHAPES[shapeIndex];
@@ -119,10 +119,10 @@ export function place(board: Board, shapeIndex: number, p: Point): Move {
   return { board: { width, height, cells }, placed, cleared, lines: full.length, points: cleared.length * POINTS_PER_CELL * full.length };
 }
 
-/** Tres figuras al azar. Si alguna cabe, al menos una de las tres también; si no cabe ninguna, null */
+/** Three random pieces. If any fits, at least one of the three does too; if none fits, null */
 export function deal(board: Board, random = Math.random): number[] | null {
   const any = <T>(from: T[]) => from[Math.floor(random() * from.length)];
-  // Primero la forma y luego la posición: si no, saldrían sobre todo las que tienen cuatro
+  // First the shape and then the orientation: otherwise the ones with four would come up most
   const pick = (from: number[]) => {
     const id = any([...new Set(from.map((i) => SHAPES[i].id))]);
     return any(from.filter((i) => SHAPES[i].id === id));
@@ -136,8 +136,8 @@ export function deal(board: Board, random = Math.random): number[] | null {
 }
 
 /**
- * Dónde poner la figura al señalar una casilla: el sitio que la cubre y la deja más centrada en ella.
- * Si ninguno que la cubra vale, el centrado, aunque no quepa (para enseñar que no se puede).
+ * Where to put the piece when pointing at a cell: the spot that covers it and leaves it most centered on it.
+ * If none that covers it is valid, the centered one, even if it does not fit (to show that it cannot go there).
  */
 export function placementAt(board: Board, s: Shape, target: Point): Point {
   const distance = (p: Point) => Math.hypot(p.x + (s.width - 1) / 2 - target.x, p.y + (s.height - 1) / 2 - target.y);
@@ -145,7 +145,7 @@ export function placementAt(board: Board, s: Shape, target: Point): Point {
   return options.find((p) => canPlace(board, s, p)) ?? clampTo(board, s, options[0]);
 }
 
-/** La posición más cercana que deja la figura dentro del tablero */
+/** The closest position that keeps the piece inside the board */
 export const clampTo = (board: Board, s: Shape, p: Point): Point => ({
   x: Math.min(Math.max(p.x, 0), board.width - s.width),
   y: Math.min(Math.max(p.y, 0), board.height - s.height),
@@ -154,9 +154,9 @@ export const clampTo = (board: Board, s: Shape, p: Point): Point => ({
 // ---------- Rachas
 
 /**
- * Racha: jugadas seguidas que completan alguna línea, sin dejar pasar más de STREAK_SECONDS entre una y la
- * siguiente. Según cuántas lleva, los puntos se multiplican; si se pasa el tiempo, vuelve a cero.
- * Completar varias líneas a la vez ya se premia aparte (ver place), así que aquí cuenta cada jugada una vez.
+ * Streak: consecutive moves that complete some line, with no more than STREAK_SECONDS between one and the
+ * next. Depending on how many there are, points are multiplied; if the time runs out, it goes back to zero.
+ * Completing several lines at once is already rewarded separately (see place), so here each move counts once.
  */
 export const STREAK_SECONDS = 8;
 export const STREAK_STEPS = [
@@ -165,8 +165,8 @@ export const STREAK_STEPS = [
   { moves: 6, times: 4 },
 ];
 
-/** Lo que multiplica una racha de tantas jugadas: 1 si aún no es racha */
+/** The multiplier for a streak of that many moves: 1 if it is not a streak yet */
 export const streakTimes = (moves: number) => STREAK_STEPS.findLast((step) => moves >= step.moves)?.times ?? 1;
 
-/** Las jugadas de la racha tras otra que completa líneas, con «gap» segundos desde la anterior (o null si no había) */
+/** The streak's moves after another one that completes lines, «gap» seconds after the previous one (or null if there was none) */
 export const nextStreak = (current: number, gap: number | null) => (gap !== null && gap <= STREAK_SECONDS ? current + 1 : 1);

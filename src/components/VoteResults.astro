@@ -1,5 +1,5 @@
 ---
-/* Los resultados de una votación: gráfico, tabla y borrar votos. La lógica, en games/voting/page.ts. */
+/* A vote's results: chart, table and clearing votes. The logic is in games/voting/page.ts. */
 import type { VotingText } from '../games/voting/text.ts';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 const { t } = Astro.props;
 ---
 
-<!-- El recuento va sobre tinta, como los juegos: los carteles resaltan igual en claro y en oscuro -->
+<!-- The tally is on ink, like the games: the posters stand out the same in light and dark -->
 <section class="results" id="results" data-results data-theme="dark" aria-labelledby="results-heading">
   <h2 id="results-heading" data-results-heading tabindex="-1">{t.results}</h2>
   <p class="empty" data-empty>{t.empty}</p>

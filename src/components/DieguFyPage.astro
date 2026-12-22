@@ -1,5 +1,5 @@
 ---
-/* DieguFy: el reproductor y su lista. La lógica, en games/diegufy. */
+/* DieguFy: the player and its playlist. The logic is in games/diegufy. */
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
@@ -152,7 +152,7 @@ const first = LIST[0];
       min-width: 0;
     }
 
-    /* ---------- La pantalla: el vídeo o, con una canción, el ecualizador en su color ---------- */
+    /* ---------- The screen: the video or, with a song, the equalizer in its color ---------- */
     .screen {
       position: relative;
       overflow: hidden;
@@ -219,12 +219,12 @@ const first = LIST[0];
       font-size: var(--ui-font-size-subhead);
     }
 
-    /* Vacío no ocupa, pero sigue ahí: si no, los lectores de pantalla pueden no anunciarlo */
+    /* Empty it takes no space, but it is still there: otherwise screen readers may not announce it */
     .error:empty {
       margin-top: 0;
     }
 
-    /* ---------- Controles ---------- */
+    /* ---------- Controls ---------- */
     .timeline {
       display: flex;
       flex-wrap: wrap;
@@ -303,7 +303,7 @@ const first = LIST[0];
       background: rgb(255 255 255 / 0.16);
     }
 
-    /* ---------- La lista ---------- */
+    /* ---------- The playlist ---------- */
     .list h2 {
       padding: 0 var(--ui-space-2) var(--ui-space-2);
     }
@@ -390,7 +390,7 @@ const first = LIST[0];
       font-variant-numeric: tabular-nums;
     }
 
-    /* Las tres barras del original, en lo que está sonando */
+    /* The original's three bars, on what is playing */
     .mini {
       display: flex;
       align-items: flex-end;

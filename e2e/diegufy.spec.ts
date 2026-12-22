@@ -1,6 +1,6 @@
 /*
- * DieguFy: la lista, los controles y qué pasa al acabar o fallar una pista. La reproducción se simula: en la
- * integración continua no siempre hay con qué decodificar.
+ * DieguFy: the playlist, the controls and what happens when a track ends or fails. Playback is simulated: in
+ * continuous integration there is not always anything to decode with.
  */
 import { devices, expect, test, type Page } from '@playwright/test';
 import { readFileSync, statSync } from 'node:fs';
@@ -43,7 +43,7 @@ async function open(page: Page) {
   await expect(page.locator('[data-item]').first()).toBeEnabled();
 }
 
-test('la lista da la vuelta, el reloj y los niveles', () => {
+test('the playlist wraps around, the clock and the levels', () => {
   expect(step(LIST.length - 1, 1)).toBe(0);
   expect(step(0, -1)).toBe(LIST.length - 1);
   expect([clock(0), clock(65.9), clock(NaN)]).toEqual(['0:00', '1:05', '0:00']);
@@ -53,7 +53,7 @@ test('la lista da la vuelta, el reloj y los niveles', () => {
   expect(levelsAt(levels, 99)).toEqual(Array(BANDS).fill(0));
 });
 
-test('cada pista tiene sus archivos', () => {
+test('each track has its files', () => {
   for (const item of LIST) {
     expect(statSync(FILES + item.file).size, item.file).toBeGreaterThan(100_000);
     if (item.type === 'audio') expect(readFileSync(`${FILES}${item.id}.txt`, 'utf8').length / BANDS / 10, item.id).toBeCloseTo(item.duration, -1);
@@ -61,7 +61,7 @@ test('cada pista tiene sus archivos', () => {
   }
 });
 
-test('reproducir, pausar, saltar diez segundos y cambiar de pista', async ({ page }) => {
+test('play, pause, skip ten seconds and change track', async ({ page }) => {
   await open(page);
   await button(page, 'Reproducir').click();
   await expect(button(page, 'Pausar')).toBeVisible();
@@ -85,7 +85,7 @@ test('reproducir, pausar, saltar diez segundos y cambiar de pista', async ({ pag
   await expect(page.locator('video')).toHaveAttribute('data-src', '/diegufy/tin-man.m4a');
 });
 
-test('con el teclado se va a cualquier punto y se cambia el volumen', async ({ page }) => {
+test('with the keyboard you can seek anywhere and change the volume', async ({ page }) => {
   await open(page);
   await page.getByRole('slider', { name: 'Posición' }).focus();
   await page.keyboard.press('ArrowRight');
@@ -100,7 +100,7 @@ test('con el teclado se va a cualquier punto y se cambia el volumen', async ({ p
   await expect(volume).toHaveValue('9');
 });
 
-test('al acabar suena la siguiente, y los subtítulos solo van con los vídeos', async ({ page }) => {
+test('when one ends the next plays, and subtitles only go with videos', async ({ page }) => {
   await open(page);
   await expect(button(page, 'Poner subtítulos')).toBeDisabled();
   await emit(page, 'ended');
@@ -114,7 +114,7 @@ test('al acabar suena la siguiente, y los subtítulos solo van con los vídeos',
   await expect(button(page, 'Quitar subtítulos')).toBeDisabled();
 });
 
-test('si una pista falla, avisa y pasa a la siguiente; si fallan todas, se para', async ({ page }) => {
+test('if a track fails, it warns and moves to the next; if they all fail, it stops', async ({ page }) => {
   await page.clock.install();
   await open(page);
   const fail = () =>
@@ -135,7 +135,7 @@ test('si una pista falla, avisa y pasa a la siguiente; si fallan todas, se para'
   await expect(title(page)).toHaveText('Please Stay');
 });
 
-test('en el iPhone no sale la barra de volumen, que allí no hace nada, pero sí el botón de silencio', async ({ browser }) => {
+test('on iPhone the volume slider, which does nothing there, is hidden, but the mute button is shown', async ({ browser }) => {
   const context = await browser.newContext({ ...devices['iPhone 15'] });
   const page = await context.newPage();
   await open(page);

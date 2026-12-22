@@ -1,5 +1,5 @@
 ---
-/* BlockBreaker: el tablero y las figuras. Lo común de los juegos está en GamePage.astro; la lógica, en games/blockbreaker. */
+/* BlockBreaker: the board and the pieces. What the games share is in GamePage.astro; the logic, in games/blockbreaker. */
 import GamePage from './GamePage.astro';
 import { gameText } from '../games/blockbreaker/text.ts';
 import type { Lang } from '../lib/i18n.ts';
@@ -40,7 +40,7 @@ const t = gameText[lang];
 
 <style is:global>
   #blockbreaker {
-    /* --side es el lado del tablero: lo que deja libre la pantalla, para no tener que desplazarse */
+    /* --side is the board's side: whatever the screen leaves free, so there is no need to scroll */
     .console {
       --side: min(100vw - 56px, 100dvh - 304px, 560px);
     }
@@ -49,7 +49,7 @@ const t = gameText[lang];
       width: var(--side);
     }
 
-    /* El tablero puede ser rectangular: el lado largo ocupa --side y el corto, lo que le toque */
+    /* The board can be rectangular: the long side takes --side and the short one, whatever it works out to */
     .board {
       --long: max(var(--w, 10), var(--h, 10));
       display: grid;
@@ -87,7 +87,7 @@ const t = gameText[lang];
     }
 
 
-    /* Dónde caerá la figura y qué líneas completa */
+    /* Where the piece will land and which lines it completes */
     .board .cell.line {
       box-shadow: 0 0 0 2px #fff;
     }
@@ -154,7 +154,7 @@ const t = gameText[lang];
       opacity: 0.2;
     }
 
-    /* No cabe en ningún sitio ahora mismo */
+    /* It does not fit anywhere right now */
     .tray .stuck .figure {
       opacity: 0.35;
     }
@@ -179,7 +179,7 @@ const t = gameText[lang];
       display: none;
     }
 
-    /* ---------- Rachas: colores más vivos, un brillo en la consola, el mensaje y la barra que se vacía ---------- */
+    /* ---------- Streaks: brighter colors, a glow on the console, the message and the draining bar ---------- */
     &[data-streak='2'] {
       --streak-filter: hue-rotate(28deg) saturate(1.7) brightness(1.08);
       --streak-glow: radial-gradient(80% 70% at 20% 0%, rgb(251 191 36 / 0.42), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgb(249 115 22 / 0.32), transparent 70%);
@@ -273,7 +273,7 @@ const t = gameText[lang];
       }
     }
 
-    /* ---------- Pausa ---------- */
+    /* ---------- Pause ---------- */
     &.paused .board .cell > *,
     &.paused .tray .figure {
       visibility: hidden;
@@ -283,7 +283,7 @@ const t = gameText[lang];
       opacity: 0.25;
     }
 
-    /* ---------- Pantallas apaisadas: el tablero a la izquierda y lo demás al lado ---------- */
+    /* ---------- Landscape screens: the board on the left and the rest beside it ---------- */
     @media (min-aspect-ratio: 1) and (min-width: 560px) {
       .console {
         --side: min(100dvh - 116px, 100vw - 300px, 640px);
@@ -304,7 +304,7 @@ const t = gameText[lang];
         width: auto;
       }
 
-      /* El tiempo y los botones en una fila; los puntos, en la siguiente */
+      /* The time and the buttons on one row; the score, on the next */
       .points {
         order: 1;
         flex-basis: 100%;
@@ -352,7 +352,7 @@ const t = gameText[lang];
     }
   }
 
-  /* Las figuras, fuera de #blockbreaker: la copia que se arrastra cuelga de <body> */
+  /* The pieces, outside #blockbreaker: the dragged copy hangs from <body> */
   .block {
     display: block;
     border-radius: 18%;
@@ -373,7 +373,7 @@ const t = gameText[lang];
     filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
   }
 
-  /* Un coral para cada forma, del claro al vivo de la marca */
+  /* A coral for each shape, from light to the brand's bright one */
   [data-shape='O'] { --tone: #fda4a4; }
   [data-shape='I'] { --tone: #f43f5e; }
   [data-shape='T'] { --tone: #fb7c8a; }

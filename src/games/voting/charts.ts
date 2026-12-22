@@ -1,23 +1,23 @@
 /*
- * Los tres gráficos, en SVG. En la tarta y el dónut cada trozo es un pedazo del cartel o de la foto: diez colores no se distinguirían entre sí.
- * Lo que tiene votos lleva data-mark, para señalarlo al pasar por encima.
+ * The three charts, in SVG. In the pie and the donut each slice is a piece of the poster or photo: ten colors would be indistinguishable.
+ * Whatever has votes carries data-mark, to highlight it on hover.
  */
 import { REST, type Result } from './votes.ts';
 
 export type Chart = 'bars' | 'pie' | 'donut';
 
-/** Lado del dibujo */
+/** Side of the drawing */
 export const SIZE = 360;
 const RADIUS = 172;
 const HOLE = 84;
 const GAP = 3;
-/** Las columnas que caben */
+/** The columns that fit */
 export const COLUMNS = 10;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const point = (r: number, turn: number) => [round(SIZE / 2 + r * Math.sin(turn * 2 * Math.PI)), round(SIZE / 2 - r * Math.cos(turn * 2 * Math.PI))];
 
-/** Un trozo entre dos vueltas (0 arriba, 1 al completarla), con agujero o sin él */
+/** A slice between two turns (0 at the top, 1 when complete), with or without a hole */
 export function slicePath(from: number, to: number, hole: number) {
   const ring = (r: number) => `M${SIZE / 2} ${SIZE / 2 - r}a${r} ${r} 0 1 1 0 ${2 * r}a${r} ${r} 0 1 1 0 ${-2 * r}z`;
   if (to - from > 0.9999) return ring(RADIUS) + (hole ? ring(hole) : '');
@@ -29,7 +29,7 @@ export function slicePath(from: number, to: number, hole: number) {
   return `M${x1} ${y1}A${RADIUS} ${RADIUS} 0 ${large} 1 ${x2} ${y2}L${x3} ${y3}${hole ? `A${hole} ${hole} 0 ${large} 0 ${x4} ${y4}` : ''}z`;
 }
 
-/** El rectángulo que ocupa el trozo, para encajar en él el cartel */
+/** The rectangle the slice takes up, to fit the poster into it */
 function box(from: number, to: number, hole: number) {
   const points = Array.from({ length: 33 }, (_, i) => from + ((to - from) * i) / 32).flatMap((turn) => [point(RADIUS, turn), point(hole, turn)]);
   const xs = points.map((p) => p[0]);
@@ -47,14 +47,14 @@ function round360(results: Result[], hole: number, poster: (id: string) => strin
     const b = box(from, to, hole);
     const d = slicePath(from, to, hole);
     const [cx, cy] = voted.length === 1 ? [SIZE / 2, SIZE - 56] : point(hole ? (RADIUS + hole) / 2 : RADIUS * 0.66, (from + to) / 2);
-    // Solo donde cabe; el resto está en la tabla
+    // Only where it fits; the rest is in the table
     const label = r.share >= 0.1 ? `<g class="label"><rect x="${cx - 27}" y="${cy - 14}" width="54" height="28" rx="14"/><text x="${cx}" y="${cy + 5.5}">${percent(r.share)}</text></g>` : '';
     return `<g data-mark="${r.id}"><clipPath id="slice-${r.id}"><path clip-rule="evenodd" d="${d}"/></clipPath>${r.id === REST ? `<path class="rest" fill-rule="evenodd" d="${d}"/>` : `<image href="${poster(r.id)}" x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" preserveAspectRatio="xMidYMin slice" clip-path="url(#slice-${r.id})"/>`}<path class="${voted.length > 1 ? 'edge' : 'hit'}" fill-rule="evenodd" d="${d}" stroke-width="${GAP}"/>${label}</g>`;
   });
   return slices.join('');
 }
 
-/** Columnas sobre los carteles, en el orden de `order`, y con hueco siempre para diez */
+/** Columns over the posters, in the order of `order`, and always with room for ten */
 function bars(results: Result[], order: string[], poster: (id: string) => string) {
   const step = SIZE / COLUMNS;
   const start = (SIZE - step * order.length) / 2;
@@ -79,7 +79,7 @@ interface Options {
   order: string[];
   poster: (id: string) => string;
   percent: (share: number) => string;
-  /** Lo que va en el agujero del dónut: el total y su nombre */
+  /** What goes in the donut's hole: the total and its name */
   total: [number: string, unit: string];
 }
 

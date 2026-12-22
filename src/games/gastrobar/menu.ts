@@ -1,4 +1,4 @@
-/* La carta: los platos, lo que se hace con ellos y su copia en el navegador (está en la página legal de dgonmej.com) */
+/* The menu: the dishes, what can be done with them and their copy in the browser (listed on the dgonmej.com legal page) */
 import type { Lang } from '../../lib/i18n.ts';
 
 export const COURSES = ['starter', 'first', 'second', 'dessert'] as const;
@@ -8,7 +8,7 @@ export interface Dish {
   id: number;
   course: Course;
   name: string;
-  /** Tachado: hoy no hay */
+  /** Struck through: none today */
   off: boolean;
 }
 
@@ -18,20 +18,20 @@ export const MAX_NAME = 80;
 const isCourse = (x: unknown): x is Course => COURSES.includes(x as Course);
 export const cleanName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
 
-/** La carta va siempre por categorías; dentro de cada una, en el orden que se le dé */
+/** The menu is always by category; within each one, in whatever order it is given */
 export const sorted = (dishes: Dish[]) => COURSES.flatMap((c) => dishes.filter((d) => d.course === c));
 
 let lastId = 0;
 export const dish = (course: Course, name: string, off = false): Dish => ({ id: ++lastId, course, name, off });
 
-/** null si no se ha guardado ninguna; vacía, si se ha vaciado */
+/** null if none has been saved; empty, if it has been emptied */
 export function load(): Dish[] | null {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (!Array.isArray(raw)) return null;
     return sorted(raw.flatMap((d) => (isCourse(d?.course) && typeof d.name === 'string' && cleanName(d.name) ? [dish(d.course, cleanName(d.name), d.off === true)] : [])));
   } catch {
-    return null; // Sin almacenamiento o con datos rotos: la carta de ejemplo
+    return null; // No storage or broken data: the sample menu
   }
 }
 
@@ -39,11 +39,11 @@ export function save(dishes: Dish[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(dishes.map(({ course, name, off }) => ({ course, name, off }))));
   } catch {
-    // Navegación privada o sin espacio: la carta funciona hasta cerrar la página
+    // Private browsing or out of space: the menu works until the page is closed
   }
 }
 
-/** Cambia de sitio un plato: delante de otro, o al final de una categoría */
+/** Moves a dish: before another, or to the end of a category */
 export function place(dishes: Dish[], id: number, course: Course, before: number | null): Dish[] {
   const moving = dishes.find((d) => d.id === id);
   if (!moving || before === id) return dishes;
@@ -53,7 +53,7 @@ export function place(dishes: Dish[], id: number, course: Course, before: number
   return sorted(rest);
 }
 
-/** Un puesto arriba (-1) o abajo (1) dentro de su categoría */
+/** One place up (-1) or down (1) within its category */
 export function shift(dishes: Dish[], id: number, by: -1 | 1): Dish[] {
   const { course } = dishes.find((d) => d.id === id)!;
   const mates = dishes.filter((d) => d.course === course);
@@ -77,5 +77,5 @@ const SAMPLE: Record<Lang, Record<Course, string[]>> = {
   },
 };
 
-/** La carta de ejemplo, con las lentejas agotadas */
+/** The sample menu, with the lentils sold out */
 export const sample = (lang: Lang) => COURSES.flatMap((c) => SAMPLE[lang][c].map((name, i) => dish(c, name, c === 'first' && i === 1)));

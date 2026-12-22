@@ -1,4 +1,4 @@
-/* Profesiones: cada herramienta a quien la usa. Las cuatro primeras son las del juego de 2018 */
+/* Professions: each tool to whoever uses it. The first four are the ones from the 2018 game */
 import { C, box, bust, dot, label, line, oval, ring, shape, turn } from '../kit.ts';
 import type { Theme } from '../rules.ts';
 import { group, item } from './build.ts';

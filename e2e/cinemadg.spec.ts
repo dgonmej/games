@@ -1,4 +1,4 @@
-/* DG Cines: la sala, los QR y compras con teclado, con ratón y en el móvil */
+/* DG Cines: the auditorium, the QR codes and purchases with the keyboard, with the mouse and on mobile */
 import { createHash } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { createQr, qrPath } from '../src/games/cinemadg/qr.ts';
@@ -10,7 +10,7 @@ const seat = (page: Page, id: string) => page.locator(`[data-seats] [data-seat="
 const taken = takenByOthers('coco', '20:15');
 const free = seats.map((s) => s.id).filter((id) => !taken.has(id));
 
-test('la sala sale del plano y cada sesión tiene sitio y gente, siempre la misma', () => {
+test('the auditorium comes from the plan and each showing has room and people, always the same', () => {
   expect(rows.map((r) => r.length)).toEqual([11, 11, 11, 11, 11, 13]);
   for (const film of films)
     for (const time of film.showtimes) {
@@ -21,16 +21,16 @@ test('la sala sale del plano y cada sesión tiene sitio y gente, siempre la mism
     }
 });
 
-test('las flechas no se salen de la sala y cruzan los pasillos', () => {
+test('the arrow keys stay inside the auditorium and cross the aisles', () => {
   expect(neighbour('1-1', 'ArrowUp')).toBe('1-1');
   expect(neighbour('1-1', 'ArrowLeft')).toBe('1-1');
   expect(neighbour('6-13', 'ArrowDown')).toBe('6-13');
   expect(neighbour('3-2', 'ArrowRight')).toBe('3-3');
-  expect(neighbour('6-7', 'ArrowUp')).toBe('5-6'); // la del centro, en las dos filas
+  expect(neighbour('6-7', 'ArrowUp')).toBe('5-6'); // the middle one, in both rows
   expect(neighbour('3-5', 'End')).toBe('3-11');
 });
 
-test('una dirección inventada lleva a lo más cercano que existe', () => {
+test('a made-up address leads to the closest thing that exists', () => {
   expect(parseHash('')).toEqual({ view: 'listings' });
   expect(parseHash('#nada/2015')).toEqual({ view: 'listings' });
   expect(parseHash('#coco/9999')).toMatchObject({ view: 'film', time: '16:50' });
@@ -39,21 +39,21 @@ test('una dirección inventada lleva a lo más cercano que existe', () => {
   expect(parseHash(ticketHash(ticket))).toMatchObject({ view: 'ticket', ticket });
 });
 
-test('los QR son los que se comprobaron con un lector de verdad', () => {
+test('the QR codes are the ones checked with a real reader', () => {
   const url = 'https://games.dgonmej.com/cinemadg/cartelera/#ticket/coco/2015/3-3.3-4';
   const hash = (text: string) => createHash('sha256').update(createQr(text).map((r) => r.map(Number).join('')).join('\n')).digest('hex').slice(0, 16);
   expect(['DG Cines', url, url.padEnd(120, '.3-5'), url.padEnd(213, '.3-5')].map(hash)).toEqual(['45f6362b73d9d127', 'bd25706400b68cf6', 'a4f377eb11f3f186', '7f3dfaa6e5080bf4']);
   expect(() => createQr('a'.repeat(214))).toThrow(RangeError);
 });
 
-test('una compra entera con el teclado, y las butacas siguen ocupadas al volver', async ({ page }) => {
+test('a whole purchase with the keyboard, and the seats are still taken on return', async ({ page }) => {
   await page.goto(PAGE);
   await page.locator('[data-card="coco"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Coco' })).toBeFocused();
   await page.locator('[data-time]').getByText('20:15').click();
   await expect(page).toHaveURL(/#coco\/2015$/);
-  // Solo una butaca está en el orden del tabulador
+  // Only one seat is in the tab order
   const current = page.locator('[data-seats] [tabindex="0"]');
   await expect(current).toHaveCount(1);
   await current.focus();
@@ -62,25 +62,25 @@ test('una compra entera con el teclado, y las butacas siguen ocupadas al volver'
   await expect(seat(page, start)).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('ArrowLeft');
   await expect(seat(page, neighbour(start, 'ArrowLeft'))).toBeFocused();
-  // Se quita igual que se pone
+  // It is removed the same way it is added
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   await expect(seat(page, start)).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-total]')).toHaveText(/8,75/);
-  // En WebKit de Mac el tabulador se salta los botones si no está activado en los ajustes
+  // In WebKit on Mac, Tab skips buttons unless it is enabled in the settings
   await page.getByRole('button', { name: 'Comprar 1 entrada' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Tu entrada' })).toBeFocused();
 
-  // El QR lleva a esta misma entrada
+  // The QR leads to this same ticket
   await expect(page.locator('[data-qr-path]')).toHaveAttribute('d', qrPath(createQr(page.url())).d);
   await page.goto(`${PAGE}#coco/2015`);
   await page.reload();
   await expect(seat(page, start)).toHaveAttribute('aria-disabled', 'true');
   await expect(seat(page, start)).toHaveAttribute('aria-label', /ya es tuya/);
 
-  // Y se pueden borrar
+  // And they can be deleted
   await page.getByRole('link', { name: 'Cartelera' }).click();
   await expect(page.locator('[data-saved-list] a')).toHaveCount(1);
   await page.getByRole('button', { name: 'Borrar mis entradas' }).click();
@@ -89,7 +89,7 @@ test('una compra entera con el teclado, y las butacas siguen ocupadas al volver'
   await expect(seat(page, start)).toHaveAttribute('data-state', 'free');
 });
 
-test('las ocupadas no se eligen, hay un máximo por compra y cambiar de sesión empieza de cero', async ({ page }) => {
+test('taken seats cannot be picked, there is a maximum per purchase and changing showing starts from scratch', async ({ page }) => {
   await page.goto(`${PAGE}#coco/2015`);
   await seat(page, [...taken][0]).click({ force: true });
   await expect(page.getByRole('button', { name: 'Comprar' })).toBeDisabled();
@@ -100,7 +100,7 @@ test('las ocupadas no se eligen, hay un máximo por compra y cambiar de sesión 
   await expect(page.locator('[data-seats] [data-state="chosen"]')).toHaveCount(0);
 });
 
-test('el botón de atrás vuelve a la cartelera por donde iba, y el idioma cambia sin perder la película', async ({ page }) => {
+test('the back button returns to the listings where they were, and the language changes without losing the film', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto(PAGE);
   await page.locator('[data-card="moana"]').scrollIntoViewIfNeeded();
@@ -118,17 +118,17 @@ test('el botón de atrás vuelve a la cartelera por donde iba, y el idioma cambi
   await expect(page.getByRole('heading', { name: 'Moana' })).toBeVisible();
 });
 
-test.describe('en el móvil', () => {
+test.describe('on mobile', () => {
   test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
-  test('una compra tocando, sin desbordar en ninguna vista', async ({ page }) => {
+  test('a purchase by tapping, with no overflow in any view', async ({ page }) => {
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.goto('/en/cinemadg/listings/');
-    // La barra de desplazamiento del WebKit de escritorio se queda con los toques del borde; en un móvil no está
+    // Desktop WebKit's scrollbar captures taps on the edge; on a phone it is not there
     await page.addStyleTag({ content: 'html { scrollbar-width: none }' });
     await page.locator('[data-card="coco"]').tap();
     await fits();
-    // Se aciertan con el dedo, también en la pantalla más pequeña
+    // They can be hit with a finger, on the smallest screen too
     expect((await seat(page, '1-1').boundingBox())!.width).toBeGreaterThanOrEqual(23.9);
     const chosen = seats.map((s) => s.id).filter((id) => !takenByOthers('coco', '16:50').has(id)).slice(-MAX_SEATS);
     for (const id of chosen) await seat(page, id).tap();

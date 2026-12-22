@@ -1,5 +1,5 @@
 ---
-/* GastroBar: la carta en una pizarra. La lógica, en games/gastrobar. */
+/* GastroBar: the menu on a chalkboard. The logic is in games/gastrobar. */
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
 import Header from './Header.astro';
@@ -46,7 +46,7 @@ const dishes = sample(lang);
                   <h3 id={`course-${course}`}>{t.courses[course]}</h3>
                   <button type="button" data-select={course} hidden />
                 </div>
-                {/* La carta de ejemplo, para que la página no llegue vacía; al cargar se cambia por la guardada */}
+                {/* The sample menu, so the page does not arrive empty; on load it is replaced with the saved one */}
                 <ul data-list={course} aria-labelledby={`course-${course}`}>
                   {dishes.filter((d) => d.course === course).map((d) => <li class:list={['still', { off: d.off }]}><span class="name"><span>{d.name}</span></span></li>)}
                 </ul>
@@ -106,7 +106,7 @@ const dishes = sample(lang);
 </script>
 
 <style is:global>
-  /* La barra ocupa el mismo sitio que el botón de volver arriba */
+  /* The bar takes the same place as the back-to-top button */
   body:has(#gastrobar .bar:not([hidden])) .to-top {
     display: none;
   }
@@ -146,9 +146,9 @@ const dishes = sample(lang);
       text-wrap: pretty;
     }
 
-    /* ---------- La pizarra: la tinta de los juegos, con una tiza por categoría ---------- */
+    /* ---------- The chalkboard: the games' ink, with one chalk per category ---------- */
     .board {
-      /* Los menús, casi opacos: debajo hay texto */
+      /* The menus, almost opaque: there is text underneath */
       --ui-material-bg-translucent: rgb(29 42 45 / 0.96);
       padding: var(--ui-space-5) var(--ui-space-4);
       border-radius: 24px;
@@ -304,7 +304,7 @@ const dishes = sample(lang);
       transition: color var(--ui-duration-base) var(--ui-ease-standard);
     }
 
-    /* El tachado se traza de izquierda a derecha, como con la tiza */
+    /* The strikethrough is drawn from left to right, as with chalk */
     .name > span:first-child {
       background: linear-gradient(var(--chalk) 0 0) no-repeat 0 58% / 0 2px;
       -webkit-box-decoration-break: clone;
@@ -371,7 +371,7 @@ const dishes = sample(lang);
       }
     }
 
-    /* ---------- Los seleccionados, o deshacer ---------- */
+    /* ---------- The selected items, or undo ---------- */
     .bar {
       position: sticky;
       bottom: calc(var(--ui-space-4) + env(safe-area-inset-bottom));

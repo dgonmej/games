@@ -1,9 +1,9 @@
-/* Animales y su hábitat: cada animal adonde vive */
+/* Animals and their habitat: each animal to where it lives */
 import { C, box, dot, line, oval, ring, shape } from '../kit.ts';
 import type { Theme } from '../rules.ts';
 import { group, item } from './build.ts';
 
-/** Un paisaje en un cuadro redondeado: cielo, suelo y lo que lo distingue */
+/** A landscape in a rounded square: sky, ground and what sets it apart */
 const scene = (sky: string, ground: string, top: number, content: string) =>
   box(4, 4, 56, 56, 12, sky) + shape(`M4 ${top}h56v${48 - top}a12 12 0 0 1-12 12H16A12 12 0 0 1 4 48z`, ground) + content;
 

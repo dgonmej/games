@@ -1,4 +1,4 @@
-/* Erasmus+ en la página: los filtros, el mapa y la lista, siempre a la vez. El HTML está en components/ErasmusPage.astro. */
+/* Erasmus+ on the page: the filters, the map and the list, always together. The HTML is in components/ErasmusPage.astro. */
 import type { Lang } from '../../lib/i18n.ts';
 import { choices, cluster, countries, courses, frame, KINDS, locate, middle, NONE, route, search, type City, type Filters, type Kind, type View } from './stays.ts';
 import { erasmusText } from './text.ts';
@@ -17,7 +17,7 @@ export function mountErasmus(root: HTMLElement) {
   const byName = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, lang);
 
   let filters: Filters = { ...NONE };
-  let open = ''; // La ciudad desplegada en la lista
+  let open = ''; // The city expanded in the list
 
   const labels: Record<Key, (value: string) => string> = {
     kind: (v) => t.kinds[v as Kind],
@@ -50,7 +50,7 @@ export function mountErasmus(root: HTMLElement) {
     $('found').textContent = t.found(found.length, new Set(found.map((c) => c.country)).size);
   }
 
-  // ---------- El mapa: una marca por país y, dentro de un país, una por ciudad
+  // ---------- The map: one marker per country and, within a country, one per city
 
   function marker(at: { x: number; y: number }, view: View, name: string, count: number, press: () => void) {
     const button = document.createElement('button');
@@ -102,7 +102,7 @@ export function mountErasmus(root: HTMLElement) {
     paintOpen();
   }
 
-  /** Cada nombre, en el primer lado de su marca donde no pise a nada ni se salga del mapa */
+  /** Each name, on the first side of its marker where it overlaps nothing and stays within the map */
   function placeNames(markers: HTMLElement[]) {
     const map = $('markers').parentElement!.getBoundingClientRect();
     const taken = markers.map((m) => m.querySelector('.dot')!.getBoundingClientRect());
@@ -118,7 +118,7 @@ export function mountErasmus(root: HTMLElement) {
     }
   }
 
-  /** Al cambiar de encuadre las marcas son otras: el foco va al botón de volver */
+  /** When the view changes the markers are different: focus goes to the back button */
   const focusMap = () => $('back').focus({ preventScroll: true });
 
   function paintOpen() {
@@ -126,7 +126,7 @@ export function mountErasmus(root: HTMLElement) {
     for (const path of root.querySelectorAll<SVGPathElement>('[data-to]')) path.classList.toggle('on', Boolean(open) && path.dataset.to!.split(' ').includes(open));
   }
 
-  // ---------- Cambios
+  // ---------- Changes
 
   function toggleCity(id: string) {
     const row = cityRow(id);
@@ -171,7 +171,7 @@ export function mountErasmus(root: HTMLElement) {
     });
 
   paint();
-  // Al girar el móvil o cargar la fuente cambian las medidas
+  // Rotating the phone or loading the font changes the dimensions
   const again = () => placeNames([...root.querySelectorAll<HTMLElement>('.marker')]);
   new ResizeObserver(again).observe($('markers').parentElement!);
   void document.fonts.ready.then(again);

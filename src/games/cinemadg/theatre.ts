@@ -1,16 +1,16 @@
 /*
- * La sala y las entradas, sin pantalla de por medio. El plano está en theatre.json: una fila por línea, de la más cercana
- * a la pantalla a la del fondo; # es una butaca y . un pasillo.
+ * The auditorium and the tickets, with no screen involved. The plan is in theatre.json: one row per line, from the one closest
+ * to the screen to the back one; # is a seat and . an aisle.
  */
 import { films, type Film } from '../../lib/films.ts';
 import plan from './theatre.json' with { type: 'json' };
 
 export interface Seat {
-  /** Fila y butaca: «3-4» */
+  /** Row and seat: «3-4» */
   id: string;
   row: number;
   number: number;
-  /** Columna en el plano, contando los pasillos */
+  /** Column in the plan, counting the aisles */
   col: number;
 }
 
@@ -21,7 +21,7 @@ export interface Ticket {
 }
 
 export const PRICE = plan.price;
-/** Butacas por compra */
+/** Seats per purchase */
 export const MAX_SEATS = 8;
 export const COLS = Math.max(...plan.rows.map((r) => r.length));
 
@@ -32,11 +32,11 @@ export const rows: Seat[][] = plan.rows.map((line, r) => {
 export const seats = rows.flat();
 const byId = new Map(seats.map((s) => [s.id, s]));
 
-/** De la primera fila a la última, y de izquierda a derecha */
+/** From the first row to the last, and from left to right */
 export const sortSeats = (ids: string[]) => seats.filter((s) => ids.includes(s.id)).map((s) => s.id);
 export const seatOf = (id: string) => byId.get(id)!;
 
-/** La butaca a la que se llega con cada tecla; la misma si no hay más allá */
+/** The seat each key leads to; the same one if there is nothing beyond */
 export function neighbour(id: string, key: string) {
   const seat = seatOf(id);
   const row = rows[seat.row - 1];
@@ -50,7 +50,7 @@ export function neighbour(id: string, key: string) {
   return next.reduce((best, s) => (Math.abs(s.col - seat.col) < Math.abs(best.col - seat.col) ? s : best)).id;
 }
 
-/** Las butacas que ya ha comprado «otra gente»: siempre las mismas en cada sesión, en grupos de dos a cuatro */
+/** The seats «other people» have already bought: always the same for each showing, in groups of two to four */
 export function takenByOthers(film: string, time: string) {
   let n = 7;
   for (const c of film + time) n = (n * 31 + c.charCodeAt(0)) % 2147483647;
@@ -59,7 +59,7 @@ export function takenByOthers(film: string, time: string) {
   const taken = new Set<string>();
   const target = seats.length * (0.1 + random() * 0.3);
   while (taken.size < target) {
-    const row = rows[Math.floor(random() ** 0.75 * rows.length)]; // más gente hacia el fondo
+    const row = rows[Math.floor(random() ** 0.75 * rows.length)]; // more people towards the back
     const from = Math.floor(random() * row.length);
     for (const seat of row.slice(from, from + 2 + Math.floor(random() * 3))) taken.add(seat.id);
   }
@@ -68,7 +68,7 @@ export function takenByOthers(film: string, time: string) {
 
 export const filmOf = (id: string): Film | undefined => films.find((f) => f.id === id);
 
-// ---------- Las direcciones dentro de la página: la película y la sesión, o la entrada entera
+// ---------- The addresses within the page: the film and the showing, or the whole ticket
 
 export type Route = { view: 'listings' } | { view: 'film'; film: Film; time: string } | { view: 'ticket'; film: Film; ticket: Ticket };
 
@@ -76,7 +76,7 @@ const compact = (time: string) => time.replace(':', '');
 export const filmHash = (film: string, time?: string) => `#${film}${time ? `/${compact(time)}` : ''}`;
 export const ticketHash = (t: Ticket) => `#ticket/${t.film}/${compact(t.time)}/${t.seats.join('.')}`;
 
-/** Lo que no existe (otra película, otra sesión, una butaca inventada) lleva a lo más cercano que sí */
+/** What does not exist (another film, another showing, a made-up seat) leads to the closest thing that does */
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#/, '').split('/');
   const isTicket = parts[0] === 'ticket';

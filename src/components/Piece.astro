@@ -1,11 +1,11 @@
 ---
-/* La pieza de un proyecto: rellena si ya está rehecho y solo con el contorno si está por rehacer. */
+/* A project's piece: filled if it has been remade and outline only if it is still to be remade. */
 import { STEP, piece, pieceColor } from '../lib/board.ts';
 import { projects } from '../lib/projects.ts';
 
 interface Props {
   index: number;
-  /** Lado de cada casilla, en px */
+  /** Side of each cell, in px */
   size?: number;
 }
 

@@ -1,4 +1,4 @@
-/* Lo común de las páginas para votar (Best Film y Marvel API): la rejilla, el diálogo y los resultados (components/VoteResults.astro) */
+/* What the voting pages share (Best Film and Marvel API): the grid, the dialog and the results (components/VoteResults.astro) */
 .voting {
   padding-block: var(--ui-space-4);
 
@@ -42,7 +42,7 @@
     text-wrap: pretty;
   }
 
-  /* ---------- Lo que se vota ---------- */
+  /* ---------- What is voted on ---------- */
   .choose {
     display: flex;
     align-items: center;
@@ -112,7 +112,7 @@
     }
   }
 
-  /* ---------- Lo elegido, en el diálogo ---------- */
+  /* ---------- The chosen item, in the dialog ---------- */
   .choice {
     display: grid;
     grid-template-columns: 112px 1fr;
@@ -134,7 +134,7 @@
     font-size: var(--ui-font-size-footnote);
   }
 
-  /* ---------- Los resultados ---------- */
+  /* ---------- The results ---------- */
   .results {
     margin-top: calc(var(--ui-space-8) * 1.5);
     padding: var(--ui-space-5) var(--ui-space-4);
@@ -225,7 +225,7 @@
     stroke: none;
   }
 
-  /* La separación entre trozos es del color del fondo */
+  /* The gap between slices is the background color */
   .chart .edge {
     fill: transparent;
     stroke: var(--site-ink);

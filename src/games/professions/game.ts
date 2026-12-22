@@ -1,6 +1,6 @@
 /*
- * Clasifica en la página: une las reglas (rules.ts) y los temas (themes/) con el arrastre, los toques, el teclado,
- * el reloj y el sonido. El HTML está en components/ProfessionsPage.astro y components/GamePage.astro.
+ * Clasifica on the page: ties the rules (rules.ts) and the themes (themes/) to dragging, taps, the keyboard,
+ * the clock and the sound. The HTML is in components/ProfessionsPage.astro and components/GamePage.astro.
  */
 import type { Lang } from '../../lib/i18n.ts';
 import { draggable } from '../drag.ts';
@@ -34,21 +34,21 @@ export function mountProfessions(root: HTMLElement) {
 
   let theme: Theme = THEMES[0];
   let level: Level = 'easy';
-  /** Los grupos de la partida, en el orden de las casillas */
+  /** The game's groups, in the order of the slots */
   let groups: Group[] = [];
   let deck: string[] = [];
   let hand: (string | null)[] = [];
-  /** Lo colocado en cada casilla */
+  /** What has been placed in each slot */
   let placed: string[][] = [];
   let misses = 0;
   let playing = false;
   let paused = false;
-  /** Milisegundos hasta la última medida, y cuándo fue */
+  /** Milliseconds up to the last reading, and when it was */
   let before = 0;
   let since = 0;
   let clock = 0;
   let selected: number | null = null;
-  /** El puesto de la última partida en la lista, para resaltarlo */
+  /** The last game's place in the list, to highlight it */
   let place = -1;
   const cancelDrags: (() => void)[] = [];
 
@@ -59,7 +59,7 @@ export function mountProfessions(root: HTMLElement) {
   const announce = (message: string) => ($('live').textContent = message);
   const nameOf = (id: string) => itemOf(theme, id)!.name[lang];
 
-  // ---------- Pintar
+  // ---------- Rendering
 
   const art = (id: string) => {
     const el = document.createElement('span');
@@ -80,7 +80,7 @@ export function mountProfessions(root: HTMLElement) {
     content.replaceChildren(art(id), ...(showNames(theme, level) ? [name] : []));
   }
 
-  /** Las casillas de los grupos de esta partida: dibujo y nombre */
+  /** The slots for this game's groups: drawing and name */
   function buildBins() {
     bins.forEach((bin, i) => {
       bin.dataset.group = groups[i].id;
@@ -107,7 +107,7 @@ export function mountProfessions(root: HTMLElement) {
   const paintScore = () => ($('score').textContent = `${placedCount()}/${total()}`);
 
   function formatTime(ms: number) {
-    // Se trunca a décimas: redondear podría dar 60,0 segundos
+    // Truncated to tenths: rounding could give 60.0 seconds
     const d = Math.floor(ms / 100);
     return `${Math.floor(d / 600)}:${tenths.format((d % 600) / 10)}`;
   }
@@ -140,7 +140,7 @@ export function mountProfessions(root: HTMLElement) {
     );
   }
 
-  /** La partida a medias, si la hay, y el botón de empezar */
+  /** The unfinished game, if there is one, and the start button */
   function paintSetup() {
     const game = saved.current;
     $('saved-game').hidden = !game;
@@ -158,7 +158,7 @@ export function mountProfessions(root: HTMLElement) {
     button.querySelector('dgonmej-ui-icon')!.setAttribute('name', saved.muted ? 'speaker-off' : 'speaker');
   }
 
-  // ---------- Partida
+  // ---------- Game
 
   function start() {
     const round = createRound(theme, level);
@@ -171,7 +171,7 @@ export function mountProfessions(root: HTMLElement) {
     play();
   }
 
-  /** Sigue la partida guardada, donde se dejó */
+  /** Resumes the saved game where it was left */
   function resumeSaved() {
     const game = saved.current;
     if (!game) return;
@@ -208,7 +208,7 @@ export function mountProfessions(root: HTMLElement) {
     sounds.start();
   }
 
-  /** Guarda la partida en marcha, para seguirla si se cierra la página */
+  /** Saves the game in progress, to resume it if the page is closed */
   function persist() {
     if (!playing) return;
     saved.current = { theme: theme.id, level, groups: groups.map((g) => g.id), deck, hand, placed, misses, ms: Math.round(elapsed()) } satisfies SavedGame;
@@ -278,7 +278,7 @@ export function mountProfessions(root: HTMLElement) {
 
   const over = (bin: number | null) => bins.forEach((el, i) => el.classList.toggle('over', i === bin));
 
-  /** Lleva lo elegido a ese grupo; false si no es el suyo */
+  /** Moves the chosen item to that group; false if it does not belong there */
   function give(bin: number) {
     if (!active()) return false;
     const id = selected === null ? null : hand[selected];
@@ -329,16 +329,16 @@ export function mountProfessions(root: HTMLElement) {
     return true;
   }
 
-  /** Grupo completo: salta su dibujo y detrás, uno a uno, lo que se ha colocado */
+  /** Group complete: its drawing jumps and then, one by one, what has been placed */
   function celebrate(portrait: HTMLElement, spots: HTMLElement[]) {
     const jump = (height: number) => [{ transform: 'translateY(0)' }, { transform: `translateY(-${height}%)`, offset: 0.4 }, { transform: 'translateY(0)' }];
     portrait.animate(jump(14), { duration: 380, easing: 'ease-out' });
     spots.forEach((spot, i) => spot.animate(jump(45), { duration: 320, delay: 80 + i * 60, easing: 'ease-out' }));
   }
 
-  // ---------- Dedo y ratón
+  // ---------- Finger and mouse
 
-  /** El grupo sobre el que está el centro de la copia que se arrastra, o null */
+  /** The group under the center of the dragged copy, or null */
   function under(box: DOMRect) {
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
@@ -383,7 +383,7 @@ export function mountProfessions(root: HTMLElement) {
 
   bins.forEach((bin, i) => bin.addEventListener('click', () => give(i)));
 
-  // ---------- Teclado
+  // ---------- Keyboard
 
   root.addEventListener('keydown', (e) => {
     if (!playing || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
@@ -400,7 +400,7 @@ export function mountProfessions(root: HTMLElement) {
     else if (hand[n]) pick(n);
   });
 
-  // ---------- Botones y opciones
+  // ---------- Buttons and options
 
   $('start').addEventListener('ui-click', start);
   $('continue').addEventListener('ui-click', resumeSaved);
@@ -417,7 +417,7 @@ export function mountProfessions(root: HTMLElement) {
     paintSound();
   });
   document.addEventListener('visibilitychange', () => document.hidden && pause());
-  // Al cerrar o recargar sin pasar por la pausa (en el móvil, la pausa ya la guarda)
+  // On closing or reloading without going through pause (on mobile, pausing already saves it)
   addEventListener('pagehide', persist);
 
   themeEl.options = THEMES.map((th) => ({ value: th.id, label: th.name[lang] }));
@@ -438,7 +438,7 @@ export function mountProfessions(root: HTMLElement) {
 
   const player = mountPlayer(root, t, {
     onName(name) {
-      // El último tiempo es de quien acaba de jugar: se lleva el nombre nuevo
+      // The latest time belongs to whoever just played: it takes the new name
       const last = saved.times[timesKey(theme.id, level)]?.[place];
       if (!last) return;
       last.name = name;

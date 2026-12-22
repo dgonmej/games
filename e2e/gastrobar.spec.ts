@@ -1,4 +1,4 @@
-/* GastroBar: las reglas de la carta y su gestión con teclado, ratón y dedo */
+/* GastroBar: the menu's rules and managing it with the keyboard, mouse and finger */
 import { expect, test, type Page } from '@playwright/test';
 import { COURSES, place, sample, shift } from '../src/games/gastrobar/menu.ts';
 
@@ -12,7 +12,7 @@ async function choose(page: Page, name: string, action: string) {
   await row(page, name).getByRole('menuitem', { name: action, exact: true }).click();
 }
 
-test('la carta: mover entre categorías y subir o bajar dentro de una', () => {
+test('the menu: moving between categories and up or down within one', () => {
   const dishes = sample('es');
   const order = (list: typeof dishes, course: string) => list.filter((d) => d.course === course).map((d) => d.name);
   const [a, b, c] = dishes;
@@ -26,7 +26,7 @@ test('la carta: mover entre categorías y subir o bajar dentro de una', () => {
   expect(moved.map((d) => COURSES.indexOf(d.course))).toEqual([...moved.map((d) => COURSES.indexOf(d.course))].sort());
 });
 
-test('con el teclado: añadir, tachar, ordenar y editar, y todo sigue ahí al volver', async ({ page }) => {
+test('with the keyboard: add, strike through, reorder and edit, and everything is still there on return', async ({ page }) => {
   await page.goto(PAGE);
   const input = page.getByRole('textbox', { name: 'Añadir un postre' });
   await input.focus();
@@ -34,7 +34,7 @@ test('con el teclado: añadir, tachar, ordenar y editar, y todo sigue ahí al vo
   await page.keyboard.press('Enter');
   await expect(names(page, 'dessert').last()).toHaveText('Flan de huevo');
   await expect(input).toBeFocused();
-  // Sin nombre no se añade nada
+  // Without a name nothing is added
   await page.keyboard.press('Enter');
   await expect(names(page, 'dessert')).toHaveCount(4);
 
@@ -62,7 +62,7 @@ test('con el teclado: añadir, tachar, ordenar y editar, y todo sigue ahí al vo
   await expect(row(page, 'Flan de huevo').getByRole('checkbox')).toHaveAccessibleName('Flan de huevo (tachado)');
 });
 
-test('se selecciona por categoría, se borra y se deshace', async ({ page }) => {
+test('selecting by category, deleting and undoing', async ({ page }) => {
   await page.goto(PAGE);
   await page.getByRole('button', { name: 'Seleccionar: Primeros' }).click();
   const bar = page.getByRole('region', { name: 'Platos seleccionados' });
@@ -80,14 +80,14 @@ test('se selecciona por categoría, se borra y se deshace', async ({ page }) => 
   await expect(page.locator('[data-id].off')).toHaveCount(0);
   await page.getByRole('button', { name: 'Seleccionar todo' }).click();
   await bar.getByRole('button', { name: 'Borrar' }).click();
-  // Vacía sigue vacía al volver, y se puede partir del ejemplo
+  // Empty stays empty on return, and the sample can be used as a starting point
   await page.reload();
   await expect(page.locator('[data-id]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Poner la carta de ejemplo' }).click();
   await expect(page.locator('[data-id]')).toHaveCount(12);
 });
 
-test('se ordena arrastrando del asa, también a otra categoría', async ({ page }) => {
+test('reordering by dragging the handle, also into another category', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto(PAGE);
   const drag = async (name: string, over: string, y: number) => {
@@ -107,10 +107,10 @@ test('se ordena arrastrando del asa, también a otra categoría', async ({ page 
   await expect(names(page, 'starter')).toHaveCount(2);
 });
 
-test.describe('en el móvil', () => {
+test.describe('on mobile', () => {
   test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
-  test('se añade y se tacha tocando, y la barra cabe', async ({ page }) => {
+  test('adding and striking through by tapping, and the bar fits', async ({ page }) => {
     await page.goto('/en/gastrobar/menu/');
     await page.getByRole('textbox', { name: 'Add a starter' }).fill('Olives');
     await page.locator('[data-add="starter"] button').tap();

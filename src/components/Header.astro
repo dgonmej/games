@@ -1,10 +1,10 @@
 ---
-/* Barra superior: la marca (enlace al inicio), la misma página en el otro idioma y el selector de tema. */
+/* Top bar: the brand (link to the home page), the same page in the other language and the theme switcher. */
 import { homePath, languageNames, site, ui, type Alternates, type Lang } from '../lib/i18n.ts';
 
 interface Props {
   lang: Lang;
-  /** La página en cada idioma */
+  /** The page in each language */
   alternates: Alternates;
 }
 
@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL;
 </header>
 
 <style>
-  /* ---------- Barra superior ---------- */
+  /* ---------- Top bar ---------- */
   .top {
     display: flex;
     align-items: center;
@@ -66,7 +66,7 @@ const base = import.meta.env.BASE_URL;
     }
   }
 
-  /* Marca: la pieza «dg» de los iconos y el nombre */
+  /* Brand: the «dg» piece from the icons and the name */
   .brand {
     display: inline-flex;
     align-items: center;
@@ -153,7 +153,7 @@ const base = import.meta.env.BASE_URL;
     letter-spacing: -0.02em;
   }
 
-  /* En el móvil queda solo el monograma, como en el resto de la familia */
+  /* On mobile only the monogram is left, as in the rest of the family */
   @media (max-width: 479px) {
     .brand-name {
       display: none;
