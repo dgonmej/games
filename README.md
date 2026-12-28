@@ -69,7 +69,8 @@ películas son de sus dueños y solo sirven para nombrarlas.
   | `sand-dunes` | [Jeep driving on Christmas Valley Sand Dunes](https://www.flickr.com/photos/blmoregon/40688287560/) | Bureau of Land Management Oregon and Washington | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
 - **`public/heroes/`**: las imágenes de los personajes de Marvel API son de sus dueños.
-- **`src/assets/originals/`**: en las capturas de los originales salen carteles, marcas y mapas de sus dueños.
+- **`src/assets/originals/`**: en las capturas de los originales salen marcas y mapas de sus dueños. Los carteles de las películas
+  están difuminados.
 
 Lo que se añada a `public/diegufy/` necesita una licencia que permita publicarlo, comprobada en la página de su autor, y su
 crédito en `list.ts` y en esta tabla.
