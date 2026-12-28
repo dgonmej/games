@@ -27,7 +27,10 @@ const es = {
   error: 'No se ha podido reproducir. En diez segundos pasa al siguiente.',
   stopped: 'No se ha podido reproducir nada de la lista. Comprueba la conexión y dale a reproducir.',
   now: (title: string) => `Suena: ${title}`,
-  credits: 'La música y los vídeos son de sus autores.',
+  credits: 'Créditos y licencias',
+  creditsNote: 'Las canciones y los vídeos se han convertido a un formato más ligero.',
+  creditOf: 'de',
+  muted: 'sin su música original',
 };
 
 export type PlayerText = typeof es;
@@ -58,7 +61,10 @@ const en: PlayerText = {
   error: 'This one couldn’t be played. Moving on to the next in ten seconds.',
   stopped: 'Nothing in the playlist could be played. Check your connection and press play.',
   now: (title) => `Now playing: ${title}`,
-  credits: 'The music and videos belong to their authors.',
+  credits: 'Credits and licences',
+  creditsNote: 'The songs and videos have been converted to a lighter format.',
+  creditOf: 'by',
+  muted: 'without its original music',
 };
 
 export const playerText: Record<Lang, PlayerText> = { es, en };
