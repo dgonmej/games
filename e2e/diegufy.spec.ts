@@ -61,6 +61,17 @@ test('each track has its files', () => {
   }
 });
 
+test('each track is credited, with its source and its license', async ({ page }) => {
+  await page.goto(PAGE);
+  const credits = page.getByRole('region', { name: 'Créditos y licencias' }).getByRole('listitem');
+  await expect(credits).toHaveCount(LIST.length);
+  for (const [i, { credit }] of LIST.entries()) {
+    await expect(credits.nth(i)).toContainText(credit.author);
+    await expect(credits.nth(i).getByRole('link', { name: credit.work })).toHaveAttribute('href', credit.source);
+    await expect(credits.nth(i).getByRole('link', { name: credit.license })).toHaveAttribute('href', credit.licenseUrl);
+  }
+});
+
 test('play, pause, skip ten seconds and change track', async ({ page }) => {
   await open(page);
   await button(page, 'Reproducir').click();
@@ -76,13 +87,13 @@ test('play, pause, skip ten seconds and change track', async ({ page }) => {
   await expect(button(page, 'Reproducir')).toBeVisible();
 
   await button(page, 'Anterior').click();
-  await expect(title(page)).toHaveText('Please Stay');
+  await expect(title(page)).toHaveText('Por las dunas de Christmas Valley');
   await button(page, 'Siguiente').click();
-  await expect(title(page)).toHaveText('Where Do We Go');
-  await page.getByRole('button', { name: /Tin Man/ }).click();
-  await expect(title(page)).toHaveText('Tin Man');
+  await expect(title(page)).toHaveText('Night Owl');
+  await page.getByRole('button', { name: /Airplane Mode/ }).click();
+  await expect(title(page)).toHaveText('Airplane Mode');
   await expect(page.locator('[aria-current="true"]')).toHaveCount(1);
-  await expect(page.locator('video')).toHaveAttribute('data-src', '/diegufy/tin-man.m4a');
+  await expect(page.locator('video')).toHaveAttribute('data-src', '/diegufy/airplane-mode.m4a');
 });
 
 test('with the keyboard you can seek anywhere and change the volume', async ({ page }) => {
@@ -110,7 +121,7 @@ test('when one ends the next plays, and subtitles only go with videos', async ({
   await expect(button(page, 'Quitar subtítulos')).toBeVisible();
   expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.textTracks[0].mode)).toBe('showing');
   await emit(page, 'ended');
-  await expect(title(page)).toHaveText('Tin Man');
+  await expect(title(page)).toHaveText('Airplane Mode');
   await expect(button(page, 'Quitar subtítulos')).toBeDisabled();
 });
 
@@ -128,11 +139,11 @@ test('if a track fails, it warns and moves to the next; if they all fail, it sto
     await page.clock.runFor(10_500);
     await expect(page.getByRole('alert')).toBeEmpty();
   }
-  await expect(title(page)).toHaveText('Please Stay');
+  await expect(title(page)).toHaveText('Por las dunas de Christmas Valley');
   await fail();
   await expect(page.getByRole('alert')).toContainText('nada de la lista');
   await page.clock.runFor(20_000);
-  await expect(title(page)).toHaveText('Please Stay');
+  await expect(title(page)).toHaveText('Por las dunas de Christmas Valley');
 });
 
 test('on iPhone the volume slider, which does nothing there, is hidden, but the mute button is shown', async ({ browser }) => {

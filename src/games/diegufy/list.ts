@@ -1,5 +1,16 @@
-/* DieguFy's playlist: the same as the original's and in the same order. The files are in public/diegufy/. */
+/* DieguFy's playlist: songs and videos under free licenses, with their credits. The files are in public/diegufy/. */
 import type { Lang } from '../../lib/i18n.ts';
+
+/** What the license asks for: the work, its author, where it comes from and what was changed */
+interface Credit {
+  work: string;
+  author: string;
+  source: string;
+  license: string;
+  licenseUrl: string;
+  /** The video's original music, whose origin is not stated, was removed */
+  muted?: true;
+}
 
 interface Base {
   id: string;
@@ -7,6 +18,7 @@ interface Base {
   /** Seconds: shown without downloading the file */
   duration: number;
   file: string;
+  credit: Credit;
 }
 
 export interface Song extends Base {
@@ -25,13 +37,30 @@ export interface Video extends Base {
 export type Item = Song | Video;
 
 export const LIST: Item[] = [
-  { id: 'where-do-we-go', type: 'audio', title: 'Where Do We Go', artist: 'Blue Sky Black Death', duration: 277, file: 'where-do-we-go.m4a', color: '#8fb8ff' },
-  { id: 'frozen-bubble', type: 'video', title: 'Vídeo de prueba', titles: { es: 'Vídeo de prueba', en: 'Test video' }, duration: 39, file: 'frozen-bubble.mp4' },
-  { id: 'tin-man', type: 'audio', title: 'Tin Man', artist: 'Future Islands', duration: 194, file: 'tin-man.m4a', color: '#f7bd7a' },
-  { id: 'king-of-the-island', type: 'video', title: 'King of the Island with Zorb Balls', duration: 131, file: 'king-of-the-island.mp4' },
-  { id: 'lets-keep-looking', type: 'audio', title: 'Let’s Keep Looking', artist: 'Jason Silver', duration: 217, file: 'lets-keep-looking.m4a', color: '#97d8a5' },
-  { id: 'sandboarding', type: 'video', title: 'Sandboarding Supertramp Style', duration: 128, file: 'sandboarding.mp4' },
-  { id: 'please-stay', type: 'audio', title: 'Please Stay', artist: 'Summer Heart', duration: 196, file: 'please-stay.m4a', color: '#ff9fb4' },
+  {
+    id: 'night-owl', type: 'audio', title: 'Night Owl', artist: 'Broke For Free', duration: 194, file: 'night-owl.m4a', color: '#8fb8ff',
+    credit: { work: 'Night Owl', author: 'Broke For Free', source: 'https://commons.wikimedia.org/wiki/File:Broke_For_Free_-_01_-_Night_Owl.ogg', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/' },
+  },
+  {
+    id: 'frozen-bubble', type: 'video', title: 'Vídeo de prueba', titles: { es: 'Vídeo de prueba', en: 'Test video' }, duration: 24, file: 'frozen-bubble.mp4',
+    credit: { work: 'A freezing soap bubble in McGregor, Minnesota', author: 'Lorie Shaull', source: 'https://www.flickr.com/photos/number7cloud/52666141779/', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/', muted: true },
+  },
+  {
+    id: 'airplane-mode', type: 'audio', title: 'Airplane Mode', artist: 'Josh Woodward', duration: 216, file: 'airplane-mode.m4a', color: '#f7bd7a',
+    credit: { work: 'Airplane Mode', author: 'Josh Woodward', source: 'https://freemusicarchive.org/music/Josh_Woodward/The_Beautiful_Machine/JoshWoodward-TBM-11-AirplaneMode', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+  },
+  {
+    id: 'llama-drama', type: 'video', title: 'Caminandes: Llama Drama', duration: 89, file: 'llama-drama.mp4',
+    credit: { work: 'Caminandes: Llama Drama', author: 'Pablo Vazquez, Beorn Leonard, Francesco Siddi, Jan Morgenstern', source: 'https://commons.wikimedia.org/wiki/File:Caminandes-_Llama_Drama_-_Short_Movie.ogv', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/' },
+  },
+  {
+    id: 'lets-keep-looking', type: 'audio', title: 'Let’s Keep Looking', artist: 'Jason Silver', duration: 217, file: 'lets-keep-looking.m4a', color: '#97d8a5',
+    credit: { work: 'Let’s Keep Looking', author: 'Jason Silver', source: 'https://www.jamendo.com/track/398185/let-s-keep-looking', license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/' },
+  },
+  {
+    id: 'sand-dunes', type: 'video', title: 'Por las dunas de Christmas Valley', titles: { es: 'Por las dunas de Christmas Valley', en: 'Across the Christmas Valley dunes' }, duration: 31, file: 'sand-dunes.mp4',
+    credit: { work: 'Jeep driving on Christmas Valley Sand Dunes', author: 'Bureau of Land Management Oregon and Washington', source: 'https://www.flickr.com/photos/blmoregon/40688287560/', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+  },
 ];
 
 export const titleOf = (item: Item, lang: Lang) => (item.type === 'video' ? (item.titles?.[lang] ?? item.title) : item.title);
